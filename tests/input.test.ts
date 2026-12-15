@@ -15,6 +15,7 @@ function clock() {
     drag:(source:string,steer:number,time:number)=>timeline.push({type:'move',source,steer,time}),
     cancel:(source:string,time:number)=>timeline.push({type:'cancel',source,time}),
     read:(time:number,auto=false)=>timeline.read(++step,time,auto),
+    at:(time:number,simulationMs=time)=>timeline.read(Math.floor(simulationMs*60/1000),time),
     reset:()=>timeline.clear()
   }
 }
@@ -26,12 +27,19 @@ describe('统一输入时间线',()=>{
         const t=clock(), s=poseSample(), show=sampleLoadout(item)
         t.down('p1',side,0)
         if(!long)t.up('p1',90)
-        prepareActions(s,[t.read(300)],straight,()=>{})
+        prepareActions(s,[t.at(300)],straight,()=>{})
         expect(show(s.riders[0].action!)).toEqual({
           side,kind:long?'侧踢':item??'出拳',remaining:item?(long?5:4):0
         })
-        if(long)t.up('p1',3000)
-        expect(t.read(3100).actions).toEqual([])
+        if(long){
+          for(let at=800;at<=2800;at+=500){
+            s.riders[0].action=null
+            prepareActions(s,[t.at(at)],straight,()=>{})
+            expect(show(s.riders[0].action!)).toEqual({side,kind:'侧踢',remaining:item?5:0})
+          }
+          t.up('p1',3000)
+        }
+        expect(t.at(3100).actions).toEqual([])
       }
     }
   })
@@ -55,17 +63,41 @@ describe('统一输入时间线',()=>{
       }
     }
   })
-  it('操03 重复按下不重置起点，持续长按一次，松手后下一次可重新触发',()=>{
+  it.each(['KeyK','p9'])('操03 %s 按住三秒共六脚，重复按键不加速，松手无补发',source=>{
+    for(const side of ['left','right'] as const){
+      const t=clock()
+      t.down(source,side,0)
+      t.down(source,side,120)
+      t.down(source,side,2100)
+      for(let i=0;i<6;i++){
+        const at=300+i*500
+        expect(t.at(at-1).actions).toEqual([])
+        expect(t.at(at).actions).toEqual([{id:i+1,side,kind:'long',timeMs:at,...(i?{repeat:true}:{})}])
+      }
+      t.up(source,3000)
+      expect(t.at(3600).actions).toEqual([])
+      t.down(source,side,3620)
+      t.up(source,3640)
+      expect(t.at(3650).actions).toEqual([{id:7,side,kind:'short',timeMs:3640}])
+    }
+  })
+  it('长按中断后不再连踢，卡顿也不会成串补发',()=>{
+    for(const end of ['up','cancel','reset'] as const){
+      const t=clock()
+      t.down('p2','right',0)
+      expect(t.at(301).actions).toHaveLength(1)
+      if(end==='reset')t.reset()
+      else t[end]('p2',799)
+      expect(t.at(3000).actions).toEqual([])
+    }
     const t=clock()
-    t.down('K','right',0)
-    t.down('K','right',120)
-    expect(t.read(300).actions).toEqual([{id:1,side:'right',kind:'long',timeMs:300}])
-    t.down('K','right',2100)
-    expect(t.read(3000).actions).toEqual([])
-    t.up('K',3010)
-    t.down('K','right',3020)
-    t.up('K',3040)
-    expect(t.read(3050).actions).toEqual([{id:2,side:'right',kind:'short',timeMs:3040}])
+    t.down('J','left',0)
+    t.at(300)
+    // 浏览器时钟前进两秒，但模拟只补了 5 步。后续每 30 个实际比赛步出腿。
+    expect(t.at(2300,384).actions).toEqual([])
+    expect(t.at(2715,799).actions).toEqual([])
+    expect(t.at(2716,800).actions.map(a=>a.id)).toEqual([2])
+    expect(t.at(3216,1300).actions.map(a=>a.id)).toEqual([3])
   })
   it('操04 连续短按各自独立，未来的输入不提前消费',()=>{
     const t=clock()

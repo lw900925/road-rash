@@ -181,9 +181,10 @@
   background: #fff;
   width: 44%;
   transform-origin: 0;
-  animation: ride-hold var(--hold-time) linear both;
+  animation: ride-hold var(--hold-time) linear both, ride-repeat var(--kick-interval) var(--hold-time) linear infinite;
 }
 @keyframes ride-hold { from { transform:scaleX(0) } to { transform:scaleX(1) } }
+@keyframes ride-repeat { from { transform:scaleX(.05) } to { transform:scaleX(1) } }
 .ride-controls__keys {
   position: absolute;
   bottom: 22%;
@@ -212,5 +213,5 @@
   border-radius: 3px;
   background: var(--flame);
   transform-origin: 0;
-  animation: ride-hold var(--hold-time) linear both;
+  animation: ride-hold var(--hold-time) linear both, ride-repeat var(--kick-interval) var(--hold-time) linear infinite;
 }

@@ -4,6 +4,7 @@ import { configFor, initialRace, neutral } from '../src/config/race'
 import { applyContact, prepareActions, resolveActions } from '../src/core/actions'
 import { Engine } from '../src/core/engine'
 import { createRoad } from '../src/core/road'
+import { InputTimeline } from '../src/input/timeline'
 import { DT, type ActionIntent, type Contact, type Emit, type RaceEvent, type RiderState } from '../src/core/types'
 
 const road=createRoad()
@@ -53,6 +54,29 @@ it('左右提示与实际命中一致，一次只命中一个对象，奖励不�
   expect(ofType('miss')).toHaveLength(0)
   expect(p.hits).toBe(2)
   expect(b.skid).toBeLessThan(0)
+})
+
+it('提前按住，第一脚落空，第二脚对手进入范围可命中，松开不追踢',()=>{
+  const {a,step,ofType}=sample()
+  const t=new InputTimeline()
+  t.push({type:'down',time:0,source:'p2',control:'right'})
+  t.push({type:'up',time:1000,source:'p2'})
+  a.s=309
+  for(let n=1;n<=100;n++){
+    step(t.read(n,n*1000/60).actions,()=>{a.s-=10*DT})
+  }
+  expect(ofType('action').map(e=>[e.step,e.actionId,e.kind])).toEqual([[18,1,'long'],[48,2,'long']])
+  expect(ofType('miss').map(e=>e.actionId)).toEqual([1])
+  expect(ofType('hit').map(e=>[e.actionId,e.target])).toEqual([[2,a.id]])
+})
+
+it('另一侧正在收招时，后续自动侧踢不进入缓存',()=>{
+  const {step,wait,ofType,p}=sample()
+  step([tap]);wait(9)
+  step([{...hold,repeat:true}])
+  expect(p.queued).toBeNull()
+  wait(36)
+  expect(ofType('action')).toHaveLength(1)
 })
 
 it('同侧多目标先比较距离，再比较编号',()=>{

@@ -1,7 +1,9 @@
 import { neutral } from '../config/race'
-import type { ActionIntent, InputFrame, Side } from '../core/types'
+import { DT, type ActionIntent, type InputFrame, type Side } from '../core/types'
 
 export const HOLD_MS = 300
+export const KICK_INTERVAL_MS = 500
+const KICK_STEPS = Math.round(KICK_INTERVAL_MS/(DT*1000))
 export type Control = Side | 'steerLeft' | 'steerRight' | 'turn' | 'gas' | 'brake' | 'nitro'
 type Change =
   | { type:'down'; source:string; time:number; control:Control }
@@ -12,7 +14,7 @@ interface Press {
   control:Control
   since:number
   steer:number
-  fired:boolean
+  nextKickStep?:number
 }
 
 function isAction(control:Control):control is Side {
@@ -37,12 +39,21 @@ export class InputTimeline {
     this.queue.length=0
   }
 
-  private commitDue(time:number, actions:ActionIntent[]) {
+  private commitDue(time:number, frame:InputFrame, before?:Change) {
     // Map 按首次按下顺序迭代，两个方向同刻达到阈值时保持输入顺序。
-    for(const press of this.held.values()) {
-      if(!isAction(press.control)||press.fired||press.since+HOLD_MS>time) continue
-      actions.push({id:++this.sequence,side:press.control,kind:'long',timeMs:press.since+HOLD_MS})
-      press.fired=true
+    for(const [source,press] of this.held) {
+      if(!isAction(press.control))continue
+      if(press.nextKickStep===undefined){
+        // 第一脚使用原始按压时长，松手恰好达到阈值也算长按。
+        const first=press.since+HOLD_MS
+        if(time<first || (before?.source===source && before.type==='cancel'))continue
+        frame.actions.push({id:++this.sequence,side:press.control,kind:'long',timeMs:first})
+      }else{
+        // 连踢与动作动画都用固定比赛步。先处理本步的抬起或取消，卡顿后不补踢。
+        if(before || frame.step<press.nextKickStep)continue
+        frame.actions.push({id:++this.sequence,side:press.control,kind:'long',timeMs:time,repeat:true})
+      }
+      press.nextKickStep=frame.step+KICK_STEPS
     }
   }
 
@@ -57,13 +68,13 @@ export class InputTimeline {
           if(active.control===change.control) return
         }
       }
-      this.held.set(source,{control:change.control,since:time,steer:0,fired:false})
+      this.held.set(source,{control:change.control,since:time,steer:0})
     } else if(press) {
       if(change.type==='move') {
         press.steer=Math.max(-1,Math.min(1,change.steer))
         return
       }
-      if(change.type==='up'&&isAction(press.control)&&!press.fired){
+      if(change.type==='up'&&isAction(press.control)&&press.nextKickStep===undefined){
         actions.push({id:++this.sequence,side:press.control,kind:'short',timeMs:time})
       }
       this.held.delete(source)
@@ -77,13 +88,13 @@ export class InputTimeline {
       let count=0
       for(const change of this.queue) {
         if(change.time>endMs) break
-        this.commitDue(change.time,frame.actions)
+        this.commitDue(change.time,frame,change)
         this.consume(change,frame.actions)
         count++
       }
       this.queue.splice(0,count)
     }
-    this.commitDue(endMs,frame.actions)
+    this.commitDue(endMs,frame)
     let left=false,right=false,gas=automatic,drag:number|undefined,gasDrag=0
     for(const press of this.held.values()) {
       switch(press.control) {

@@ -19,7 +19,7 @@ export interface BikeGeometry {
   id:string; wheelbase:number; radius:number; width:number; length:number; height:number
   origin:Vec
 }
-export interface ActionIntent { id:number; side:Side; kind:'short'|'long'; timeMs:number }
+export interface ActionIntent { id:number; side:Side; kind:'short'|'long'; timeMs:number; repeat?:boolean }
 export interface InputFrame {
   step:number; steer:number; throttle:number; brake:number; nitro:boolean; actions:ActionIntent[]
 }

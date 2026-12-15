@@ -45,7 +45,8 @@ export function prepareActions(s:RaceState,inputs:InputFrame[],road:Road,emit:Em
     const intent=intents.length===1 ? intents[0] : [...intents].sort((a,b)=>
       a.timeMs-b.timeMs || a.id-b.id || Number(a.side==='right')-Number(b.side==='right'))[0]
     if (!r.action) begin(r,intent,emit)
-    else if (!r.queued && r.action.phase==='return' && r.action.duration-r.action.elapsed<=.1+1e-9) {
+    // 持续按住产生的后续侧踢不进缓存，避免松手后又自动多踢一脚。
+    else if (!intent.repeat && !r.queued && r.action.phase==='return' && r.action.duration-r.action.elapsed<=.1+1e-9) {
       r.queued={...intent}
     }
   }

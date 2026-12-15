@@ -1,5 +1,5 @@
 import type { Control } from '../../input/timeline'
-import { HOLD_MS } from '../../input/timeline'
+import { HOLD_MS, KICK_INTERVAL_MS } from '../../input/timeline'
 import { canResume, type PauseReason, type Surface } from '../../platform/play-surface'
 import './controls.css'
 
@@ -31,6 +31,7 @@ export function createView(root:HTMLElement) {
   const layer=document.createElement('div')
   layer.className='ride-controls'
   layer.style.setProperty('--hold-time',HOLD_MS+'ms')
+  layer.style.setProperty('--kick-interval',KICK_INTERVAL_MS+'ms')
   layer.innerHTML=`
     <div class="ride-controls__pads">
       <div class="ride-controls__steer">
