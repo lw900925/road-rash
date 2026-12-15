@@ -147,21 +147,43 @@
 }
 .ride-controls__pads button > * { pointer-events: none }
 .ride-controls__pads svg { width: 1.48em; height: 1.48em }
+.ride-controls__directions {
+  display: flex;
+  gap: clamp(4px, 1.7vh, 10px);
+  align-items: center;
+}
+.ride-controls__directions svg {
+  width: 48%;
+  height: 48%;
+  stroke-width: 2.6;
+}
 .ride-controls .ride-controls__pads [data-control=turn] {
-  width: min(27vw, calc(var(--pad) * 2.8));
-  height: var(--pad);
-  padding: 0 12px;
+  width: min(17vw, calc(var(--pad) * 2));
   border-radius: var(--pad);
-  flex-direction: row;
-  justify-content: space-between;
+}
+@media (max-width: 600px) {
+  .ride-controls__steer { --pad: clamp(44px, 8vw, 48px) }
+  .ride-controls__directions { gap: 4px }
+  .ride-controls .ride-controls__pads [data-control=turn] { width: 14vw }
+}
+.ride-controls__pads [data-control=turn]::before {
+  content: '';
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  height: 3px;
+  border-radius: 2px;
+  background: #fff7ec55;
 }
 .ride-controls__pads [data-control=turn] i {
+  position: absolute;
+  left: calc(50% + (50% - var(--pad) * .35) * var(--thumb, 0));
   width: calc(.6 * var(--pad));
   height: calc(.6 * var(--pad));
   border-radius: 50%;
-  background: #fff7ec59;
+  background: #a39c98;
   border: 1px solid #fff7ecaa;
-  transform: translateX(var(--thumb, 0));
+  transform: translateX(-50%);
 }
 .ride-controls .ride-controls__pads [data-control=nitro] { color: #ffd7ad; border-color: #ff885a }
 .ride-controls .ride-controls__pads .pressed {

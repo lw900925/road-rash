@@ -87,6 +87,34 @@ test('倒计时失焦后不自动恢复，长按候选跨暂停作废',async({pa
 })
 test.describe('横屏模拟',()=>{
   test.use({isMobile:true,hasTouch:true,viewport:{width:740,height:360}})
+  test('点按左右转微调、按住持续转向，摇杆和速度表均可用',async({page})=>{
+    const errors=await launch(page)
+    const left=page.getByRole('button',{name:'左转'}),right=page.getByRole('button',{name:'右转'})
+    const stick=page.getByRole('button',{name:'横向滑动转向'})
+    for(const [width,height] of [[480,320],[568,320],[667,320],[740,360],[956,440],[1024,768]]){
+      await page.setViewportSize({width,height})
+      const [a,b,c,hud]=await Promise.all([left,stick,right,page.locator('.sr-speed')].map(async el=>(await el.boundingBox())!))
+      expect(a.width).toBeGreaterThanOrEqual(44)
+      expect(a.x+a.width).toBeLessThan(b.x)
+      expect(b.x+b.width).toBeLessThan(c.x)
+      expect(c.x+c.width).toBeLessThan(hud.x)
+    }
+    await page.setViewportSize({width:740,height:360})
+    await page.waitForFunction(()=>window.__moto.state.riders[0].speed>6)
+    const origin=(await probe(page)).state.riders[0].d
+    await left.tap()
+    await page.waitForFunction(d=>window.__moto.state.riders[0].d<d-.08,origin)
+    await right.tap()
+    await page.waitForFunction(()=>window.__moto.state.riders[0].steer>.05)
+    const a=(await left.boundingBox())!
+    await page.mouse.move(a.x+a.width/2,a.y+a.height/2)
+    await page.mouse.down()
+    await page.waitForFunction(()=>window.__moto.state.riders[0].steer<-.80)
+    await page.mouse.up()
+    await page.waitForFunction(()=>Math.abs(window.__moto.state.riders[0].steer)<.03)
+    await expect(page.locator('[data-control].pressed')).toHaveCount(0)
+    expect(errors).toEqual([])
+  })
   test('连续点按左右攻及按钮间隙不会放大画面，菜单仍能点击',async({page})=>{
     const errors:string[]=[]
     page.on('pageerror',e=>errors.push(e.message))
@@ -131,6 +159,36 @@ test.describe('横屏模拟',()=>{
     await page.getByRole('switch',{name:'自动油门'}).tap()
     await page.getByRole('button',{name:'恢复'}).tap()
     await expect(page.locator('[data-control=gas]')).toBeVisible()
+    expect(errors).toEqual([])
+  })
+  test('按住右转可独立刹车和连踢，松手回正',async({page,browserName})=>{
+    test.skip(browserName!=='chromium','独立触点需要 Chrome 调试协议')
+    const errors=await launch(page)
+    const cdp=await page.context().newCDPSession(page)
+    const point=async(name:string,id:number)=>{
+      const box=(await page.locator('[data-control='+name+']').boundingBox())!
+      return {x:box.x+box.width/2,y:box.y+box.height/2,id}
+    }
+    const right=await point('steerRight',1),brake=await point('brake',2),kick=await point('left',3)
+    const touch=(type:'touchStart'|'touchEnd',...touchPoints:typeof right[])=>
+      cdp.send('Input.dispatchTouchEvent',{type,touchPoints})
+    await page.waitForFunction(()=>window.__moto.state.phase==='racing')
+    await touch('touchStart',right)
+    await touch('touchStart',right,brake)
+    await page.waitForFunction(()=>{
+      const player=window.__moto.state.riders[0]
+      return player.steer>.8&&player.brake===1&&player.throttle===0
+    })
+    await touch('touchEnd',brake)
+    await touch('touchStart',right,kick)
+    await page.waitForFunction(()=>window.__moto.events.filter(e=>e.source===0&&e.kind==='long'&&e.type==='action').length>=2)
+    await touch('touchEnd',kick)
+    const player=(await probe(page)).state.riders[0]
+    expect(player.steer).toBeGreaterThan(.95)
+    expect(player.throttle).toBe(1)
+    await touch('touchEnd')
+    await page.waitForFunction(()=>window.__moto.state.riders[0].steer<.02)
+    await expect(page.locator('[data-control].pressed')).toHaveCount(0)
     expect(errors).toEqual([])
   })
   test('双指保持转向并独立连点、长按，放开右指不丢左指',async({page,browserName})=>{

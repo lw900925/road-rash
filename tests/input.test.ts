@@ -5,12 +5,14 @@ import { canResume, interruption } from '../src/platform/play-surface'
 import { prepareActions } from '../src/core/actions'
 import { sampleLoadout } from './fixtures/loadout'
 import { poseSample,straight } from './fixtures/race'
+import { drive } from '../src/core/physics'
 
 function clock() {
   const timeline=new InputTimeline()
   let step=0
   return {
     down:(source:string,control:Control,time:number)=>timeline.push({type:'down',source,control,time}),
+    pad:(source:string,control:Control,time:number)=>timeline.push({type:'down',source,control,time,pad:true}),
     up:(source:string,time:number)=>timeline.push({type:'up',source,time}),
     drag:(source:string,steer:number,time:number)=>timeline.push({type:'move',source,steer,time}),
     cancel:(source:string,time:number)=>timeline.push({type:'cancel',source,time}),
@@ -180,6 +182,51 @@ describe('统一输入时间线',()=>{
     expect(t.read(60).steer).toBe(0)
     t.up('D',70)
     expect(t.read(80).steer).toBe(-1)
+  })
+  it('转向箭头同一步点按也能纠偏，按住持续转，松开平滑回正',()=>{
+    for(const sign of [-1,1]){
+      const key=sign<0?'steerLeft':'steerRight'
+      const t=clock(), p=poseSample().riders[0]
+      p.h=0 // 在直路贴地驾驶，排除默认姿态样例的腾空减弱转向。
+      t.pad('p1',key,0)
+      t.up('p1',2)
+      for(let i=1;i<=90;i++){
+        const frame=t.read(i*1000/60,true)
+        expect(frame.steer).toBe(i<=5?sign:0)
+        drive(p,frame,straight)
+      }
+      if(process.env.STEER_REPORT)console.info('直路轻点偏移',p.d)
+      expect(p.d*sign).toBeGreaterThan(.2)
+      expect(p.d*sign).toBeLessThan(.65)
+      expect(Math.abs(p.steer)).toBeLessThan(.001)
+      t.pad('p2',key,1600)
+      expect(t.read(1610).steer).toBe(sign)
+      for(let i=1;i<=20;i++)expect(t.read(1610+17*i).steer).toBe(sign)
+      t.up('p2',2000)
+      expect(t.read(2010).steer).toBe(0)
+    }
+  })
+  it('方向键换向、双侧抵消、摇杆接管、触点取消和暂停不残留短按',()=>{
+    const t=clock()
+    t.pad('p1','steerLeft',10);t.up('p1',14)
+    expect(t.read(15).steer).toBe(-1)
+    t.pad('p2','steerRight',16)
+    expect(t.read(20).steer).toBe(1)
+    t.pad('p3','steerLeft',21)
+    expect(t.read(25).steer).toBe(0)
+    t.up('p2',26);t.up('p3',27)
+    expect(t.read(30).steer).toBe(0)
+    t.pad('p4','steerRight',40);t.cancel('p4',44)
+    expect(t.read(45).steer).toBe(0)
+    t.pad('p5','steerLeft',51);t.up('p5',52)
+    t.pad('p6','turn',53);t.drag('p6',.36,54)
+    expect(t.read(55).steer).toBe(.36)
+    t.up('p6',57)
+    expect(t.read(60).steer).toBe(0)
+    t.pad('p7','steerLeft',62)
+    expect(t.read(65).steer).toBe(-1)
+    t.reset()
+    expect(t.read(70).steer).toBe(0)
   })
 })
 

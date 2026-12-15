@@ -6,7 +6,7 @@ export const KICK_INTERVAL_MS = 1000/3
 const KICK_STEPS = Math.round(KICK_INTERVAL_MS/(DT*1000))
 export type Control = Side | 'steerLeft' | 'steerRight' | 'turn' | 'gas' | 'brake' | 'nitro'
 type Change =
-  | { type:'down'; source:string; time:number; control:Control }
+  | { type:'down'; source:string; time:number; control:Control; pad?:boolean }
   | { type:'move'; source:string; time:number; steer:number }
   | { type:'up'|'cancel'; source:string; time:number }
 
@@ -28,6 +28,7 @@ function isAction(control:Control):control is Side {
 export class InputTimeline {
   private queue:Change[]=[]
   private held=new Map<string,Press>()
+  private nudge?:{source:string;steer:number;until:number}
   private sequence=0
 
   push(change:Change) {
@@ -36,6 +37,7 @@ export class InputTimeline {
 
   clear() {
     this.held.clear()
+    this.nudge=undefined
     this.queue.length=0
   }
 
@@ -57,7 +59,7 @@ export class InputTimeline {
     }
   }
 
-  private consume(change:Change, actions:ActionIntent[]) {
+  private consume(change:Change, actions:ActionIntent[],step:number) {
     const {source,time}=change
     const press=this.held.get(source)
     if(change.type==='down') {
@@ -68,12 +70,22 @@ export class InputTimeline {
           if(active.control===change.control) return
         }
       }
+      if(change.control==='turn')this.nudge=undefined
+      if(change.control==='steerLeft'||change.control==='steerRight'){
+        // 同一步按下并抬起也要能轻微纠偏。换方向或同时按两侧时不遗留前一次输入。
+        const turning=[...this.held.values()].some(p=>
+          p.control==='turn'||p.control==='steerLeft'||p.control==='steerRight')
+        this.nudge=change.pad&&!turning ?
+          {source,steer:change.control==='steerLeft'?-1:1,until:step+5}:undefined
+      }
       this.held.set(source,{control:change.control,since:time,steer:0})
     } else if(press) {
       if(change.type==='move') {
+        if(press.control==='turn'||press.control==='gas')this.nudge=undefined
         press.steer=Math.max(-1,Math.min(1,change.steer))
         return
       }
+      if(change.type==='cancel'&&this.nudge?.source===source)this.nudge=undefined
       if(change.type==='up'&&isAction(press.control)&&press.nextKickStep===undefined){
         actions.push({id:++this.sequence,side:press.control,kind:'short',timeMs:time})
       }
@@ -89,7 +101,7 @@ export class InputTimeline {
       for(const change of this.queue) {
         if(change.time>endMs) break
         this.commitDue(change.time,frame,change)
-        this.consume(change,frame.actions)
+        this.consume(change,frame.actions,step)
         count++
       }
       this.queue.splice(0,count)
@@ -106,7 +118,9 @@ export class InputTimeline {
         case 'nitro': frame.nitro=true; break
       }
     }
-    frame.steer=Math.max(-1,Math.min(1,Number(right)-Number(left)+(drag??gasDrag)))
+    if(this.nudge && step>=this.nudge.until)this.nudge=undefined
+    const buttons=left||right?Number(right)-Number(left):this.nudge?.steer??0
+    frame.steer=Math.max(-1,Math.min(1,buttons+(drag??gasDrag)))
     frame.throttle=Number(gas&&!frame.brake)
     if(frame.brake) frame.nitro=false
     return frame

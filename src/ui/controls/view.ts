@@ -35,9 +35,11 @@ export function createView(root:HTMLElement) {
   layer.innerHTML=`
     <div class="ride-controls__pads">
       <div class="ride-controls__steer">
-        <button data-control="turn" aria-label="横向滑动转向" type="button" tabindex="-1">
-          ${leftIcon}<i></i>${rightIcon}
-        </button>
+        <div class="ride-controls__directions" role="group" aria-label="转向">
+          <button data-control="steerLeft" aria-label="左转" type="button" tabindex="-1">${leftIcon}</button>
+          <button data-control="turn" aria-label="横向滑动转向" type="button" tabindex="-1"><i></i></button>
+          <button data-control="steerRight" aria-label="右转" type="button" tabindex="-1">${rightIcon}</button>
+        </div>
         ${pad('gas','油门',nitroIcon)}
       </div>
       <div class="ride-controls__cluster">

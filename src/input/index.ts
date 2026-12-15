@@ -121,11 +121,12 @@ export function createControls(root:HTMLElement,hooks:Hooks) {
     button.addEventListener('pointerdown',ev=>{
       ev.preventDefault()
       if(ev.button!==0||!allowed(control)||pointers.has(ev.pointerId)) return
-      const turnWidth=view.buttons.find(b=>b.dataset.control==='turn')!.clientWidth
+      // 保留原摇杆的手指行程，轨道缩短只影响把手的显示位置。
+      const turnWidth=Math.min(window.innerWidth*.27,button.clientHeight*2.8)
       button.setPointerCapture(ev.pointerId)
       pointers.set(ev.pointerId,{button,control,x:ev.clientX,travel:Math.max(36,turnWidth*.35)})
       button.classList.add('pressed')
-      timeline.push({type:'down',source:'p'+ev.pointerId,control,time:stamp(ev)})
+      timeline.push({type:'down',source:'p'+ev.pointerId,control,time:stamp(ev),pad:true})
     },{signal})
     button.addEventListener('pointermove',ev=>{
       const hold=pointers.get(ev.pointerId)
@@ -133,7 +134,7 @@ export function createControls(root:HTMLElement,hooks:Hooks) {
       const raw=(ev.clientX-hold.x)/hold.travel
       const steer=Math.max(-1,Math.min(1,raw))
       timeline.push({type:'move',source:'p'+ev.pointerId,time:stamp(ev),steer})
-      if(control==='turn') button.style.setProperty('--thumb',steer*hold.travel+'px')
+      if(control==='turn') button.style.setProperty('--thumb',String(steer))
     },{signal})
     function finish(ev:PointerEvent) {
       if(pointers.get(ev.pointerId)?.button!==button) return

@@ -38,7 +38,7 @@ function content() {
           <div><kbd>W</kbd>油门 <kbd>S</kbd>刹车 <kbd>A</kbd><kbd>D</kbd>转向 <kbd>空格</kbd>氮气</div>
           <div><kbd>J</kbd>左攻 <kbd>K</kbd>右攻 <span>点按出拳，按住连踢</span></div>
         </div>
-        <div class="sr-touch">默认自动油门，左手滑动转向<br>右手点按左攻或右攻出拳，按住连踢</div>
+        <div class="sr-touch">左手滑动摇杆，或点按、按住箭头转向<br>默认自动油门，右手点按出拳、按住连踢</div>
       </div>
       <section class="sr-result">
         <h2>${flag} 夕阳公路 · 完赛</h2>
