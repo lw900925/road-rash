@@ -55,7 +55,7 @@ export interface RaceState {
   raceId:number; config:Readonly<RaceConfig>; phase:Phase; step:number; time:number; countdown:number
   /** 玩家始终为 riders[0]，其他选手按编号排列，不按名次调整数组顺序 */
   riders:RiderState[]; traffic:TrafficState[]; result:Result|null
-  random:{rivals:number;traffic:number;road:number}; heat:number; score:number
+  random:{rivals:number;traffic:number;road:number}; heat:number; score:number; sprintStarted?:boolean
 }
 export type EventKind = 'countdown'|'start'|'boost'|'action'|'hit'|'miss'|'contact'|'skid'|'crash'|'rise'|'run'|'mount'|'recover'|'finish'|'abandon'|'sprint'|'warning'|'land'
 export interface RaceEvent {
