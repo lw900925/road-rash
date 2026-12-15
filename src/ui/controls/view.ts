@@ -112,5 +112,5 @@ export function createView(root:HTMLElement) {
       keys.querySelector('[data-side="'+control+'"]')!.classList.toggle('pressed',pressed)
     }
   }
-  return { layer,markKey,buttons,toggle,automatic,sound,leave:get('leave'),cancel:get('cancel'),abandon:get('abandon'),update }
+  return { layer,pads,markKey,buttons,toggle,automatic,sound,leave:get('leave'),cancel:get('cancel'),abandon:get('abandon'),update }
 }

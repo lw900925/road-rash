@@ -2,9 +2,9 @@
 body,html,#app{width:100%;height:100%;padding:0;margin:0;overflow:hidden;overscroll-behavior:none}
 #app{position:relative;isolation:isolate;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #view,.game-overlay{position:absolute;inset:0;display:block;width:100%;height:100%}
-#view{background:linear-gradient(#8e6088,#ffc26e 42%,#692c20)}
+#view{touch-action:none;background:linear-gradient(#8e6088,#ffc26e 42%,#692c20)}
 .game-overlay{pointer-events:none}
-.game-overlay button{pointer-events:auto;font:inherit;cursor:pointer;touch-action:manipulation}
+.game-overlay button{pointer-events:auto;font:inherit;cursor:pointer}
 .game-overlay button:focus-visible{outline:3px solid #fff;outline-offset:4px}
 #failure{position:absolute;inset:0;z-index:101;background:#191921;display:grid;align-content:center;justify-items:center;gap:16px;text-align:center;padding:24px}
 #failure button{border:0;padding:12px 34px;font:inherit;font-weight:bold;color:white;background:#d83d17;cursor:pointer}

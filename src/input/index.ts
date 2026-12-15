@@ -1,6 +1,6 @@
 import type { InputFrame, Phase } from '../core/types'
 import { neutral } from '../config/race'
-import { canResume, interruption, surfaceNow, watchSurface, type PauseReason } from '../platform/play-surface'
+import { canResume, guardDrivingGestures, interruption, surfaceNow, watchSurface, type PauseReason } from '../platform/play-surface'
 import { createView } from '../ui/controls/view'
 import { InputTimeline, type Control } from './timeline'
 
@@ -93,6 +93,7 @@ export function createControls(root:HTMLElement,hooks:Hooks) {
   }
 
   watchSurface(signal,refresh)
+  guardDrivingGestures(view.pads,signal)
   window.addEventListener('keydown',ev=>{
     if(!active()||ev.ctrlKey||ev.altKey||ev.metaKey||ev.isComposing) return
     if(ev.code==='Escape'||ev.code==='KeyP') {

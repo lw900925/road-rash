@@ -18,6 +18,18 @@ export function surfaceNow():Surface {
 }
 
 export type PauseReason='manual'|'background'|'turn'
+
+/**
+ * 驾驶输入由 Pointer Events 处理。即使双指分别在转向、连点，浏览器也不应
+ * 将这组触点解释为页面缩放。只绑定驾驶区和它下面的画布，保留菜单的原生点击。
+ */
+export function guardDrivingGestures(target:HTMLElement, signal:AbortSignal) {
+  const cancel=(event:Event)=>{if(event.cancelable) event.preventDefault()}
+  for(const type of ['touchstart','touchmove','touchend','gesturestart','gesturechange','dblclick']) {
+    target.addEventListener(type,cancel,{capture:true,passive:false,signal})
+  }
+}
+
 export function interruption(before:Surface, after:Surface):PauseReason|undefined {
   if(!after.visible||!after.focused) return 'background'
   if(after.mobile&&(before.portrait!==after.portrait||after.portrait)) return 'turn'

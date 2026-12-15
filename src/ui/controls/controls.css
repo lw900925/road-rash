@@ -111,6 +111,8 @@
 }
 .ride-controls__shade button[aria-checked=true]::after { content: '开'; color: #ff976c }
 .ride-controls__shade button:active { filter: brightness(1.3) }
+.ride-controls__pads,
+.ride-controls__pads button { touch-action: none }
 .ride-controls__cluster,
 .ride-controls__steer {
   position: absolute;

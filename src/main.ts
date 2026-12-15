@@ -1,6 +1,7 @@
 import './base.css'
 import { createStage } from './app/scene'
 import { createControls } from './input'
+import { guardDrivingGestures } from './platform/play-surface'
 import { createHud } from './ui/race'
 import { createAudio } from './audio'
 import { Engine } from './core/engine'
@@ -137,6 +138,8 @@ function boot(){
     ticker=requestAnimationFrame(frame)
   }
   const ac=new AbortController(), opts={signal:ac.signal}
+  // 两个圆形按钮之间和边缘的空隙会点到画布。
+  guardDrivingGestures(canvas,ac.signal)
   function resize(){stage.resize();redraw=true;sync()}
   function input(e:Event){
     if(session?.current.phase==='racing'&&!session.paused)metrics.recordInput(e.timeStamp)

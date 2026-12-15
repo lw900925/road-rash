@@ -65,7 +65,91 @@ test('倒计时失焦后不自动恢复，长按候选跨暂停作废',async({pa
 })
 test.describe('横屏模拟',()=>{
   test.use({isMobile:true,hasTouch:true,viewport:{width:740,height:360}})
-  test('旋转后只可点击恢复，长按互斥，静音跨暂停保留',async({page})=>{
+  test('连续点按左右攻及按钮间隙不会放大画面，菜单仍能点击',async({page})=>{
+    const errors:string[]=[]
+    page.on('pageerror',e=>errors.push(e.message))
+    await page.goto('/')
+    await page.getByRole('button',{name:'开始比赛'}).tap()
+    await page.waitForFunction(()=>window.__moto.state.phase==='racing')
+    const left=page.locator('[data-control=left]'), right=page.locator('[data-control=right]')
+    const a=(await left.boundingBox())!, b=(await right.boundingBox())!
+    const x1=a.x+a.width/2,x2=b.x+b.width/2,y=a.y+a.height/2
+    const initial=await page.evaluate(()=>{
+      const events:string[]=[]
+      for(const type of ['pointerdown','pointerup','touchstart','touchend']) {
+        document.addEventListener(type,e=>events.push(type+':'+Number(e.defaultPrevented)))
+      }
+      Object.assign(window,{gestureLog:events})
+      return window.visualViewport!.scale
+    })
+    for(const x of [x1,x1,x1,x2,x2,x2,x1,x2,(x1+x2)/2,(x1+x2)/2]){
+      await page.touchscreen.tap(x,y)
+      await page.waitForTimeout(70)
+    }
+    await page.waitForTimeout(380)
+    const result=await page.evaluate(()=>{
+      const events=(window as unknown as {gestureLog:string[]}).gestureLog
+      return {scale:window.visualViewport!.scale,events,
+        actions:window.__moto.events.filter(e=>e.type==='action'&&e.source===0),
+        guarded:['[data-control=left]','[data-control=right]','#view'].map(selector=>{
+          const target=document.querySelector(selector)!
+          return getComputedStyle(target).touchAction==='none' &&
+            ['gesturestart','gesturechange','dblclick'].every(type=>
+              !target.dispatchEvent(new Event(type,{cancelable:true,bubbles:true})))
+        })}
+    })
+    expect(result.scale).toBeCloseTo(initial,3)
+    expect(result.guarded).toEqual([true,true,true])
+    for(const type of ['touchstart:1','touchend:1','pointerup:0']){
+      expect(result.events.filter(e=>e===type)).toHaveLength(10)
+    }
+    expect(result.actions.length).toBeGreaterThan(0)
+    expect(result.actions.every(e=>e.kind==='short')).toBe(true)
+    await page.getByRole('button',{name:'暂停'}).tap()
+    await page.getByRole('switch',{name:'自动油门'}).tap()
+    await page.getByRole('button',{name:'恢复'}).tap()
+    await expect(page.locator('[data-control=gas]')).toBeVisible()
+    expect(errors).toEqual([])
+  })
+  test('双指保持转向并独立连点、长按，放开右指不丢左指',async({page,browserName})=>{
+    test.skip(browserName!=='chromium','双指事件通过 Chrome 调试协议发送')
+    const errors=await launch(page)
+    await page.waitForFunction(()=>window.__moto.state.riders[0].speed>1)
+    const cdp=await page.context().newCDPSession(page)
+    const point=async(name:string,id:number)=>{
+      const r=(await page.locator('[data-control='+name+']').boundingBox())!
+      return {x:r.x+r.width/2,y:r.y+r.height/2,id}
+    }
+    const turn=await point('turn',1), right=await point('right',2),left=await point('left',3)
+    const touch=(type:'touchStart'|'touchMove'|'touchEnd',...touchPoints:typeof turn[])=>
+      cdp.send('Input.dispatchTouchEvent',{type,touchPoints})
+    const scale=await page.evaluate(()=>visualViewport!.scale)
+    await touch('touchStart',turn)
+    turn.x-=10
+    await touch('touchMove',turn)
+    for(let i=0;i<3;i++){
+      await touch('touchStart',turn,right)
+      await page.waitForTimeout(55)
+      await touch('touchEnd',right)
+      await page.waitForTimeout(55)
+    }
+    await page.waitForTimeout(550)
+    await touch('touchStart',turn,left)
+    await page.waitForFunction(()=>window.__moto.events.some(e=>e.type==='action'&&e.source===0&&e.kind==='long'))
+    await touch('touchEnd',left)
+    const state=await probe(page)
+    expect(state.state.riders[0].steer).toBeLessThan(0)
+    await expect(page.locator('[data-control=turn]')).toHaveClass(/pressed/)
+    await touch('touchEnd')
+    await page.waitForTimeout(350)
+    const actions=(await probe(page)).events.filter(e=>e.type==='action'&&e.source===0)
+    expect(actions.some(e=>e.kind==='short'&&e.side==='right')).toBe(true)
+    expect(actions.filter(e=>e.side==='left').map(e=>e.kind)).toEqual(['long'])
+    await expect(page.locator('[data-control].pressed')).toHaveCount(0)
+    expect(await page.evaluate(()=>visualViewport!.scale)).toBeCloseTo(scale,3)
+    expect(errors).toEqual([])
+  })
+  test('旋转后只可点击恢复，静音跨暂停保留',async({page})=>{
     const errors=await launch(page)
     await page.waitForFunction(()=>window.__moto.state.riders[0].speed>1)
     await page.locator('[data-control=right]').tap()
