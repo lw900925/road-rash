@@ -39,13 +39,13 @@ export function createCameraRig(camera:PerspectiveCamera,road:Road) {
     const narrow=Math.max(0,1.5-camera.aspect)
     const along=new Vector3(Math.sin(here.heading),0,-Math.cos(here.heading))
     const right=new Vector3(here.right.x,0,here.right.z)
-    const back=4.7+.50*fast+.8*narrow
-    const height=2.36+fast*.52+air
+    const back=5.04+.50*fast+.8*narrow
+    const height=2.04+fast*.40+air
     const base=new Vector3(here.center.x,here.center.y,here.center.z)
     eye.copy(base).addScaledVector(right,d+.47*side).addScaledVector(along,-back)
     eye.y+=height-back*tilt
     focus.copy(eye).addScaledVector(along,18).addScaledVector(right,18*curve+.53*side)
-    focus.y+=18*(tilt-.144-fast*.037-air*.066)
+    focus.y+=18*(tilt-.161-fast*.027-air*.066)
     if(r.recovery) {
       const person=anchor(road,r.recovery.person), bike=anchor(road,r.recovery.bike)
       const middle=person.clone().lerp(bike,.45)

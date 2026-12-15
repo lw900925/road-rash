@@ -17,6 +17,8 @@ export class Session {
   get alpha(){return this.paused ? 1:this.lag/(DT*1000)}
   freeze(){
     if(this.closed||this.paused||this.current.result) return
+    this.engine.clearQueued()
+    this.current=this.engine.snapshot()
     this.paused=true
     this.resetClock()
   }
@@ -47,6 +49,11 @@ export class Session {
       this.current=this.engine.snapshot()
     }
     return events
+  }
+  abandon(){
+    if(this.closed)return
+    this.engine.abandon()
+    this.current=this.previous=this.engine.snapshot()
   }
   dispose(){this.closed=true;this.engine.dispose();this.resetClock()}
 }

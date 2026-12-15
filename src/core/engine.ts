@@ -1,3 +1,4 @@
+import {abandonRace} from './modes/race'
 import {initialRace} from '../config/race'
 import type {InputFrame, RaceConfig, RaceEvent, RaceState, RaceUpdate, Snapshot} from './types'
 
@@ -23,6 +24,14 @@ export class Engine {
     })
     events.sort((a,b)=>a.at-b.at).forEach((e,i)=>e.seq=i)
     return events
+  }
+  clearQueued(){
+    for(const r of this.state.riders)r.queued=null
+  }
+  abandon(){
+    if(this.disposed||this.state.result)return
+    this.clearQueued()
+    abandonRace(this.state,()=>{})
   }
   dispose(){this.disposed=true}
 }

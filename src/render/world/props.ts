@@ -192,6 +192,7 @@ export function scenery(road:Road, start:number, end:number, detailed:boolean) {
     }
     if(s>=0&&s%12===0&&s<48){
       for(const side of [-1,1]){
+        if(side>0 && s===12)continue
         const x=(sample.width*.5+1.9)*side
         b.box(x,-.24,0,.095,5.14,.1,0x573348)
         b.panel(x+.63*side,2.36,.062,1.24,2.38,1)
