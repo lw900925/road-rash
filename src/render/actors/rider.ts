@@ -1,0 +1,128 @@
+import { Group, Material, Mesh, Vector3 } from 'three'
+import type { Snapshot } from '../../core/types'
+import { footpeg, grip, saddle } from './bike'
+import { group, mesh, signs, v } from './shapes'
+import { boot, glove, helmet, jacket, sleeve, trousers } from './suit'
+
+type Rider=Snapshot['riders'][number]
+const up=v(0,1,0)
+export const ease=(n:number)=>{
+  const t=Math.min(1,Math.max(0,n))
+  return t*t*(3-2*t)
+}
+
+/** 由两个骨段长度和弯折方向求膝/肘，不允许伸直时关节反折。 */
+function joint(a:Vector3,b:Vector3,hint:Vector3,upper:number,lower:number){
+  const axis=b.clone().sub(a)
+  const d=Math.max(.001,axis.length())
+  axis.divideScalar(d)
+  const x=(upper*upper-lower*lower+d*d)/(2*d)
+  const y=Math.sqrt(Math.max(0,upper*upper-x*x))
+  hint.addScaledVector(axis,-hint.dot(axis)).normalize()
+  return a.clone().addScaledVector(axis,x).addScaledVector(hint,y)
+}
+
+function poseSegment(segment:Mesh,origin:Vector3,end:Vector3){
+  const axis=end.clone().sub(origin)
+  segment.position.copy(origin)
+  segment.scale.y=axis.length()
+  segment.quaternion.setFromUnitVectors(up,axis.normalize())
+}
+
+export function makeRider(root:Group, material:Material, color:number, id:number, full:boolean){
+  const body=group(root,'躯干')
+  mesh(body,'骑行服',jacket(color,id,full),material)
+  const head=mesh(body,'头盔',helmet(color,full),material)
+  head.position.set(0,.66,-.061)
+  const limbs=signs.map(s=>{
+    const label=s<0?'左':'右'
+    const hand=mesh(root,label+'手',glove(color),material)
+    group(hand,label+'道具挂点',[0,0,-.04])
+    return {
+      s,hand,foot:mesh(root,label+'脚',boot(color),material),
+      upper:mesh(root,label+'上臂',sleeve(color,true),material),
+      lower:mesh(root,label+'前臂',sleeve(color,false),material),
+      thigh:mesh(root,label+'大腿',trousers(color,true),material),
+      shin:mesh(root,label+'小腿',trousers(color,false),material),
+    }
+  })
+  function pose(r:Rider,rack:Group){
+    const recovery=r.recovery
+    const t=recovery?ease(recovery.elapsed/Math.max(.001,recovery.duration)):0
+    const roll=recovery?.phase==='roll', rise=recovery?.phase==='rise'
+    const mounting=recovery?.phase==='mount', running=recovery?.phase==='run'
+    const walk=running ? 1:mounting?(1-t):0
+    const standing=rise?t:walk
+    const fallen=roll?t:rise?1-t:0
+    const action=r.action
+    const direction=action?.side==='left'?-1:1
+    const progress=action?Math.min(1,action.elapsed/Math.max(action.duration,.001)):0
+    const reach=action ? ease(progress/.31)*(1-ease((progress-.51)/.49)) : 0
+    const punch=action?.kind==='short'?reach:0
+    const kick=action?.kind==='long'?reach:0
+    const weight=Math.min(1,Math.max(-1,r.lean))*Number(!recovery)
+    const recoil=Math.min(1,Math.max(r.stun, r.hitCooldown)*3)
+    const bend=.58+Math.min(1,r.speed/68)*.18+(r.boosting?.1:0)-.21*reach-.24*recoil
+    // 一轮步态由实际跑动路程驱动，暂停或原地踏步时不会滑动。
+    const stride=recovery?Math.hypot(recovery.person.s-recovery.start.s,recovery.person.d-recovery.start.d)*2*Math.PI/2.62:0
+    const swing=Math.sin(stride)*walk
+    const mountArc=mounting?Math.sin(Math.PI*t):0
+    const swingSide=recovery&&recovery.start.d>recovery.bike.d?-1:1
+    const tilt=roll?(-Math.PI*2*t):0
+    const riding=1-standing-fallen
+    const shift=weight*.099+direction*(.1*punch-.043*kick)
+    const hipY=saddle[1]+.095
+    body.position.set(shift*riding-.137*mountArc*swingSide,
+      riding*hipY+standing*(.904+.052*Math.abs(swing))+.265*fallen+.178*mountArc+(roll?.49*Math.sin(Math.PI*t):0),
+      saddle[2]*riding)
+    body.rotation.set(-bend*riding-.207*standing-.93*fallen+tilt,-.34*direction*punch-.14*swing,
+      -weight*.142-.24*direction*punch+.19*kick*direction-.67*fallen, 'YXZ')
+    head.rotation.set(bend*.87*riding+.14*standing,.28*direction*reach-.19*weight,.38*weight)
+    const anchor=(x:number,y:number,z:number)=>v(x,y,z).applyQuaternion(body.quaternion).add(body.position)
+    for(const {s,hand,foot,upper,lower,thigh,shin} of limbs) {
+      const shoulder=anchor(s*.2,.422,0), hip=anchor(s*.107,0,.02)
+      const wrist=v(...grip(s)).applyQuaternion(rack.quaternion).add(rack.position)
+      const ankle=v(...footpeg(s)).add(v(0,.089,.047))
+      const forward=s*swing
+      const handReach=s===direction?punch:0,legReach=s===direction?kick:0
+      if(handReach)wrist.lerp(shoulder.clone().add(v(s*.592,.038,-.051)),handReach)
+      if(legReach)ankle.lerp(hip.clone().add(v(s*.84,.027,-.089)),legReach)
+      if(r.warning===(s<0?'left':'right')&&!action&&!recovery){
+        wrist.add(v(s*.127,.111,.272))
+      }
+      if(standing){
+        const lifted=Math.max(0,Math.cos(stride)*s)*walk
+        // 落脚时 Z 位移反向抵消身体前移，摆动腿在空中收回。
+        const phase=Math.atan2(s*Math.sin(stride),-s*Math.cos(stride))
+        const dz=Math.abs(phase)<.94?-phase*2.62/(2*Math.PI):-.487*Math.sin(phase)
+        wrist.lerp(shoulder.clone().add(v(s*.104,-.286+.12*forward,.322*forward-.152)),standing)
+        ankle.lerp(v(s*.123,.09+.26*lifted+.05*Math.abs(forward),dz*walk+.072),standing)
+      }
+      if(fallen){
+        wrist.lerp(anchor(s*.302,.414,-.328),fallen)
+        ankle.lerp(anchor(s*.204,-.443,-.174),fallen)
+        ankle.y=Math.max(.113,ankle.y)
+        wrist.y=Math.max(.073,wrist.y)
+      }
+      if(mountArc){
+        wrist.x-=mountArc*.108*swingSide
+        if(s===swingSide){
+          ankle.y+=.83*mountArc
+          ankle.z+=.388*mountArc
+        } else ankle.x-=.138*mountArc*swingSide
+      }
+      const elbow=joint(shoulder,wrist,v(s*.55,-.84,.71),.308,.28)
+      const knee=joint(hip,ankle,v(s*.21,.1,-1),.434,.407)
+      if(fallen)knee.y=Math.max(.09,knee.y)
+      poseSegment(upper,shoulder,elbow)
+      poseSegment(lower,elbow,wrist)
+      poseSegment(thigh,hip,knee)
+      poseSegment(shin,knee,ankle)
+      hand.position.copy(wrist)
+      hand.rotation.set(-.24,.18*s,handReach*s*1.2)
+      foot.position.copy(ankle)
+      foot.rotation.set(.054+.49*forward,-s*.06,s*legReach*1.38)
+    }
+  }
+  return pose
+}
