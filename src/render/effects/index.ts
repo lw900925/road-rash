@@ -1,0 +1,155 @@
+import {
+  AdditiveBlending, Color, DataTexture, DoubleSide, DynamicDrawUsage, InstancedMesh,
+  LinearFilter, Matrix4, Mesh, MeshBasicMaterial, Object3D, OctahedronGeometry,
+  PlaneGeometry, Vector3, type Scene
+} from 'three'
+import { feedbackCursor } from '../../audio/feedback'
+import { PLAYER, type RaceEvent, type Road, type Snapshot } from '../../core/types'
+
+const MAX_SPARKS=64
+const axis=new Vector3(0,0,1)
+const up=new Vector3(0,1,0)
+type Spark = {
+  start:Vector3; velocity:Vector3; born:number; life:number; size:number; color:number
+}
+
+function brakeGlow() {
+  // 在道路切平面上画透明的尾灯反光，不增加实时光源或阴影。
+  const n=32, data=new Uint8Array(n*n*4)
+  for(let y=0;y<n;y++) for(let x=0;x<n;x++){
+    const radius=Math.hypot((x+.5)*2/n-1,(y+.5)*2/n-1)
+    data.set([255,255,255,Math.round(255*Math.max(0,1-radius)**2)],4*(y*n+x))
+  }
+  const map=new DataTexture(data,n,n)
+  map.magFilter=map.minFilter=LinearFilter
+  map.needsUpdate=true
+  return new Mesh(new PlaneGeometry(1.55,2.9),new MeshBasicMaterial({
+    color:0xff2410,map,transparent:true,depthWrite:false,side:DoubleSide,blending:AdditiveBlending
+  }))
+}
+
+export function createEffects(scene:Scene,road:Road) {
+  const consume=feedbackCursor()
+  const sparks:Spark[]=Array.from({length:MAX_SPARKS},()=>({
+    start:new Vector3(),velocity:new Vector3(),born:-1,life:0,size:0,color:0
+  }))
+  const trails=new InstancedMesh(new OctahedronGeometry(1),new MeshBasicMaterial({
+    transparent:true,depthWrite:false,blending:AdditiveBlending,toneMapped:false
+  }), MAX_SPARKS+32)
+  trails.name='比赛轨迹'
+  trails.count=0
+  trails.frustumCulled=false
+  trails.instanceMatrix.setUsage(DynamicDrawUsage)
+  const glow=brakeGlow()
+  glow.name='刹车反光'
+  glow.visible=false
+  scene.add(trails,glow)
+  let next=0, race=-1, disposed=false
+
+  const center=new Vector3(), forward=new Vector3(), right=new Vector3(), normal=new Vector3()
+  const at=new Vector3(), direction=new Vector3(), basis=new Matrix4()
+  const streak=new Object3D(), tint=new Color()
+  function draw(pos:Vector3, dir:Vector3, length:number, width:number, color:number, intensity=1) {
+    if(trails.count>=trails.instanceMatrix.count) return
+    streak.position.copy(pos)
+    streak.quaternion.setFromUnitVectors(axis,dir)
+    streak.scale.set(width,width,length*.5)
+    streak.updateMatrix()
+    trails.setMatrixAt(trails.count,streak.matrix)
+    trails.setColorAt(trails.count++,tint.setHex(color).multiplyScalar(intensity))
+  }
+
+  function update(s:Snapshot,events:readonly RaceEvent[]) {
+    if(disposed) return
+    if(s.raceId!==race){
+      race=s.raceId
+      for(const spark of sparks) spark.life=0
+      next=0
+    }
+    trails.count=0
+    glow.visible=false
+    const p=s.riders[PLAYER]
+    const sample=road.sample(p.s)
+    const cos=Math.cos(p.yaw),sin=Math.sin(p.yaw)
+    center.copy(sample.center).addScaledVector(sample.right,p.d).addScaledVector(up,p.h)
+    forward.copy(sample.forward).multiplyScalar(cos).addScaledVector(sample.right,sin)
+    right.copy(sample.right).multiplyScalar(cos).addScaledVector(sample.forward,-sin)
+    normal.crossVectors(right,forward).normalize()
+
+    consume(s.raceId,events,e=>{
+      const hit=e.type==='hit'
+      const crash=e.type==='crash'
+      if(!hit && !crash && e.type!=='skid' && e.type!=='contact') return
+      const count=crash ? 26 : hit ? 13 : 5
+      const side=(e.side==='left' ? -1 : 1)*(e.source===PLAYER?1:-1)
+      const height=hit ? (e.kind==='long' ? .78 : 1.12) : .22
+      for(let i=0;i<count;i++){
+        const spark=sparks[next++%MAX_SPARKS]
+        const t=i*.61803398875%1
+        const angle=i*2.4+e.seq
+        spark.start.copy(center).addScaledVector(right,side*(hit ? .73 : .38)).addScaledVector(up,height)
+        spark.born=s.time
+        spark.life=(crash ? .42 : .2)*(.65+t*.7)
+        spark.color=i%4 ? 0xff9920 : 0xfff7c5
+        spark.velocity.copy(forward).multiplyScalar(p.speed*(hit ? .77 : .46)-2-t*4)
+          .addScaledVector(right,Math.cos(angle)*4+side*1.3)
+          .addScaledVector(up,(hit?1:3)+Math.sin(angle)*2.8)
+        spark.size=.085+t*.23
+      }
+    })
+    for(const spark of sparks){
+      const age=s.time-spark.born
+      if(age<0||age>=spark.life) continue
+      at.copy(spark.start).addScaledVector(spark.velocity,age).addScaledVector(up,-7*age*age)
+      direction.copy(spark.velocity).addScaledVector(up,-14*age).normalize()
+      const fade=1-age/spark.life
+      draw(at,direction,spark.size*fade,.024*fade,spark.color,fade)
+    }
+
+    if(s.phase==='racing'&&!p.recovery) {
+      if(p.brake>.03&&p.h<.05){
+        glow.visible=true
+        glow.position.copy(center).addScaledVector(forward,-1.11).addScaledVector(normal,.035)
+        glow.quaternion.setFromRotationMatrix(basis.makeBasis(right,forward,normal))
+        glow.material.opacity=.65*p.brake
+      }
+      if(p.boosting){
+        const length=.94+.18*Math.sin(61*s.time)+.07*Math.cos(149*s.time)
+        const lateral=.244*Math.cos(p.lean)+.6*Math.sin(p.lean)
+        const height=.6*Math.cos(p.lean)-.244*Math.sin(p.lean)
+        at.copy(center).addScaledVector(right,lateral).addScaledVector(normal,height)
+          .addScaledVector(forward,-.83-length*.5)
+        draw(at,forward,length,.095,0x1382ff,.85)
+        draw(at.addScaledVector(forward,length*.2),forward,length*.64,.055,0x8affff)
+        // 侧向速度线保持视野中央畅通，位置完全由比赛时间决定。
+        for(let i=0;i<14;i++){
+          const u=(s.time*3.25+i*.381966)%1
+          at.copy(center).addScaledVector(right,(i%2?1:-1)*(2.45+i%3*.6))
+            .addScaledVector(normal,.42+((i*11)%7)*.26)
+            .addScaledVector(forward,15-u*19)
+          draw(at,forward,1.2+u*2,.014,0x9beeff,.36*Math.sin(u*Math.PI))
+        }
+      }
+    }
+    trails.visible=trails.count>0
+    if(trails.visible) {
+      trails.instanceMatrix.needsUpdate=true
+      if(trails.instanceColor) trails.instanceColor.needsUpdate=true
+    }
+  }
+
+  return {
+    update,
+    dispose(){
+      if(disposed) return
+      disposed=true
+      scene.remove(trails,glow)
+      trails.dispose()
+      trails.geometry.dispose()
+      trails.material.dispose()
+      glow.material.map?.dispose()
+      glow.geometry.dispose()
+      glow.material.dispose()
+    }
+  }
+}
