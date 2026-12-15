@@ -7,6 +7,7 @@ import { DT, type Emit, type InputFrame, type RaceState, type RiderState, type R
 const clamp = (x:number, low:number, high:number) => Math.max(low,Math.min(x,high))
 // 车型相同，巡航速度（米/秒）和常走的位置按参赛车手编号区分。
 const pace = [0, 51.1, 48.3, 46.25, 49.8, 42.8, 44.4, 40.5]
+const SPRINT = 800
 const lines = [0, -2.5, 3, -3.6, .1, -.9, -.25, 3.9]
 type Pilot = { lane:number; offset:number; adjustment:number; warnAt:number|null; retryAt:number; along:number; releaseUntil:number }
 
@@ -16,9 +17,13 @@ function pilot(state:RaceState, r:RiderState):Pilot {
   return {lane:r.d, offset:seed/4294967296 * Math.PI*2, adjustment:0, warnAt:null, retryAt:0, along:0, releaseUntil:0}
 }
 
+function conserve(r:RiderState,road:Road) {
+  return r.stamina < 25 && r.s < road.length-SPRINT
+}
+
 function canApproach(s:RaceState,r:RiderState,road:Road) {
   const p=s.riders[0]
-  if (!r.activeRival || p.s < FIRST_BEND_END || r.s < FIRST_BEND_END ||
+  if (!r.activeRival || conserve(r,road) || p.s < FIRST_BEND_END || r.s < FIRST_BEND_END ||
       Math.abs(r.s-p.s)>22 || Math.abs(r.speed-p.speed)>5 || p.speed<25 ||
       Math.abs(p.d)>4.5 || p.boosting || p.brake || p.stun || p.recovery || p.protection ||
       r.action || r.stun || r.recovery || r.protection || r.finishTime!==null ||
@@ -61,8 +66,10 @@ function controls(s:RaceState, r:RiderState, ai:Pilot, road:Road, engage:boolean
   const curve=Math.max(Math.abs(lane.curvature), Math.abs(ahead.curvature))
   const ds=p.s-r.s
   // 车手保留各自的巡航能力。速度差修正不超过 5%，进入冲刺逐渐撤去。
-  const natural=(pace[r.id]??45)+1.25*Math.sin(ai.offset+s.time*.51)-Math.max(0,curve-.002)*(r.id===1?450:1450)
-  const weight=chase ? clamp((road.length-r.s)/800,0,1) : 0
+  // 风帆前程保守，峡谷后半段逐渐提速，到坡顶前保持新的巡航节奏。与玩家名次和位置无关。
+  const reserve=r.id===6 ? 2.2*clamp((r.s-3700)/1200,0,1) : 0
+  const natural=reserve+(pace[r.id]??45)+1.25*Math.sin(ai.offset+s.time*.51)-Math.max(0,curve-.002)*(r.id===1?450:1450)
+  const weight=chase ? clamp((road.length-r.s)/SPRINT,0,1) : 0
   const delta=engage ? (p.speed + .92*ds)/natural-1 : ds/122
   const adjust=clamp(delta,-.05,.05)*weight
   ai.adjustment += (adjust-ai.adjustment)*DT*(engage?4:1.7)
@@ -70,7 +77,9 @@ function controls(s:RaceState, r:RiderState, ai:Pilot, road:Road, engage:boolean
   const side=(Math.abs(ds)>5 && Math.abs(r.d-p.d)<1.3) ? (p.d>0?-1:1) : (r.d>=p.d?1:-1)
   const passing=Math.abs(ds)<8 && s.time>=ai.retryAt && !p.recovery && !p.protection &&
     !p.brake && !p.boosting && Math.abs(p.d)<4 && curve<.0038
-  const desired=s.time<ai.releaseUntil ? p.d+side*3.2
+  // 体力不足时给相邻车手多留侧向空间，进入最后 800 米再按正常路线争位。
+  const keepClear=conserve(r,road) && Math.abs(ds)<13
+  const desired=keepClear || s.time<ai.releaseUntil ? p.d+side*3.2
     : engage || passing ? p.d+side*1.46 : (lines[r.id]??0)+Math.sin(s.time*.37+ai.offset)*.64
   if ((s.step+r.id)%6===0) {
     ai.lane=chooseLane(s,r,clamp(desired,-4.65,4.65),ai.lane)
