@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { neutral } from '../src/config/race'
 import { InputTimeline, type Control } from '../src/input/timeline'
 import { canResume, interruption } from '../src/platform/play-surface'
+import { prepareActions } from '../src/core/actions'
+import { sampleLoadout } from './fixtures/loadout'
+import { poseSample,straight } from './fixtures/race'
 
 function clock() {
   const timeline=new InputTimeline()
@@ -17,6 +20,21 @@ function clock() {
 }
 
 describe('统一输入时间线',()=>{
+  it.each([null,'棒球棍','警棍','铁链'] as const)('操01、操03 使用状态样例 %s 检查双侧短按和长按',item=>{
+    for(const side of ['left','right'] as const){
+      for(const long of [false,true]){
+        const t=clock(), s=poseSample(), show=sampleLoadout(item)
+        t.down('p1',side,0)
+        if(!long)t.up('p1',90)
+        prepareActions(s,[t.read(300)],straight,()=>{})
+        expect(show(s.riders[0].action!)).toEqual({
+          side,kind:long?'侧踢':item??'出拳',remaining:item?(long?5:4):0
+        })
+        if(long)t.up('p1',3000)
+        expect(t.read(3100).actions).toEqual([])
+      }
+    }
+  })
   it.each(['KeyJ','p8'])('操01～03 %s 在 299/300/301ms 松手和跨步长按互斥',source=>{
     for(const held of [299,300,301]){
       for(const buffered of [false,true]){
