@@ -1,0 +1,763 @@
+{
+  "date": "2026-12-15",
+  "chromeWithRepeats": {
+    "runtime": "5f170c6",
+    "earlyKicks": [
+      203,
+      223,
+      243,
+      263,
+      283,
+      303,
+      323
+    ],
+    "realTime": {
+      "seed": 2413105979,
+      "version": "1.0",
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 3,
+        "time": 175.9393793328423,
+        "distance": 8000,
+        "hits": 14,
+        "crashes": 1,
+        "maxSpeed": 71
+      },
+      "draw": {
+        "frames": 10256,
+        "median": 16.69999999999709,
+        "p95": 16.70000000001164,
+        "slow": 0
+      },
+      "warmup": {
+        "frames": 301,
+        "median": 16.699999999999818,
+        "p95": 16.700000000000728,
+        "slow": 0
+      },
+      "inputToDrawMs": {
+        "frames": 788,
+        "median": 8.099999904632568,
+        "p95": 16.5,
+        "slow": 0
+      },
+      "sections": [
+        {
+          "meanNearby": 4.014437242192034,
+          "seconds": 56.56666666666473,
+          "windows": 15,
+          "longestAlone": 1.6833333333332376
+        },
+        {
+          "meanNearby": 2.119362745098039,
+          "seconds": 67.99999999999622,
+          "windows": 1,
+          "longestAlone": 0
+        },
+        {
+          "meanNearby": 2.465156794425087,
+          "seconds": 47.8333333333714,
+          "windows": 0,
+          "longestAlone": 6.933333333338851
+        }
+      ],
+      "render": {
+        "geometries": 173,
+        "textures": 3,
+        "calls": 34,
+        "triangles": 48456,
+        "width": 1280,
+        "height": 720
+      },
+      "dropped": 233.33333333333334,
+      "caps": 1
+    },
+    "samples": [
+      {
+        "s": 121.2423815157547,
+        "t": 5.566666666666652,
+        "rank": 6,
+        "hits": 0,
+        "crashes": 0,
+        "render": {
+          "geometries": 145,
+          "textures": 3,
+          "calls": 150,
+          "triangles": 93014,
+          "width": 1280,
+          "height": 720
+        }
+      },
+      {
+        "s": 1550.125168205432,
+        "t": 42.133333333332224,
+        "rank": 8,
+        "hits": 12,
+        "crashes": 1,
+        "render": {
+          "geometries": 175,
+          "textures": 3,
+          "calls": 63,
+          "triangles": 56384,
+          "width": 1280,
+          "height": 720
+        }
+      },
+      {
+        "s": 3430.491355082509,
+        "t": 82.08333333332996,
+        "rank": 5,
+        "hits": 14,
+        "crashes": 1,
+        "render": {
+          "geometries": 174,
+          "textures": 3,
+          "calls": 73,
+          "triangles": 64006,
+          "width": 1280,
+          "height": 720
+        }
+      },
+      {
+        "s": 5074.3189446638125,
+        "t": 117.03333333332797,
+        "rank": 4,
+        "hits": 14,
+        "crashes": 1,
+        "render": {
+          "geometries": 175,
+          "textures": 3,
+          "calls": 66,
+          "triangles": 59190,
+          "width": 1280,
+          "height": 720
+        }
+      },
+      {
+        "s": 6621.083051166588,
+        "t": 149.63333333334455,
+        "rank": 4,
+        "hits": 14,
+        "crashes": 1,
+        "render": {
+          "geometries": 173,
+          "textures": 3,
+          "calls": 74,
+          "triangles": 63370,
+          "width": 1280,
+          "height": 720
+        }
+      },
+      {
+        "s": 7873.206997630037,
+        "t": 173.5000000000302,
+        "rank": 3,
+        "hits": 14,
+        "crashes": 1,
+        "render": {
+          "geometries": 173,
+          "textures": 3,
+          "calls": 34,
+          "triangles": 48264,
+          "width": 1280,
+          "height": 720
+        }
+      }
+    ],
+    "restarts": [
+      {
+        "id": 2,
+        "render": {
+          "geometries": 172,
+          "textures": 3,
+          "calls": 141,
+          "triangles": 87800,
+          "width": 1280,
+          "height": 720
+        }
+      },
+      {
+        "id": 3,
+        "render": {
+          "geometries": 134,
+          "textures": 3,
+          "calls": 141,
+          "triangles": 87800,
+          "width": 1280,
+          "height": 720
+        }
+      },
+      {
+        "id": 4,
+        "render": {
+          "geometries": 134,
+          "textures": 3,
+          "calls": 141,
+          "triangles": 87800,
+          "width": 1280,
+          "height": 720
+        }
+      }
+    ]
+  },
+  "previousRun": {
+    "revision": "6563db1",
+    "runtime": "6f7adfe",
+    "realTime": {
+      "seed": 2590893519,
+      "version": "1.0",
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 3,
+        "time": 175.95604814890268,
+        "distance": 8000,
+        "hits": 14,
+        "crashes": 1,
+        "maxSpeed": 71
+      },
+      "draw": {
+        "frames": 10257,
+        "median": 16.69999999999709,
+        "p95": 16.70000000001164,
+        "slow": 0
+      },
+      "warmup": {
+        "frames": 301,
+        "median": 16.699999999999818,
+        "p95": 16.700000000000728,
+        "slow": 0
+      },
+      "inputToDrawMs": {
+        "frames": 805,
+        "median": 7.8999998569488525,
+        "p95": 16.299999952316284,
+        "slow": 0
+      },
+      "sections": [
+        {
+          "meanNearby": 3.6995581737847867,
+          "seconds": 56.583333333331396,
+          "windows": 10,
+          "longestAlone": 11.583333333332675
+        },
+        {
+          "meanNearby": 0.8227506741848494,
+          "seconds": 67.98333333332955,
+          "windows": 5,
+          "longestAlone": 19.099999999998914
+        },
+        {
+          "meanNearby": 1.0041797283176594,
+          "seconds": 47.85000000003808,
+          "windows": 2,
+          "longestAlone": 5.216666666670818
+        }
+      ],
+      "render": {
+        "geometries": 174,
+        "textures": 3,
+        "calls": 34,
+        "triangles": 48456,
+        "width": 1280,
+        "height": 720
+      },
+      "dropped": 133.33333333333334,
+      "caps": 1
+    },
+    "samples": [
+      {
+        "s": 120.62362958044974,
+        "t": 5.549999999999986,
+        "rank": 6,
+        "hits": 0,
+        "crashes": 0,
+        "render": {
+          "geometries": 145,
+          "textures": 3,
+          "calls": 135,
+          "triangles": 86562,
+          "width": 1280,
+          "height": 720
+        }
+      },
+      {
+        "s": 1551.5097768384057,
+        "t": 42.19999999999889,
+        "rank": 8,
+        "hits": 7,
+        "crashes": 1,
+        "render": {
+          "geometries": 175,
+          "textures": 3,
+          "calls": 42,
+          "triangles": 48090,
+          "width": 1280,
+          "height": 720
+        }
+      },
+      {
+        "s": 3432.347591150164,
+        "t": 82.4499999999966,
+        "rank": 6,
+        "hits": 8,
+        "crashes": 1,
+        "render": {
+          "geometries": 175,
+          "textures": 3,
+          "calls": 59,
+          "triangles": 58126,
+          "width": 1280,
+          "height": 720
+        }
+      },
+      {
+        "s": 5074.71670445978,
+        "t": 117.04999999999464,
+        "rank": 4,
+        "hits": 12,
+        "crashes": 1,
+        "render": {
+          "geometries": 176,
+          "textures": 3,
+          "calls": 39,
+          "triangles": 48800,
+          "width": 1280,
+          "height": 720
+        }
+      },
+      {
+        "s": 6621.07582246103,
+        "t": 149.63333333334455,
+        "rank": 4,
+        "hits": 12,
+        "crashes": 1,
+        "render": {
+          "geometries": 174,
+          "textures": 3,
+          "calls": 52,
+          "triangles": 55242,
+          "width": 1280,
+          "height": 720
+        }
+      },
+      {
+        "s": 7872.310105640708,
+        "t": 173.5000000000302,
+        "rank": 3,
+        "hits": 14,
+        "crashes": 1,
+        "render": {
+          "geometries": 174,
+          "textures": 3,
+          "calls": 34,
+          "triangles": 48264,
+          "width": 1280,
+          "height": 720
+        }
+      }
+    ],
+    "restarts": [
+      {
+        "id": 2,
+        "render": {
+          "geometries": 173,
+          "textures": 3,
+          "calls": 141,
+          "triangles": 87800,
+          "width": 1280,
+          "height": 720
+        }
+      },
+      {
+        "id": 3,
+        "render": {
+          "geometries": 134,
+          "textures": 3,
+          "calls": 141,
+          "triangles": 87800,
+          "width": 1280,
+          "height": 720
+        }
+      },
+      {
+        "id": 4,
+        "render": {
+          "geometries": 134,
+          "textures": 3,
+          "calls": 141,
+          "triangles": 87800,
+          "width": 1280,
+          "height": 720
+        }
+      }
+    ]
+  },
+  "simulation": {
+    "vectors": [
+      "±45米内对手均数",
+      "可互动窗口数",
+      "最长独行秒数"
+    ],
+    "replays": [
+      {
+        "seekCrash": true,
+        "nearby": 1.4362500000000002,
+        "windows": 3.625,
+        "gap": 6.7924999999999995,
+        "results": [
+          {
+            "seed": 469352875,
+            "rank": 3,
+            "seconds": 175.95,
+            "crashes": 1,
+            "hits": 14,
+            "split": [
+              [
+                3.77,
+                11,
+                11.8
+              ],
+              [
+                1.23,
+                4,
+                0
+              ],
+              [
+                1.84,
+                3,
+                5.82
+              ]
+            ]
+          },
+          {
+            "seed": 4219,
+            "rank": 3,
+            "seconds": 176.35,
+            "crashes": 1,
+            "hits": 17,
+            "split": [
+              [
+                4.13,
+                12,
+                1.33
+              ],
+              [
+                1.66,
+                3,
+                0
+              ],
+              [
+                1.7,
+                4,
+                7.15
+              ]
+            ]
+          },
+          {
+            "seed": 621,
+            "rank": 3,
+            "seconds": 175.78,
+            "crashes": 1,
+            "hits": 17,
+            "split": [
+              [
+                3.97,
+                11,
+                8.75
+              ],
+              [
+                1.1,
+                5,
+                0.67
+              ],
+              [
+                0.99,
+                3,
+                5.29
+              ]
+            ]
+          },
+          {
+            "seed": 12345,
+            "rank": 3,
+            "seconds": 175.95,
+            "crashes": 1,
+            "hits": 16,
+            "split": [
+              [
+                3.73,
+                12,
+                11.83
+              ],
+              [
+                1.14,
+                2,
+                0
+              ],
+              [
+                1.52,
+                4,
+                5.35
+              ]
+            ]
+          },
+          {
+            "seed": 42,
+            "rank": 3,
+            "seconds": 175.91,
+            "crashes": 1,
+            "hits": 20,
+            "split": [
+              [
+                3.94,
+                11,
+                8.98
+              ],
+              [
+                1.27,
+                5,
+                0.52
+              ],
+              [
+                1.41,
+                5,
+                7.08
+              ]
+            ]
+          },
+          {
+            "seed": 98431,
+            "rank": 3,
+            "seconds": 175.56,
+            "crashes": 1,
+            "hits": 16,
+            "split": [
+              [
+                3.91,
+                11,
+                9.55
+              ],
+              [
+                1.12,
+                3,
+                0.02
+              ],
+              [
+                2.06,
+                4,
+                6.11
+              ]
+            ]
+          },
+          {
+            "seed": 77221,
+            "rank": 3,
+            "seconds": 175.98,
+            "crashes": 1,
+            "hits": 16,
+            "split": [
+              [
+                3.83,
+                11,
+                10.8
+              ],
+              [
+                0.86,
+                4,
+                12.37
+              ],
+              [
+                0.85,
+                4,
+                4.9
+              ]
+            ]
+          },
+          {
+            "seed": 90210,
+            "rank": 6,
+            "seconds": 182.17,
+            "crashes": 2,
+            "hits": 18,
+            "split": [
+              [
+                3.93,
+                14,
+                2.12
+              ],
+              [
+                1.25,
+                3,
+                0
+              ],
+              [
+                1.12,
+                2,
+                12.64
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "seekCrash": false,
+        "nearby": 1.635,
+        "windows": 1,
+        "gap": 8.575000000000001,
+        "results": [
+          {
+            "seed": 469352875,
+            "rank": 2,
+            "seconds": 169.27,
+            "crashes": 0,
+            "hits": 16,
+            "split": [
+              [
+                5.43,
+                11,
+                0
+              ],
+              [
+                2.4,
+                6,
+                0
+              ],
+              [
+                1.62,
+                1,
+                6.9
+              ]
+            ]
+          },
+          {
+            "seed": 4219,
+            "rank": 2,
+            "seconds": 169.26,
+            "crashes": 0,
+            "hits": 16,
+            "split": [
+              [
+                4.9,
+                11,
+                0
+              ],
+              [
+                2.1,
+                5,
+                0
+              ],
+              [
+                2,
+                1,
+                6.97
+              ]
+            ]
+          },
+          {
+            "seed": 621,
+            "rank": 2,
+            "seconds": 169.26,
+            "crashes": 0,
+            "hits": 16,
+            "split": [
+              [
+                5.43,
+                13,
+                0
+              ],
+              [
+                2.72,
+                5,
+                0
+              ],
+              [
+                1.34,
+                1,
+                13.15
+              ]
+            ]
+          },
+          {
+            "seed": 12345,
+            "rank": 2,
+            "seconds": 169.26,
+            "crashes": 0,
+            "hits": 16,
+            "split": [
+              [
+                5.5,
+                12,
+                0
+              ],
+              [
+                2.98,
+                7,
+                0
+              ],
+              [
+                1.58,
+                1,
+                7.28
+              ]
+            ]
+          }
+        ]
+      }
+    ],
+    "cruise48": {
+      "seconds": 170.58333333336122,
+      "near": 7,
+      "hits": 0,
+      "cars": 0,
+      "rails": 0,
+      "longest": 3.783333333333333,
+      "spread": [
+        0,
+        0,
+        0,
+        -33,
+        0,
+        -549,
+        -114,
+        -958
+      ],
+      "sections": [
+        {
+          "duration": 53.63333333333333,
+          "near": 5.6559975139838405,
+          "along": 14.733333333333333,
+          "passes": 9,
+          "maxGap": 0,
+          "dv": 0.9795804473602908,
+          "openings": 8,
+          "alerts": 2,
+          "intents": 2
+        },
+        {
+          "duration": 66.86666666666666,
+          "near": 2.577517447657029,
+          "along": 19.516666666666666,
+          "passes": 13,
+          "maxGap": 0,
+          "dv": 1.4097044092255206,
+          "openings": 11,
+          "alerts": 0,
+          "intents": 0
+        },
+        {
+          "duration": 50.083333333333336,
+          "near": 2.712479201331115,
+          "along": 19.516666666666666,
+          "passes": 8,
+          "maxGap": 0,
+          "dv": 1.0526195087697785,
+          "openings": 9,
+          "alerts": 2,
+          "intents": 1
+        }
+      ]
+    }
+  }
+}
