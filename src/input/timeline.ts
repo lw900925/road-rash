@@ -2,7 +2,7 @@ import { neutral } from '../config/race'
 import { DT, type ActionIntent, type InputFrame, type Side } from '../core/types'
 
 export const HOLD_MS = 300
-export const KICK_INTERVAL_MS = 500
+export const KICK_INTERVAL_MS = 1000/3
 const KICK_STEPS = Math.round(KICK_INTERVAL_MS/(DT*1000))
 export type Control = Side | 'steerLeft' | 'steerRight' | 'turn' | 'gas' | 'brake' | 'nitro'
 type Change =

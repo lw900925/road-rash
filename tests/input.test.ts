@@ -15,7 +15,7 @@ function clock() {
     drag:(source:string,steer:number,time:number)=>timeline.push({type:'move',source,steer,time}),
     cancel:(source:string,time:number)=>timeline.push({type:'cancel',source,time}),
     read:(time:number,auto=false)=>timeline.read(++step,time,auto),
-    at:(time:number,simulationMs=time)=>timeline.read(Math.floor(simulationMs*60/1000),time),
+    at:(time:number,simulationMs=time)=>timeline.read(Math.floor(simulationMs*60/1000+1e-8),time),
     reset:()=>timeline.clear()
   }
 }
@@ -32,9 +32,9 @@ describe('统一输入时间线',()=>{
           side,kind:long?'侧踢':item??'出拳',remaining:item?(long?5:4):0
         })
         if(long){
-          for(let at=800;at<=2800;at+=500){
+          for(let i=1;i<9;i++){
             s.riders[0].action=null
-            prepareActions(s,[t.at(at)],straight,()=>{})
+            prepareActions(s,[t.at(300+i*1000/3)],straight,()=>{})
             expect(show(s.riders[0].action!)).toEqual({side,kind:'侧踢',remaining:item?5:0})
           }
           t.up('p1',3000)
@@ -63,14 +63,14 @@ describe('统一输入时间线',()=>{
       }
     }
   })
-  it.each(['KeyK','p9'])('操03 %s 按住三秒共六脚，重复按键不加速，松手无补发',source=>{
+  it.each(['KeyK','p9'])('操03 %s 按住三秒共九脚，重复按键不加速，松手无补发',source=>{
     for(const side of ['left','right'] as const){
       const t=clock()
       t.down(source,side,0)
       t.down(source,side,120)
       t.down(source,side,2100)
-      for(let i=0;i<6;i++){
-        const at=300+i*500
+      for(let i=0;i<9;i++){
+        const at=300+i*1000/3
         expect(t.at(at-1).actions).toEqual([])
         expect(t.at(at).actions).toEqual([{id:i+1,side,kind:'long',timeMs:at,...(i?{repeat:true}:{})}])
       }
@@ -78,7 +78,7 @@ describe('统一输入时间线',()=>{
       expect(t.at(3600).actions).toEqual([])
       t.down(source,side,3620)
       t.up(source,3640)
-      expect(t.at(3650).actions).toEqual([{id:7,side,kind:'short',timeMs:3640}])
+      expect(t.at(3650).actions).toEqual([{id:10,side,kind:'short',timeMs:3640}])
     }
   })
   it('长按中断后不再连踢，卡顿也不会成串补发',()=>{
@@ -87,17 +87,17 @@ describe('统一输入时间线',()=>{
       t.down('p2','right',0)
       expect(t.at(301).actions).toHaveLength(1)
       if(end==='reset')t.reset()
-      else t[end]('p2',799)
+      else t[end]('p2',633)
       expect(t.at(3000).actions).toEqual([])
     }
     const t=clock()
     t.down('J','left',0)
     t.at(300)
-    // 浏览器时钟前进两秒，但模拟只补了 5 步。后续每 30 个实际比赛步出腿。
+    // 浏览器时钟前进两秒，但模拟只补了 5 步。后续每 20 个实际比赛步出腿。
     expect(t.at(2300,384).actions).toEqual([])
-    expect(t.at(2715,799).actions).toEqual([])
-    expect(t.at(2716,800).actions.map(a=>a.id)).toEqual([2])
-    expect(t.at(3216,1300).actions.map(a=>a.id)).toEqual([3])
+    expect(t.at(2549,633).actions).toEqual([])
+    expect(t.at(2550,634).actions.map(a=>a.id)).toEqual([2])
+    expect(t.at(2883,967).actions.map(a=>a.id)).toEqual([3])
   })
   it('操04 连续短按各自独立，未来的输入不提前消费',()=>{
     const t=clock()

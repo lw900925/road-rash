@@ -60,12 +60,12 @@ it('提前按住，第一脚落空，第二脚对手进入范围可命中，松�
   const {a,step,ofType}=sample()
   const t=new InputTimeline()
   t.push({type:'down',time:0,source:'p2',control:'right'})
-  t.push({type:'up',time:1000,source:'p2'})
-  a.s=309
+  t.push({type:'up',time:900,source:'p2'})
+  a.s=307.5
   for(let n=1;n<=100;n++){
     step(t.read(n,n*1000/60).actions,()=>{a.s-=10*DT})
   }
-  expect(ofType('action').map(e=>[e.step,e.actionId,e.kind])).toEqual([[18,1,'long'],[48,2,'long']])
+  expect(ofType('action').map(e=>[e.step,e.actionId,e.kind])).toEqual([[18,1,'long'],[38,2,'long']])
   expect(ofType('miss').map(e=>e.actionId)).toEqual([1])
   expect(ofType('hit').map(e=>[e.actionId,e.target])).toEqual([[2,a.id]])
 })
@@ -77,6 +77,24 @@ it('另一侧正在收招时，后续自动侧踢不进入缓存',()=>{
   expect(p.queued).toBeNull()
   wait(36)
   expect(ofType('action')).toHaveLength(1)
+})
+
+it('持续按住三秒完整执行九次，玩家缩短收腿但对手仍用原时长',()=>{
+  const {s,p,a,b,step,ofType,emit}=sample()
+  a.d=4
+  b.d=-4
+  const t=new InputTimeline()
+  t.push({type:'down',time:0,source:'KeyJ',control:'left'})
+  t.push({type:'up',time:3000,source:'KeyJ'})
+  for(let n=1;n<=220;n++){
+    step(t.read(n,n*1000/60).actions)
+    if(n===18)expect(p.action?.duration).toBe(.30)
+  }
+  expect(ofType('action').map(e=>e.step)).toEqual([18,38,58,78,98,118,138,158,178])
+  expect(ofType('miss').map(e=>e.actionId)).toEqual([1,2,3,4,5,6,7,8,9])
+  expect(p.action).toBeNull()
+  prepareActions(s,[neutral(),{...neutral(),actions:[hold]}],road,emit)
+  expect(a.action?.duration).toBe(.38)
 })
 
 it('同侧多目标先比较距离，再比较编号',()=>{

@@ -44,7 +44,7 @@ test('桌面发车、驾驶、左右操作、暂停与主动放弃',async({page}
   expect((await probe(page)).state.result).toBeNull()
   expect(errors).toEqual([])
 })
-test('按住键盘每半秒出腿，松开和暂停都终止连踢',async({page})=>{
+test('按住键盘每秒踢三次，松开和暂停都终止连踢',async({page})=>{
   const errors=await launch(page)
   await page.waitForFunction(()=>window.__moto.state.phase==='racing')
   const kicks=async()=>(await probe(page)).events.filter(e=>e.type==='action'&&e.source===0)
@@ -56,7 +56,7 @@ test('按住键盘每半秒出腿，松开和暂停都终止连踢',async({page}
   expect(actual).toHaveLength(6)
   expect(actual.every(e=>e.side==='right'&&e.kind==='long')).toBe(true)
   expect(new Set(actual.map(e=>e.actionId)).size).toBe(6)
-  for(const [i,e] of actual.entries())expect(Math.abs(e.step-actual[0].step-30*i)).toBeLessThanOrEqual(1)
+  for(const [i,e] of actual.entries())expect(e.step-actual[0].step).toBe(20*i)
   await page.keyboard.down('j')
   await page.waitForFunction(()=>window.__moto.events.some(e=>e.type==='action'&&e.source===0&&e.side==='left'))
   await page.keyboard.press('p')
@@ -168,7 +168,7 @@ test.describe('横屏模拟',()=>{
     expect(actions.some(e=>e.kind==='short'&&e.side==='right')).toBe(true)
     const kicks=actions.filter(e=>e.side==='left')
     expect(kicks.map(e=>e.kind)).toEqual(['long','long','long'])
-    expect(Math.abs(kicks[2].step-kicks[0].step-60)).toBeLessThanOrEqual(1)
+    expect(kicks.map(e=>e.step-kicks[0].step)).toEqual([0,20,40])
     await expect(page.locator('[data-control].pressed')).toHaveCount(0)
     expect(await page.evaluate(()=>visualViewport!.scale)).toBeCloseTo(scale,3)
     expect(errors).toEqual([])

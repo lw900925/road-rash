@@ -26,9 +26,10 @@ test('8 公里实时驾驶、结算与连续重开三局',async({page},info)=>{
   const milestone=[120,1550,3430,5074,6620,7870]
   const samples:unknown[]=[]
   let nextAction=0,stage=0,crash=false,attempt=false,ran=false
+  let earlyKicks:number[]|undefined
   let first=0
   for(;;){
-    const {state:s,render,paused,ahead,reports}=await probe()
+    const {state:s,render,paused,ahead,reports,events}=await probe()
     const r=s.riders[0]
     first||=s.raceId
     if(s.result){
@@ -55,7 +56,17 @@ test('8 公里实时驾驶、结算与连续重开三局',async({page},info)=>{
     await key('a',turn<-.15)
     await key('d',turn>.15)
     await key('Space',r.s>7420)
-    if(t>=nextAction&&(r.targets.left!==null||r.targets.right!==null)){
+    // 发车后提前按住，在实际行驶中检查连踢，再恢复按目标短按。
+    if(s.phase==='racing'&&t<2.4){
+      await key('j',true)
+    }else if(t>=2.4&&!earlyKicks){
+      await key('j',false)
+      earlyKicks=events.filter(e=>e.source===0&&e.type==='action'&&e.kind==='long').map(e=>e.step)
+      console.log('连踢步号',JSON.stringify(earlyKicks))
+      expect(earlyKicks.length).toBeGreaterThanOrEqual(5)
+      for(let i=1;i<earlyKicks.length;i++)expect(earlyKicks[i]-earlyKicks[i-1]).toBe(20)
+    }
+    if(t>=Math.max(nextAction,2.8)&&(r.targets.left!==null||r.targets.right!==null)){
       await page.keyboard.press(r.targets.left!==null?'j':'k',{delay:55})
       nextAction=t+.46
     }

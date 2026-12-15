@@ -1,12 +1,16 @@
-import { DT, type ActionIntent, type Emit, type InputFrame, type Pose, type RaceState, type RiderAction, type RiderState, type Road, type Side } from '../types'
+import { DT, PLAYER, type ActionIntent, type Emit, type InputFrame, type Pose, type RaceState, type RiderAction, type RiderState, type Road, type Side } from '../types'
 import { advanceRecovery, crash } from '../recovery'
 
 export {applyContact} from '../recovery'
 
 const timing={
   short:{active:.06,returnAt:.14,duration:.26},
-  long:{active:.08,returnAt:.18,duration:.38}
+  long:{active:.08,returnAt:.18,duration:.38},
+  playerKick:{active:.08,returnAt:.18,duration:.30}
 }
+// 玩家每 20 步可以再踢一次。只缩短收腿，保留原命中窗口和对手动作。
+const timingFor=(r:RiderState,kind:ActionIntent['kind'])=>
+  r.id===PLAYER && kind==='long' ? timing.playerKick : timing[kind]
 const remaining=(time:number)=>time>DT+1e-9 ? time-DT : 0
 const ready=(r:RiderState)=>!r.recovery && r.finishTime===null && !r.protection && !r.stun
 const eligible=(target:RiderState)=>!target.recovery && target.finishTime===null &&
@@ -14,7 +18,7 @@ const eligible=(target:RiderState)=>!target.recovery && target.finishTime===null
 
 function begin(r:RiderState,intent:ActionIntent,emit:Emit) {
   const {id,side,kind}=intent
-  r.action={id,side,kind,elapsed:0,duration:timing[kind].duration,phase:'windup',hit:false}
+  r.action={id,side,kind,elapsed:0,duration:timingFor(r,kind).duration,phase:'windup',hit:false}
   emit('action',r.id,{side,kind,actionId:id})
 }
 
@@ -121,7 +125,7 @@ export function resolveActions(s:RaceState,before:RiderState[],road:Road,emit:Em
   for (const r of s.riders) {
     const a=r.action
     if (!a || a.hit || !ready(r)) continue
-    const {active,returnAt}=timing[a.kind]
+    const {active,returnAt}=timingFor(r,a.kind)
     const enter=Math.max(0,(active-a.elapsed)/DT)
     const exit=Math.min(1,(returnAt-a.elapsed)/DT)
     if (enter>exit) continue
@@ -151,7 +155,7 @@ export function resolveActions(s:RaceState,before:RiderState[],road:Road,emit:Em
   for (const r of s.riders) {
     const a=r.action
     if (!a || r.finishTime!==null) continue
-    const t=timing[a.kind]
+    const t=timingFor(r,a.kind)
     a.elapsed+=DT
     if (a.elapsed>=a.duration) r.action=null
     else a.phase=a.elapsed>=t.returnAt ? 'return' : a.elapsed>=t.active ? 'active' : 'windup'
