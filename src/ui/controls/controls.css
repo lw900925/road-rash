@@ -1,0 +1,214 @@
+.ride-controls {
+  --flame: #ff572c;
+  --ivory: #fff7ec;
+  --bottom: max(14px, 4vh, env(safe-area-inset-bottom));
+  --gutter: clamp(14px, 3vw, 40px);
+  --pad: clamp(48px, 15.5vh, 80px);
+  --space: clamp(8px, 2.6vh, 15px);
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  font-family: inherit;
+  color: var(--ivory);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.ride-controls [hidden] { display: none !important }
+.ride-controls button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  box-sizing: border-box;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  background: #141720bf;
+  border: 1px solid #fffcf34d;
+  border-radius: 8px;
+  padding: 0 15px;
+  height: 44px;
+  pointer-events: auto;
+  touch-action: none;
+  letter-spacing: .05em;
+}
+.ride-controls button:focus-visible { outline: 2px solid #fff; outline-offset: 2px }
+.ride-controls button:disabled { cursor: default; opacity: .42 }
+.ride-controls svg {
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  width: 1.2em;
+  height: 1.2em;
+}
+.ride-controls .ride-controls__toggle {
+  position: absolute;
+  z-index: 2;
+  top: max(12px, 2.8vh, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 24px;
+  height: clamp(40px, 7vh, 46px);
+  min-width: 88px;
+}
+.ride-controls .ride-controls__toggle--resume, .ride-controls .ride-controls__abandon {
+  background: var(--flame);
+  border-color: #ff9467;
+  color: #17131c;
+}
+.ride-controls__toggle:not(.ride-controls__toggle--resume) svg:nth-of-type(2),
+.ride-controls__toggle--resume svg:first-of-type { display: none }
+.ride-controls__shade {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(180deg,#0c111999,#0d0f17d6);
+  pointer-events: auto;
+  touch-action: none;
+  text-align: center;
+  padding-top: max(44px, env(safe-area-inset-top));
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.ride-controls__shade h2 {
+  font-size: clamp(26px, 7vh, 54px);
+  line-height: 1.1;
+  font-style: italic;
+  font-weight: 900;
+  letter-spacing: .06em;
+  margin: 0;
+}
+.ride-controls__shade p {
+  margin: 10px 0 clamp(14px, 4vh, 28px);
+  font-size: clamp(13px, 2vh, 16px);
+  color: #fffcf3cf;
+}
+.ride-controls__rotation svg {
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 22px;
+  stroke-width: 1.25;
+  color: #ff855a;
+}
+.ride-controls__settings, .ride-controls__confirmation {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: auto;
+}
+.ride-controls__shade button[role=switch]::after {
+  content: '关';
+  color: #bfc4cc;
+  font-size: 12px;
+}
+.ride-controls__shade button[aria-checked=true]::after { content: '开'; color: #ff976c }
+.ride-controls__shade button:active { filter: brightness(1.3) }
+.ride-controls__cluster,
+.ride-controls__steer {
+  position: absolute;
+  bottom: var(--bottom);
+  display: grid;
+  gap: var(--space);
+}
+.ride-controls__cluster {
+  grid-template-columns: repeat(2, var(--pad));
+  right: calc(var(--gutter) + env(safe-area-inset-right));
+}
+.ride-controls__steer {
+  left: calc(var(--gutter) + env(safe-area-inset-left));
+  justify-items: center;
+  grid-template-rows: var(--pad) var(--pad);
+  align-items: center;
+}
+.ride-controls__steer:has([data-control=gas][hidden]) { grid-template-rows: calc(var(--pad) * 2 + var(--space)) }
+.ride-controls .ride-controls__pads button {
+  width: var(--pad);
+  height: var(--pad);
+  position: relative;
+  overflow: hidden;
+  border-radius: 50%;
+  padding: 0;
+  gap: 1px;
+  flex-direction: column;
+  font-size: clamp(12px, 3.5vh, 15px);
+  background: #111621a8;
+  border: 1.5px solid #fffcf390;
+  box-shadow: 0 2px 8px #1116212b, inset 0 0 10px #0003;
+}
+.ride-controls__pads button > * { pointer-events: none }
+.ride-controls__pads svg { width: 1.48em; height: 1.48em }
+.ride-controls .ride-controls__pads [data-control=turn] {
+  width: min(27vw, calc(var(--pad) * 2.8));
+  height: var(--pad);
+  padding: 0 12px;
+  border-radius: var(--pad);
+  flex-direction: row;
+  justify-content: space-between;
+}
+.ride-controls__pads [data-control=turn] i {
+  width: calc(.6 * var(--pad));
+  height: calc(.6 * var(--pad));
+  border-radius: 50%;
+  background: #fff7ec59;
+  border: 1px solid #fff7ecaa;
+  transform: translateX(var(--thumb, 0));
+}
+.ride-controls .ride-controls__pads [data-control=nitro] { color: #ffd7ad; border-color: #ff885a }
+.ride-controls .ride-controls__pads .pressed {
+  background: #ff572cd9;
+  color: white;
+  border-color: #ffccae;
+}
+.ride-controls .ride-controls__pads .pressed[data-control=turn] { background: #111621c9 }
+.ride-controls .ride-controls__pads .pressed i { background: #ff572c }
+.ride-controls .ride-controls__pads--off button { opacity: .4; pointer-events: none }
+.ride-controls__pads :is([data-control=left], [data-control=right]).pressed::after {
+  content: '';
+  position: absolute;
+  bottom: 4px;
+  left: 28%;
+  height: 3px;
+  background: #fff;
+  width: 44%;
+  transform-origin: 0;
+  animation: ride-hold var(--hold-time) linear both;
+}
+@keyframes ride-hold { from { transform:scaleX(0) } to { transform:scaleX(1) } }
+.ride-controls__keys {
+  position: absolute;
+  bottom: 22%;
+  left: 30%;
+  right: 30%;
+  display: flex;
+  justify-content: space-between;
+}
+.ride-controls__keys span {
+  visibility: hidden;
+  position: relative;
+  padding: 6px 12px;
+  border-radius: 5px;
+  background-color: #141720cc;
+  font-weight: bold;
+  font-size: 13px;
+}
+.ride-controls__keys .pressed { visibility: visible }
+.ride-controls__keys .pressed::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  bottom: 0;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--flame);
+  transform-origin: 0;
+  animation: ride-hold var(--hold-time) linear both;
+}

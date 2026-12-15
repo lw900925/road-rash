@@ -1,0 +1,103 @@
+import { neutral } from '../config/race'
+import type { ActionIntent, InputFrame, Side } from '../core/types'
+
+export const HOLD_MS = 300
+export type Control = Side | 'steerLeft' | 'steerRight' | 'turn' | 'gas' | 'brake' | 'nitro'
+type Change =
+  | { type:'down'; source:string; time:number; control:Control }
+  | { type:'move'; source:string; time:number; steer:number }
+  | { type:'up'|'cancel'; source:string; time:number }
+
+interface Press {
+  control:Control
+  since:number
+  steer:number
+  fired:boolean
+}
+
+function isAction(control:Control):control is Side {
+  return control==='left'||control==='right'
+}
+
+/**
+ * 先按设备的原始时间排队，再由模拟步统一消费。长按没有独立浏览器定时器，
+ * 所以页面卡顿后同批到达的松手事件仍按实际时长判定，暂停也不会遗留回调。
+ */
+export class InputTimeline {
+  private queue:Change[]=[]
+  private held=new Map<string,Press>()
+  private sequence=0
+
+  push(change:Change) {
+    this.queue.push(change)
+  }
+
+  clear() {
+    this.held.clear()
+    this.queue.length=0
+  }
+
+  private commitDue(time:number, actions:ActionIntent[]) {
+    // Map 按首次按下顺序迭代，两个方向同刻达到阈值时保持输入顺序。
+    for(const press of this.held.values()) {
+      if(!isAction(press.control)||press.fired||press.since+HOLD_MS>time) continue
+      actions.push({id:++this.sequence,side:press.control,kind:'long',timeMs:press.since+HOLD_MS})
+      press.fired=true
+    }
+  }
+
+  private consume(change:Change, actions:ActionIntent[]) {
+    const {source,time}=change
+    const press=this.held.get(source)
+    if(change.type==='down') {
+      if(press) return
+      if(isAction(change.control)) {
+        for(const active of this.held.values()) {
+          // 第二个同侧输入不继承第一次按压，仍需完整的下一次按下。
+          if(active.control===change.control) return
+        }
+      }
+      this.held.set(source,{control:change.control,since:time,steer:0,fired:false})
+    } else if(press) {
+      if(change.type==='move') {
+        press.steer=Math.max(-1,Math.min(1,change.steer))
+        return
+      }
+      if(change.type==='up'&&isAction(press.control)&&!press.fired){
+        actions.push({id:++this.sequence,side:press.control,kind:'short',timeMs:time})
+      }
+      this.held.delete(source)
+    }
+  }
+
+  read(step:number,endMs:number,automatic=false):InputFrame {
+    const frame=neutral(step)
+    if(this.queue.length) {
+      this.queue.sort((a,b)=>a.time-b.time)
+      let count=0
+      for(const change of this.queue) {
+        if(change.time>endMs) break
+        this.commitDue(change.time,frame.actions)
+        this.consume(change,frame.actions)
+        count++
+      }
+      this.queue.splice(0,count)
+    }
+    this.commitDue(endMs,frame.actions)
+    let left=false,right=false,gas=automatic,drag:number|undefined,gasDrag=0
+    for(const press of this.held.values()) {
+      switch(press.control) {
+        case 'steerLeft': left=true; break
+        case 'steerRight': right=true; break
+        case 'turn': drag??=press.steer; break
+        case 'gas': gas=true; if(press.steer) gasDrag=press.steer; break
+        case 'brake': frame.brake=1; break
+        case 'nitro': frame.nitro=true; break
+      }
+    }
+    frame.steer=Math.max(-1,Math.min(1,Number(right)-Number(left)+(drag??gasDrag)))
+    frame.throttle=Number(gas&&!frame.brake)
+    if(frame.brake) frame.nitro=false
+    return frame
+  }
+}
