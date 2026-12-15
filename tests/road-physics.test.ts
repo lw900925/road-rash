@@ -130,3 +130,18 @@ it('护栏、冲线以步内时刻排序，腾空过线有效，已完赛和分�
   p.recovery={phase:'run',elapsed:1,duration:3,start:pose,person:pose,bike:pose}
   expect(contacts([p],[end],straight)).toEqual([])
 })
+
+it('同一步先撞栏或先冲线，保留驾驶步骤截断前的投影可区分两种顺序', () => {
+  for (const [s,d,first] of [[7999.3,6.60,'rail'],[7999.98,6.52,'finish']] as const) {
+    const before = bike({s,d,yaw:.18,speed:60})
+    const after = {...before}
+    const projected = drive(after, full, straight)
+    expect(after.d).toBeCloseTo(6.62)
+    expect(projected).toBeGreaterThan(after.d)
+    const events = contacts([before],[after],straight,new Map([[after.id,projected]]))
+    expect(events).toHaveLength(2)
+    expect(events[0].type).toBe(first)
+    expect(events.find(e=>e.type==='rail')?.at).toBeCloseTo((6.62-d)/(projected-d))
+    expect(events.find(e=>e.type==='finish')?.at).toBeCloseTo((8000-s)/(after.s-s))
+  }
+})

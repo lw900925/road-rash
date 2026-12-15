@@ -46,7 +46,7 @@ function sweep(a:Body, b:Body, endA:Body, endB:Body):Contact | null {
   }
 }
 
-function boundaries(a:RiderState, end:Body, road:Road, out:Contact[]) {
+function boundaries(a:RiderState, end:Body, road:Road, out:Contact[], projectedD = end.d) {
   if (a.s < road.length && end.s >= road.length) {
     const at = (road.length - a.s) / (end.s - a.s)
     const speed = lerp(a.speed, end.speed, at)
@@ -54,22 +54,26 @@ function boundaries(a:RiderState, end:Body, road:Road, out:Contact[]) {
   }
   const from = road.sample(a.s), to = road.sample(end.s)
   const limit = to.width/2 + to.shoulder - BIKE.width/2
-  if (Math.abs(end.d) < limit - 1e-8) return
-  const side = end.d < 0 ? 'left' : 'right'
-  const dist = from.width/2 + from.shoulder - BIKE.width/2 - (end.d < 0 ? -a.d : a.d)
-  const overrun = Math.abs(end.d) - limit
+  if (Math.abs(projectedD) < limit - 1e-8) return
+  const side = projectedD < 0 ? 'left' : 'right'
+  const dist = from.width/2 + from.shoulder - BIKE.width/2 - (projectedD < 0 ? -a.d : a.d)
+  // 使用未截断的步末投影。若改用裁过的 d，本步内的所有首次撞栏都会被排在步尾。
+  const overrun = Math.abs(projectedD) - limit
   const at = dist <= 0 ? 0 : Math.min(1, dist / Math.max(dist, dist + overrun))
-  const normalSpeed = Math.max(Math.abs(end.d - a.d) / DT, Math.abs(a.speed * Math.sin(a.yaw) + a.skid))
+  const normalSpeed = Math.max(Math.abs(projectedD - a.d) / DT, Math.abs(a.speed * Math.sin(a.yaw) + a.skid))
   out.push({a:a.id,b:-1,type:'rail',at,side,relativeSpeed:lerp(a.speed,end.speed,at),normalSpeed})
 }
 
-export function contacts(before:ReadonlyArray<Body>, after:ReadonlyArray<Body>, road:Road):Contact[] {
+export function contacts(
+  before:ReadonlyArray<Body>, after:ReadonlyArray<Body>, road:Road,
+  projectedD?:ReadonlyMap<number, number>
+):Contact[] {
   const out:Contact[] = []
   const current = new Map(after.map(v => [v.id,v]))
   for (const a of before) {
     const endA = current.get(a.id)
     if (!isRider(a) || !endA || unavailable(a) || unavailable(endA)) continue
-    boundaries(a,endA,road,out)
+    boundaries(a,endA,road,out,projectedD?.get(a.id))
     for (const b of before) {
       if (isRider(b) && b.id <= a.id) continue
       const endB = current.get(b.id)

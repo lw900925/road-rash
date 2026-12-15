@@ -58,9 +58,12 @@ function fly(r:RiderState, lane:RoadSample, next:RoadSample) {
   }
 }
 
-/** 推进单车一个固定步。事故计时、接触后果和冲线判定由比赛规则处理。 */
-export function drive(r:RiderState, input:InputFrame, road:Road):void {
-  if (r.recovery || r.finishTime !== null) return
+/**
+ * 推进单车一个固定步，并返回护栏截断前的目标 d，用于计算真实撞栏时刻。
+ * 事故计时、接触后果和冲线判定由比赛规则处理。
+ */
+export function drive(r:RiderState, input:InputFrame, road:Road):number {
+  if (r.recovery || r.finishTime !== null) return r.d
   const lane = road.sample(r.s)
   const shoulder = Math.abs(r.d) > lane.width / 2 || lane.surface === 'gravel'
   throttleAndBrakes(r, input, lane, shoulder)
@@ -88,4 +91,5 @@ export function drive(r:RiderState, input:InputFrame, road:Road):void {
   fly(r, lane, next)
   r.s = nextS
   r.wheelDistance += travel
+  return d
 }
