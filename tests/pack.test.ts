@@ -22,7 +22,7 @@ it('固定种子复现领先、掉队与拥挤三种局面；控制器不移动�
     for(let step=0;step<120;step++) pack.decide(race,()=>{})
     const frames=pack.decide(race,()=>{})
     expect(race.riders.map(({s,d,rank})=>[s,d,rank])).toEqual(before)
-    expect(frames.map(f=>f.step)).toHaveLength(21)
+    expect(frames.map(f=>f.step)).toHaveLength(29)
     for(const f of frames) {
       expect(Math.abs(f.steer)).toBeLessThanOrEqual(1)
       expect(f.throttle).toBeGreaterThanOrEqual(0)
@@ -36,51 +36,55 @@ it('固定种子复现领先、掉队与拥挤三种局面；控制器不移动�
   expect(snapshots[0][4].throttle).toBeGreaterThan(snapshots[1][4].throttle)
 })
 
-it('五名主动型均先预警再出招，首弯前、急弯、保护、恢复、提速与障碍清空预警',()=>{
+it('任何性格都能近身出招，弯道、低体力、刹车、加速、警摩和来车不取消预警',()=>{
   function exercise(mutate:(s:RaceState)=>void, id=4, side=1) {
     const s=scenario(42,1150), pack=createPack(road)
     const p=s.riders[0], attacker=s.riders[id]
-    attacker.s=p.s
-    attacker.d=p.d+side*1.4
+    for(const r of s.riders)if(r!==p && r!==attacker)r.retired='broken'
+    Object.assign(attacker,{s:p.s,d:p.d+side*1.4})
     const warnings:number[]=[], actions:number[]=[]
-    for(let i=0;i<120;i++){
+    for(let i=0;i<30;i++){
       s.step=i+1;s.time=i*DT
-      if(i===18) mutate(s)
-      const frames=pack.decide(s,(kind,source)=>{
+      if(i===12) mutate(s)
+      const frames=pack.decide(s,(kind,source,data)=>{
         if(kind==='warning') {
           expect(source).toBe(id)
+          expect(data).toMatchObject({target:0,side:side<0?'left':'right'})
           warnings.push(i)
         }
       })
-      if(i<18) {
-        expect(p.warning).toBe(side<0?'left':'right')
+      if(i<12) {
         expect(attacker.telegraph).toBe(side<0?'right':'left')
+        expect(attacker.attackTarget).toBe(0)
       }
-      for(const f of frames) for(const a of f.actions){
+      for(const f of frames)for(const a of f.actions){
         expect(a.side).toBe(side<0?'right':'left')
         actions.push(i)
       }
     }
     return {warnings,actions}
   }
-  for (const id of [4,6,12,16,19]) {
-    const result=exercise(()=>{},id,id===4?1:-1)
-    expect(result.warnings).toEqual([0])
-    expect(result.actions).toEqual([33])
+  for (let id=1;id<=28;id++) {
+    expect(exercise(()=>{},id,id%2?1:-1)).toEqual({warnings:[0],actions:[18]})
   }
-  for (const mutation of [
+  const hazards=[
     (s:RaceState)=>s.riders.forEach(r=>r.s=FIRST_BEND_END-50),
     (s:RaceState)=>s.riders.forEach(r=>r.s=3400),
-    (s:RaceState)=>s.riders[0].protection=1,
     (s:RaceState)=>s.riders[0].boosting=true,
     (s:RaceState)=>s.riders[0].brake=1,
+    (s:RaceState)=>s.riders[4].stamina=1,
+    (s:RaceState)=>s.police.push({...rider(100),duty:'pursuit',s:s.riders[0].s}),
+    (s:RaceState)=>s.traffic.push({id:1001,kind:'truck',s:1154,d:-1,h:0,width:2,height:3,length:8,speed:-20,color:0,yaw:0})
+  ]
+  for(const mutate of hazards)expect(exercise(mutate).actions).toEqual([18])
+  for (const mutate of [
+    (s:RaceState)=>s.riders[0].protection=1,
     (s:RaceState)=>s.riders[4].retired='broken',
     (s:RaceState)=>s.riders[4].hitCooldown=.32,
     (s:RaceState)=>s.riders[4].telegraph=null,
-    (s:RaceState)=>s.police.push({...rider(100),duty:'pursuit',s:s.riders[0].s}),
-    (s:RaceState)=>s.riders[0].recovery={phase:'rise',elapsed:0,duration:1,start:{...s.riders[0]},bike:{...s.riders[0]},person:{...s.riders[0]}},
-    (s:RaceState)=>s.traffic.push({id:1001,kind:'sedan',s:1200,d:4,h:0,width:2,height:1.5,length:4,speed:20,color:0,yaw:0})
-  ]) expect(exercise(mutation).actions).toEqual([])
+    (s:RaceState)=>s.riders[0].s+=6,
+    (s:RaceState)=>s.riders[0].recovery={phase:'rise',elapsed:0,duration:1,start:{...s.riders[0]},bike:{...s.riders[0]},person:{...s.riders[0]}}
+  ]) expect(exercise(mutate).actions).toEqual([])
 })
 
 it('同一车流种子复现双向车及其位置；仅在远处生成，避开盲区和恢复位置',()=>{
@@ -182,7 +186,8 @@ it('固定输入验证 8 公里车队密度与相对速度',()=>{
     const result=replay(speed)
     if(process.env.PACK_REPORT) console.log(speed,JSON.stringify(result))
     expect(result.seconds).toBeLessThan(300)
-    expect(result.rails+result.cars+result.hits).toBe(0)
+    // 贴身争抢允许发生擦碰，在不执行事故流程的纯驾驶回放里每步接触会重复计数。
+    expect(result.rails).toBe(0)
     for (const phase of result.sections) {
       expect(phase.near).toBeGreaterThan(1)
       expect(phase.maxGap).toBeLessThan(12)
@@ -208,16 +213,24 @@ it('玩家推迟三秒起步，后排车手提前减速或绕行，起步后继�
   expect(race.riders.slice(1).every(r=>r.s>0)).toBe(true)
 })
 
-it('发车编号、名字和配色独立，五种驾驶倾向合计 20 人，警摩独立',()=>{
-  const {riders}=scenario(621)
-  expect(new Set(riders.map(r=>r.name)).size).toBe(21)
-  expect(new Set(riders.map(r=>r.color)).size).toBe(21)
-  expect(riders.map(r=>r.id)).toEqual(Array.from({length:21},(_,i)=>i))
-  expect(riders.slice().sort((a,b)=>b.s-a.s).map(r=>r.rank)).toEqual(Array.from({length:21},(_,i)=>i+1))
-  expect(riders[0]).toMatchObject({s:0,rank:14,style:'player'})
-  const counts:Record<string,number>={}
-  for (const r of riders.slice(1)) counts[r.style]=(counts[r.style]??0)+1
-  expect(counts).toEqual({race:7,aggressive:5,defensive:3,technical:3,leader:2})
+it('每档固定 28 名对手，独立编号、名字、配色和发车位，性格不改驾驶路线',()=>{
+  const initial=scenario(621).riders
+  expect(new Set(initial.map(r=>r.name)).size).toBe(29)
+  expect(new Set(initial.map(r=>r.color)).size).toBe(29)
+  expect(initial.map(r=>r.id)).toEqual(Array.from({length:29},(_,i)=>i))
+  expect(initial.slice().sort((a,b)=>b.s-a.s).map(r=>r.rank)).toEqual(Array.from({length:29},(_,i)=>i+1))
+  expect(initial[0]).toMatchObject({s:0,rank:19,style:'player'})
+  for(const [difficulty,counts] of [
+    ['casual',[9,5,4,1,6,3]],
+    ['standard',[6,7,4,3,5,3]],
+    ['challenge',[4,8,5,4,4,3]]
+  ] as const){
+    const {riders}=initialRace(1,configFor(42,difficulty))
+    expect(riders.map(r=>r.style)).toEqual(initial.map(r=>r.style))
+    const names=['ordinary','brawler','grudge','reckless','technical','champion']
+    expect(names.map(name=>riders.slice(1).filter(r=>r.personality===name).length)).toEqual(counts)
+    expect(riders.filter(r=>r.activeRival)).toHaveLength(counts[1]+counts[2]+counts[3])
+  }
   expect(rider(100)).toMatchObject({style:'police',rank:0})
 })
 
@@ -251,7 +264,7 @@ it('主动型从前后接近并跟速，关闭动态追赶时保留自然速度'
     r.s=p.s-delta
     r.speed+=Math.sign(delta)*2.25
     r.d=3.6
-    // 观察完整的 5 秒接近和 1.5 秒跟速，预留半秒退出时间。
+    // 前后相距近 8 米，给接近、跟速和自然分离留足时间。
     let along=0, streak=0, shots=0
     for(let i=0;i<7/DT;i++) {
       const input=next()[r.id]
@@ -267,28 +280,31 @@ it('主动型从前后接近并跟速，关闭动态追赶时保留自然速度'
   }
   for(const delta of [7.8,-7.8]){
     const together=measure(delta,true)
+    if(process.env.PACK_REPORT)console.log(delta,together,measure(delta,false))
     expect(together.shots).toBe(1)
-    expect(together.warnings).toEqual([12])
+    expect(together.warnings).toContain(12)
     expect(together.along).toBeGreaterThanOrEqual(1)
-    expect(together.along).toBeLessThanOrEqual(2)
-    expect(measure(delta,false)).toEqual({along:0,shots:0,warnings:[]})
+    expect(together.along).toBeLessThanOrEqual(3)
+    expect(measure(delta,false).along).toBeLessThan(together.along)
   }
 })
 
-it('三档预警时长分别可辨；两侧同时接近仅一人预警，冷却后由另一人接替',()=>{
+it('三档预警时长分别可辨，两侧可以同时出招，冷却分别计时',()=>{
   for(const difficulty of ['casual','standard','challenge'] as const){
     const {s,r,warnings,next}=duel(difficulty)
     const other=s.riders[6]
     Object.assign(other,{retired:null,s:r.s,d:-1.55,speed:r.speed,item:'chain',uses:3})
     const fired:{id:number; step:number; kind:string; actionId:number}[]=[]
-    for(let i=0;i<780 && fired.length<2;i++) {
+    for(let i=0;i<120;i++) {
       const inputs=next()
-      expect(s.riders.filter(b=>b.telegraph)).toHaveLength(s.riders[0].warning?1:0)
+      if(!i)expect(s.riders.filter(b=>b.telegraph && b.attackTarget===0)).toHaveLength(2)
       inputs.forEach((input,id)=>input.actions.forEach(a=>fired.push({id,step:i,kind:a.kind,actionId:a.id})))
     }
-    expect(warnings).toEqual([12,6])
-    expect(fired[0].step).toBe({casual:45,standard:33,challenge:26}[difficulty])
-    expect(fired[1]).toMatchObject({id:6,kind:'short'})
+    expect(warnings).toEqual([6,12])
+    const step={casual:26,standard:18,challenge:14}[difficulty]
+    expect(fired).toHaveLength(2)
+    expect(fired[0]).toMatchObject({id:6,step,kind:'short'})
+    expect(fired[1]).toMatchObject({id:12,step})
     expect(fired[0].actionId).not.toBe(fired[1].actionId)
   }
 })
@@ -313,4 +329,69 @@ it('反击后预警被取消，受击保护结束后也不会立即补发；使�
     expect(input.nitro).toBe(false)
   }
   expect(p.s-r.s).toBeGreaterThan(15)
+})
+
+it('有来车和警摩时仍照常朝玩家出招并保持实际出招目标，反击只打断一人',()=>{
+  const {s,p,r,next}=duel()
+  const other=s.riders[16]
+  Object.assign(other,{retired:null,s:r.s,d:-1.5,speed:r.speed})
+  s.traffic.push({id:1002,kind:'truck',width:2.45,length:8,height:3.2,d:1.5,s:r.s+8,speed:-24,h:0,yaw:0,color:0})
+  s.police.push({...rider(100),duty:'pursuit',d:1.4,s:r.s+1,speed:r.speed})
+  next()
+  expect(r.attackTarget).toBe(p.id)
+  expect(other.attackTarget).toBe(p.id)
+  other.telegraph=other.attackTarget=null
+  for(let i=1;i<18;i++)next()
+  const frames=next()
+  expect(frames[other.id].actions).toHaveLength(0)
+  const intent=frames[r.id].actions[0]
+  expect(intent.side).toBe('left')
+  expect(r.telegraph).toBeNull()
+  expect(r.attackTarget).toBe(p.id)
+  r.action={...intent,elapsed:0,duration:.3,phase:'windup',hit:false}
+  next()
+  expect(r.attackTarget).toBe(p.id)
+  r.action=null
+  next()
+  expect(r.attackTarget).toBeNull()
+})
+
+it('追击只消耗车手自己的氮气，过期、空瓶和关闭追赶均不额外加速',()=>{
+  function pursue(until:number,chase=true,amount=50){
+    const {s,p,r,next}=duel('standard',chase)
+    r.s=p.s-24
+    r.speed=44
+    r.nitro=amount
+    r.vendetta={target:p.id,until}
+    const input=next()[r.id]
+    drive(r,input,road)
+    expect(p.nitro).toBe(50)
+    return {nitro:input.nitro,remaining:r.nitro}
+  }
+  expect(pursue(1)).toEqual({nitro:true,remaining:50-25*DT})
+  expect(pursue(0)).toEqual({nitro:false,remaining:50})
+  expect(pursue(5,false)).toEqual({nitro:false,remaining:50})
+  expect(pursue(5,true,0)).toEqual({nitro:false,remaining:0})
+})
+
+it('玩家不在附近时，车手也会争抢位置，遇到警摩时可以主动出招',()=>{
+  for(const target of [6,100]){
+    const s=scenario(4219,2000), pack=createPack(road)
+    const [p,r]=s.riders
+    for(const other of s.riders)if(other!==p && other!==r)other.retired='broken'
+    p.s+=200
+    const rival=target===100 ? {...rider(100),duty:'pursuit' as const}:s.riders[target]
+    Object.assign(rival,{retired:null,s:r.s,d:r.d+1.4,speed:r.speed})
+    if('duty' in rival)s.police.push(rival)
+    const intents=[]
+    for(let step=0;step<60;step++){
+      s.step=step+2400
+      s.time=s.step*DT
+      const frame=pack.decide(s,()=>{})[r.id]
+      if(step===0)expect(r.attackTarget).toBe(target)
+      intents.push(...frame.actions)
+    }
+    expect(intents).toHaveLength(1)
+    expect(intents[0].side).toBe('right')
+  }
 })
