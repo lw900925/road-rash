@@ -27,7 +27,7 @@ test('8 公里实时驾驶、结算与连续重开三局',async({page},info)=>{
   const samples:unknown[]=[]
   let nextAction=0,stage=0,crash=false,attempt=false,ran=false
   let earlyKicks:number[]|undefined
-  let first=0
+  let first=0, carried=false, strike=false, boost=false, patrol=false
   for(;;){
     const {state:s,render,paused,ahead,reports,events}=await probe()
     const r=s.riders[0]
@@ -41,6 +41,22 @@ test('8 公里实时驾驶、结算与连续重开三局',async({page},info)=>{
     }
     if(paused)throw new Error('窗口意外失去焦点')
     const t=s.time, speed=r.speed
+    if(!strike && r.action?.hit && r.action.item){
+      strike=true
+      await photo('hit')
+    }
+    if(!carried && r.item && r.uses>0){
+      carried=true
+      await photo('loadout')
+    }
+    if(!boost && r.boosting && speed>59){
+      boost=true
+      await photo('boost')
+    }
+    if(!patrol && s.police.some(c=>Math.abs(c.s-r.s)<3 && c.duty==='pursuit')){
+      patrol=true
+      await photo('patrol')
+    }
     if(r.recovery){
       for(const k of [...held])await key(k,false)
       if(!crash){crash=true;await photo('separation')}
@@ -90,7 +106,11 @@ test('8 公里实时驾驶、结算与连续重开三局',async({page},info)=>{
     const {state,render}=await probe()
     expect(state.raceId).toBeGreaterThan(first)
     expect(state.phase).toBe('countdown')
-    expect(state.riders[0].hits).toBe(0)
+    expect(state.riders).toHaveLength(21)
+    expect(state.riders[0]).toMatchObject({hits:0,item:null,uses:0,knockdowns:0,nearMisses:0,durability:100})
+    expect(state.heat).toBe(0)
+    expect(state.police).toHaveLength(0)
+    expect(state.config.difficulty).toBe('standard')
     expect(state.result).toBeNull()
     first=state.raceId
     restarts.push({id:first,render})

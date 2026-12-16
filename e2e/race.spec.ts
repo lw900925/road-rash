@@ -296,3 +296,63 @@ test('图形环境不可用时给出重试提示',async({page})=>{
   await expect(page.getByText(/无法启动三维画面/)).toBeVisible()
   await expect(page.getByRole('button',{name:'重新加载'})).toBeVisible()
 })
+
+test('主入口选择难度，放弃返回保留选择，新局清空资源与追捕',async({page})=>{
+  await page.goto('/')
+  await expect(page.getByRole('button',{name:'标准',exact:true})).toHaveAttribute('aria-pressed','true')
+  let previous=0
+  for(const [label,difficulty] of [['挑战','challenge'],['休闲','casual'],['标准','standard']] as const){
+    const choice=page.getByRole('button',{name:label,exact:true})
+    await choice.click()
+    await page.getByRole('button',{name:'开始比赛'}).click()
+    const {state:s}=await probe(page)
+    expect(s.raceId).toBeGreaterThan(previous)
+    previous=s.raceId
+    expect(s.config).toMatchObject({difficulty,rivals:20,version:'2.0'})
+    expect(s.riders).toHaveLength(21)
+    expect(s.police).toHaveLength(0)
+    expect(s.riders[0]).toMatchObject({item:null,uses:0,stamina:100,durability:100})
+    await page.keyboard.press('p')
+    await page.getByRole('button',{name:'放弃比赛'}).click()
+    await page.getByRole('button',{name:'确认放弃'}).click()
+    await expect(choice).toHaveAttribute('aria-pressed','true')
+  }
+})
+
+test('连续重开保留难度，检查几何、纹理、音源与页面监听器',async({page,browserName})=>{
+  test.skip(browserName!=='chromium','监听器计数使用 Chrome 调试协议')
+  const session=await page.context().newCDPSession(page)
+  await session.send('Performance.enable')
+  await page.goto('/')
+  await page.getByRole('button',{name:'挑战',exact:true}).click()
+  const samples=[]
+  for(let i=0;i<4;i++){
+    await page.getByRole('button',{name:'开始比赛'}).click()
+    await page.waitForFunction(()=>window.__moto.state.phase==='racing')
+    await page.waitForTimeout(670)
+    const {state,render,audio}=await probe(page) as Probe & {
+      render:{geometries:number;textures:number}
+      audio:{short:number;sirens:number;peakShort:number}
+    }
+    expect(state.config.difficulty).toBe('challenge')
+    await session.send('HeapProfiler.collectGarbage')
+    const {metrics}=await session.send('Performance.getMetrics')
+    const listeners=metrics.find(m=>m.name==='JSEventListeners')?.value
+    expect(listeners).toBeGreaterThan(0)
+    samples.push({id:state.raceId,seed:state.config.seed,geometries:render.geometries,
+      textures:render.textures,short:audio.short,sirens:audio.sirens,peakShort:audio.peakShort,listeners})
+    await page.keyboard.press('p')
+    await page.getByRole('button',{name:'放弃比赛'}).click()
+    await page.getByRole('button',{name:'确认放弃'}).click()
+  }
+  console.log('重开资源',JSON.stringify(samples))
+  expect(new Set(samples.map(r=>r.seed)).size).toBe(4)
+  for(const sample of samples.slice(1)){
+    expect(sample.geometries).toBeLessThanOrEqual(samples[0].geometries+2)
+    expect(sample.textures).toBe(samples[0].textures)
+    expect(sample.sirens).toBe(0)
+    expect(sample.short).toBeLessThanOrEqual(1)
+    expect(sample.listeners!).toBeLessThanOrEqual(samples[0].listeners!+1)
+  }
+  await session.detach()
+})
