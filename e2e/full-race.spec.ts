@@ -116,6 +116,8 @@ test('8 公里实时驾驶、结算与连续重开三局',async({page},info)=>{
     restarts.push({id:first,render})
   }
   console.log('连续重开',JSON.stringify(restarts))
-  expect(restarts[2].render.geometries).toBeLessThanOrEqual(restarts[0].render.geometries+2)
+  for(const entry of restarts){
+    expect(Math.abs(entry.render.geometries-restarts[0].render.geometries)).toBeLessThanOrEqual(2)
+  }
   expect(errors).toEqual([])
 })

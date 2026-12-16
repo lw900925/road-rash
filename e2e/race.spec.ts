@@ -391,6 +391,9 @@ test('连续重开保留难度，检查几何、纹理、音源与页面监听�
   const samples=[]
   for(let i=0;i<4;i++){
     await page.getByRole('button',{name:'开始比赛'}).click()
+    // 倒计时和首页没有随机驾驶造成的远近景切换，适合逐局对照。另留行驶中的样本。
+    await page.waitForFunction(()=>window.__moto.state.phase==='countdown'&&window.__moto.state.countdown<2.7)
+    const grid=(await probe(page)).render as Probe['render'] & {geometries:number}
     await page.waitForFunction(()=>window.__moto.state.phase==='racing')
     await page.waitForTimeout(670)
     const {state,render,audio}=await probe(page) as Probe & {
@@ -402,16 +405,21 @@ test('连续重开保留难度，检查几何、纹理、音源与页面监听�
     const {metrics}=await session.send('Performance.getMetrics')
     const listeners=metrics.find(m=>m.name==='JSEventListeners')?.value
     expect(listeners).toBeGreaterThan(0)
-    samples.push({id:state.raceId,seed:state.config.seed,geometries:render.geometries,
-      textures:render.textures,short:audio.short,sirens:audio.sirens,peakShort:audio.peakShort,listeners})
     await page.keyboard.press('p')
     await page.getByRole('button',{name:'放弃比赛'}).click()
     await page.getByRole('button',{name:'确认放弃'}).click()
+    await page.waitForFunction(()=>window.__moto.state.phase==='ready')
+    await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))))
+    const home=(await probe(page)).render as Probe['render'] & {geometries:number}
+    samples.push({id:state.raceId,seed:state.config.seed,geometries:grid.geometries,
+      driving:render.geometries,home:home.geometries,textures:render.textures,short:audio.short,
+      sirens:audio.sirens,peakShort:audio.peakShort,listeners})
   }
   console.log('重开资源',JSON.stringify(samples))
   expect(new Set(samples.map(r=>r.seed)).size).toBe(4)
   for(const sample of samples.slice(1)){
     expect(sample.geometries).toBeLessThanOrEqual(samples[0].geometries+2)
+    expect(sample.home).toBe(samples[0].home)
     expect(sample.textures).toBe(samples[0].textures)
     expect(sample.sirens).toBe(0)
     expect(sample.short).toBeLessThanOrEqual(1)
