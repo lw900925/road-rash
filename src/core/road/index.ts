@@ -1,4 +1,5 @@
-import type { Road, RoadSample, Vec } from '../types'
+import { sunset } from '../../config/tracks/sunset'
+import type { Road, RoadSample, Vec, Selection } from '../types'
 
 export const FIRST_BEND_END = 640
 const LENGTH = 8000
@@ -73,11 +74,14 @@ function buildPath() {
 
 let path: ReturnType<typeof buildPath> | undefined
 
-export function createRoad(): Road {
+export function createRoad(choice:Pick<Selection,'track'|'course'>={track:'sunset',course:'quick'}): Road {
+  if(choice.track!=='sunset')throw new Error('未登记的赛道')
+  if(choice.course!=='quick')return sunset(choice.course)
   // 路线数据只读，可跨比赛复用。每次采样都返回独立对象。
   const nodes = path ??= buildPath()
   return {
-    length: LENGTH,
+    track:'sunset',course:'quick',length:LENGTH,firstBendEnd:FIRST_BEND_END,
+    landmarks:zones.map(([s,zone])=>({s,zone})),repairs:[],
     sample(s: number): RoadSample {
       const i = Math.min(LENGTH - 1, Math.max(0, Math.floor(s)))
       const a = nodes[i], b = nodes[i + 1], t = s - i
