@@ -36,7 +36,7 @@ const impacts=[
   {slow:.15,push:.24,loss:1.1},
   {slow:1,push:1,loss:1.35}
 ]
-const damageScale={casual:.13,standard:.24,challenge:.37}
+const damageScale={casual:.10,standard:.23,challenge:.34}
 const memory={champion:0,technical:.15,ordinary:.3,brawler:.65,reckless:.85,grudge:1}
 
 function remember(target:RiderState,source:number,time:number,reason:'hit'|'combo'|'stolen'|'knockdown') {

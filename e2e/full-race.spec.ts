@@ -106,7 +106,7 @@ test('8 公里实时驾驶、结算与连续重开三局',async({page},info)=>{
     const {state,render}=await probe()
     expect(state.raceId).toBeGreaterThan(first)
     expect(state.phase).toBe('countdown')
-    expect(state.riders).toHaveLength(21)
+    expect(state.riders).toHaveLength(29)
     expect(state.riders[0]).toMatchObject({hits:0,item:null,uses:0,knockdowns:0,nearMisses:0,durability:100})
     expect(state.heat).toBe(0)
     expect(state.police).toHaveLength(0)

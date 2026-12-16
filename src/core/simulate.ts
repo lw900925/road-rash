@@ -1,4 +1,5 @@
 import { DT, PLAYER, motorcycle, type Contact, type Emit, type RaceState, type RaceUpdate, type Road, type Scheduled } from './types'
+import { assistDuel, incoming } from './duel'
 import { drive, contacts } from './physics'
 import { createPack } from './rivals'
 import { createPasses } from './traffic'
@@ -47,9 +48,11 @@ export function raceUpdate(road:Road):RaceUpdate {
       return
     }
     const emit=withConsequences(s,publish,police)
+    const player=assistDuel(s,input)
+    s.riders[PLAYER].warning=null
     const patrol=police.decide(s,emit)
     const inputs=rivals.decide(s,emit)
-    inputs[PLAYER]=input
+    inputs[PLAYER]=player
     for(const [id,controls] of patrol) inputs[id]=controls
     const bikes=[...s.riders,...s.police]
     const before=bikes.map(r=>({...r}))
@@ -91,6 +94,7 @@ export function raceUpdate(road:Road):RaceUpdate {
     scheduled.push(...supplies(s,before,emit), ...passes(s,before,previousTraffic,candidates,emit),
       ...police.schedule(s,before,emit,at=>arrestPlayer(s,at,emit,before[PLAYER].s)))
     resolveActions(s,before,road,emit,scheduled)
+    incoming(s,bikes)
     touching=latest
     if(!s.result)rankAndFinish(s,[],emit)
     if(!s.result)s.time+=DT

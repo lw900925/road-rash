@@ -11,7 +11,7 @@ import { raceUpdate } from './core/simulate'
 import { configFor, initialRace } from './config/race'
 import { interpolate } from './app/interpolate'
 import { Metrics } from './app/metrics'
-import type { Difficulty, RaceEvent, Snapshot } from './core/types'
+import type { Difficulty, RaceEvent, Snapshot, SteeringMode } from './core/types'
 
 const root=document.getElementById('app')!
 function fail(message:string){
@@ -53,7 +53,7 @@ function boot(){
   })
   function sync(events:readonly RaceEvent[]=[]){
     const s=session?.current??ready
-    controls.sync(session && s.phase==='ready'?'countdown':s.phase,!!session?.paused,!s.riders[0].recovery)
+    controls.sync(session && s.phase==='ready'?'countdown':s.phase,!!session?.paused,!s.riders[0].recovery,s.riders[0].nitro)
     hud.update(s,controls.isMobile(),events)
   }
   function release(){
@@ -67,10 +67,11 @@ function boot(){
     reported=false
     redraw=true
   }
-  function start(difficulty:Difficulty){
+  function start(difficulty:Difficulty,steering:SteeringMode='buttons'){
     if(controls.isMobile()&&controls.isPortrait())return
     if(session&&!session.current.result)return
     release()
+    controls.setSteering(steering)
     const seed=crypto.getRandomValues(new Uint32Array(1))[0]
     session=new Session(new Engine(configFor(seed,difficulty),raceUpdate(road)))
     metrics=new Metrics()

@@ -33,6 +33,7 @@ for(const scenario of ['damage','stop'] as const){
     await page.getByRole('button',{name:'开始比赛'}).click()
     await page.keyboard.down('w')
     held.add('w')
+    let kickingUntil=0
     let pressure=false, chase=false, braking=false, crash=false, item=false
     for(;;){
       const s=await read(), p=s.riders[0]
@@ -52,8 +53,21 @@ for(const scenario of ['damage','stop'] as const){
           chase=true
           if(s.police.some(c=>Math.abs(c.s-p.s)<15))braking=true
         }
-        if(braking)await drive(s)
-        else await fast(s)
+        if(braking){
+          await key('j',false)
+          await key('k',false)
+          await drive(s)
+        }else{
+          await fast(s)
+          if(s.time>=kickingUntil || p.recovery || s.pursuit.stars===3){
+            await key('j',false)
+            await key('k',false)
+            if(!p.recovery && s.pursuit.stars<3 && (p.targets.left!==null || p.targets.right!==null)){
+              await key(p.targets.left!==null?'j':'k',true)
+              kickingUntil=s.time+1.45
+            }
+          }
+        }
         if(s.pursuit.arrest>.25&&!pressure){
           await page.keyboard.press('p')
           const paused=await read()
@@ -91,21 +105,26 @@ for(const scenario of ['damage','stop'] as const){
 
 test.describe('触屏驾驶',()=>{
   test.use({isMobile:true,hasTouch:true,viewport:{width:740,height:360},deviceScaleFactor:2})
-  test('自动油门接近车流，完全通过后收到惊险超车提示与氮气',async({page},info)=>{
+  test('自动油门接近车流，完全通过只提示惊险超车，氮气来自路面补给',async({page},info)=>{
     test.skip(process.env.STRESS!=='1','设置 STRESS=1 运行正常时间的近距通过测试')
     test.setTimeout(150_000)
     const steer=driver('pass')
     await page.goto('/')
     await page.getByRole('button',{name:'开始比赛'}).tap()
-    let last=0
+    let last=0, total=50, after=-1
     for(;;){
       const {state:s,events}=await page.evaluate(()=>window.__moto)
       const player=s.riders[0]
+      for(const e of events) {
+        if(e.step<=after || e.source!==0 || e.type!=='nitroPickup')continue
+        total+=e.value??0
+      }
+      after=s.step
       if(player.nearMisses){
         const passes=events.filter(e=>e.type==='nearMiss'&&e.source===0)
         expect(passes).toHaveLength(1)
-        expect(passes[0].value).toBe(8)
-        expect(player.nitro).toBe(58)
+        expect(passes[0].value).toBeUndefined()
+        expect(player.nitro).toBe(total)
         await expect(page.locator('.sr-pass')).toContainText('惊险超车')
         await page.screenshot({path:info.outputPath('near.png')})
         console.log('触屏近距通过',JSON.stringify({seed:s.config.seed,distance:player.s,time:s.time,pass:passes[0]}))

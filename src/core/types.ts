@@ -82,7 +82,7 @@ export interface RaceState {
   /** 玩家始终为 riders[0]，其他选手按编号排列，不按名次调整数组顺序 */
   riders:RiderState[]; traffic:TrafficState[]; result:Result|null
   police:PoliceState[]; pursuit:Pursuit; supplies:Supply[]; nitroSupplies:NitroSupply[]
-  duel:{target:number|null; since:number; until:number; releaseUntil:number}
+  duel:{target:number|null; since:number; until:number; releaseUntil:number; entrySpeed?:number}
   random:{rivals:number;traffic:number;road:number;supplies:number;transfer:number}; heat:number; score:number; sprintStarted?:boolean
 }
 export function motorcycle(s:RaceState,id:number):RiderState|undefined {

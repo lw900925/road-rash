@@ -65,6 +65,6 @@ it('近身施压即将满三秒时，提前冲线、被捕、先损坏各仅结�
     expect(result?.rank).toBe(reason==='finish'?1:null)
     expect(events.filter(t=>['finish','broken','arrested'].includes(t))).toEqual([reason])
     expect(state.police[0].rank).toBe(0)
-    expect(state.riders).toHaveLength(21)
+    expect(state.riders).toHaveLength(29)
   }
 })

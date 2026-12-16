@@ -94,10 +94,13 @@ export function createPolice(road:Road) {
   }
 
   // 离散事故由比赛调度器去重。连续超速在本模块按实际比赛秒数计时。
-  function addHeat(s:RaceState,amount:number,at:number,emit:Emit) {
+  function addHeat(s:RaceState,amount:number,at:number,emit:Emit,speeding=false) {
     if(!racing(s) || amount<=0)return
-    heatedStep=s.step
-    s.pursuit.unseen=0
+    // 超速仍积热，但不会让已在视野外的警摩每隔五秒重新发现玩家。
+    if(!speeding){
+      heatedStep=s.step
+      s.pursuit.unseen=0
+    }
     const old=s.heat
     s.heat=Math.min(100,old+amount)
     if(s.heat!==old)emit('heat',PLAYER,{value:s.heat,at})
@@ -203,7 +206,7 @@ export function createPolice(road:Road) {
     if(elapsed+EPS>=PERIOD){
       const at=clamp(fast.start+(PERIOD-carried)/DT,0,1)
       pending.push({at,priority:20,run(){
-        if(riding(p) && (p.speed===speed || p.speed>LIMIT))addHeat(s,5,at,emit)
+        if(riding(p) && (p.speed===speed || p.speed>LIMIT))addHeat(s,5,at,emit,true)
       }})
     }
     pending.push({at:1,priority:20,run(){
