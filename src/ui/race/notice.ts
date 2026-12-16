@@ -65,6 +65,10 @@ export function createNotice() {
           pass = '惊险超车'
           passUntil = s.time + 1.15
           break
+        case 'repairPickup':
+          pass = e.value ? '维修 · 耐久 +' + e.value : '耐久已满'
+          passUntil = s.time + 1.5
+          break
         case 'nitroPickup': {
           const gain = Math.round((e.value ?? 0) * 10) / 10
           pass = gain > 0 ? '氮气 +' + gain : '氮气已满'
