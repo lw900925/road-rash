@@ -1,25 +1,35 @@
 import { personalityFor, roster } from './roster'
-import type { BikeGeometry, RaceConfig, RiderState, RaceState, InputFrame, Difficulty } from '../core/types'
+import type { BikeGeometry, RaceConfig, RiderState, RaceState, InputFrame, Difficulty, Selection, BikeId } from '../core/types'
 
-export const BIKE:Readonly<BikeGeometry> = {
-  id:'flame', wheelbase:1.45, radius:.33, width:.76, length:2.12, height:1.55,
-  origin:{x:0,y:0,z:0}
+import { bikes, courses, courseLength, DEFAULT_SELECTION, isOriginal, tracks } from './catalog'
+
+export const BIKE:Readonly<BikeGeometry> = bikes.flame
+export function configFor(seed:number, difficulty:Difficulty='standard', chase=true,
+    choice:Readonly<Selection>=DEFAULT_SELECTION):Readonly<RaceConfig> {
+  const {track,course,bike}=choice
+  if(!Object.hasOwn(tracks,track)||!Object.hasOwn(courses,course)||!Object.hasOwn(bikes,bike))
+    throw new Error('未知的赛道、赛程或机车')
+  return Object.freeze({seed,version:'3.0',mode:'race',track,course,bike,length:courseLength(track,course),
+    difficulty,chase,transferChance:.5,rivals:roster.length})
 }
-export const configFor = (seed:number, difficulty:Difficulty='standard', chase=true):Readonly<RaceConfig> => Object.freeze({
-  seed, version:'2.1', mode:'race', track:'sunset', length:8000,
-  bike:'flame', difficulty, chase, transferChance:.5, rivals:roster.length
-})
+
+// 与车手编号绑定，不因难度、玩家选车或随机种子重新洗牌。
+const mounts:readonly BikeId[]=[
+  'shadow','storm','eagle','flame','aurora','shadow','flame','eagle','storm','aurora','shadow',
+  'storm','eagle','flame','shadow','aurora','eagle','storm','flame','aurora','eagle',
+  'storm','flame','aurora','storm','shadow','eagle','flame'
+]
 export function neutral(step=0):InputFrame {
   return {step,steer:0, throttle:0, brake:0, nitro:false,actions:[]}
 }
-export function rider(id:number, startRank=19, difficulty:Difficulty='standard'):RiderState {
+export function rider(id:number, startRank=19, difficulty:Difficulty='standard',bike:BikeId='flame'):RiderState {
   const driver=id>0 && id<=roster.length ? roster[id-1] : undefined
   const personality=personalityFor(id,difficulty)
   const style=id===0?'player':driver?.style??'police'
   const rank=style==='police' ? 0 : id===0 ? startRank : id<startRank ? id : id+1
   return {
-    id,rank, name:id===0?'你':driver?.name??'警摩',
-    color:id===0?0xff4524:driver?.color??0x268acf,
+    id,rank,bike, name:id===0?'你':driver?.name??'警摩',
+    color:id===0?bikes[bike].color:driver?.color??0x268acf,
     activeRival:personality==='brawler' || personality==='grudge' || personality==='reckless',style,
     personality,vendetta:null,attackTarget:null,comboTarget:null,comboCount:0,comboAt:-1,bestCombo:0,policeKnockdowns:0,
     retired:null,telegraph:null,item:null,uses:0,knockdowns:0,nearMisses:0,lastHit:null,
@@ -31,9 +41,10 @@ export function rider(id:number, startRank=19, difficulty:Difficulty='standard')
 }
 export function initialRace(raceId:number, config:Readonly<RaceConfig>):RaceState {
   return {raceId,config,phase:'ready',step:0,time:0,countdown:3,traffic:[],heat:0,score:0,
-    police:[],supplies:[],nitroSupplies:[],duel:{target:null,since:0,until:0,releaseUntil:0},
+    police:[],repairs:[],supplies:[],nitroSupplies:[],duel:{target:null,since:0,until:0,releaseUntil:0},
     pursuit:{stars:0,maxStars:0,arrest:0,speeding:0,unseen:0,direction:null},
-    riders:Array.from({length:config.rivals+1},(_,i)=>rider(i,Math.min(config.rivals+1,19),config.difficulty)),result:null,
+    riders:Array.from({length:config.rivals+1},(_,i)=>rider(i,Math.min(config.rivals+1,19),config.difficulty,
+      i===0 ? config.bike : isOriginal(config) ? 'flame' : mounts[(i-1)%mounts.length])),result:null,
     random:{rivals:config.seed^0x6b1d,traffic:config.seed^0xee97,road:config.seed,
       supplies:config.seed^0x5cc7,transfer:config.seed^0x91fc}}
 }

@@ -10,8 +10,12 @@ export type Item = 'bat' | 'baton' | 'chain'
 export type Severity = 'light' | 'medium' | 'severe'
 export type Retirement = 'broken' | 'arrested'
 export type Phase = 'ready' | 'countdown' | 'racing' | 'finished' | 'abandoned'
-export interface RaceConfig {
-  version: string; mode:'race'; track:'sunset'; bike:'flame'; difficulty:Difficulty; chase:boolean; transferChance:number
+export type TrackId = 'sunset'|'neon'|'highland'|'snow'
+export type Course = 'express'|'quick'|'long'
+export type BikeId = 'flame'|'storm'|'shadow'|'eagle'|'aurora'
+export interface Selection { track:TrackId; course:Course; bike:BikeId }
+export interface RaceConfig extends Selection {
+  version: string; mode:'race'; difficulty:Difficulty; chase:boolean; transferChance:number
   seed:number; length:number; rivals:number
 }
 export interface Vec { x:number; y:number; z:number }
@@ -19,9 +23,18 @@ export interface RoadSample {
   s:number; center:Vec; forward:Vec; right:Vec
   /** heading 从 -Z 向 +X 为正，slope 为上坡角，curvature 正值右弯 */
   heading:number; slope:number; curvature:number; width:number; shoulder:number; safe:boolean
-  surface:'asphalt'|'gravel'; zone:string
+  surface:'asphalt'|'gravel'|'wet'|'ice'; zone:string
+  /** 已按路面过渡插值的抓地、前方可视米数、车流强度和环境。测试平路缺省为干地。 */
+  grip?:number; sight?:number; pressure?:number; weather?:number; tunnel?:boolean
+  bridge?:boolean; landing?:boolean; section?:number; bank?:number
 }
-export interface Road { length:number; sample(s:number): RoadSample }
+export interface Landmark { s:number; zone:string }
+export interface RepairPoint { id:number; s:number; d:number }
+export interface Road {
+  length:number; track?:TrackId; course?:Course; firstBendEnd?:number
+  landmarks?:readonly Landmark[]; repairs?:readonly RepairPoint[]
+  sample(s:number): RoadSample
+}
 export interface BikeGeometry {
   id:string; wheelbase:number; radius:number; width:number; length:number; height:number
   origin:Vec
@@ -43,6 +56,7 @@ export interface Recovery {
   elapsed:number; duration:number; person:Pose; start:Pose; bike:Pose
 }
 export interface RiderState extends Pose {
+  bike:BikeId
   id:number; name:string; color:number; activeRival:boolean; style:Style
   personality:Personality
   /** 仇恨对象和到期比赛时间。击倒后从重新上车起算。 */
@@ -82,6 +96,7 @@ export interface RaceState {
   /** 玩家始终为 riders[0]，其他选手按编号排列，不按名次调整数组顺序 */
   riders:RiderState[]; traffic:TrafficState[]; result:Result|null
   police:PoliceState[]; pursuit:Pursuit; supplies:Supply[]; nitroSupplies:NitroSupply[]
+  repairs:(RepairPoint & {claimed:number[]})[]
   duel:{target:number|null; since:number; until:number; releaseUntil:number; entrySpeed?:number}
   random:{rivals:number;traffic:number;road:number;supplies:number;transfer:number}; heat:number; score:number; sprintStarted?:boolean
 }
@@ -89,7 +104,7 @@ export function motorcycle(s:RaceState,id:number):RiderState|undefined {
   return s.riders[id] ?? s.police.find(v=>v.id===id)
 }
 export interface Scheduled { at:number; priority?:number; run:()=>void }
-export type EventKind = 'nitroPickup'|'pickup'|'counter'|'knockdown'|'nearMiss'|'heat'|'stars'|'chase'|'escape'|'broken'|'arrested'|
+export type EventKind = 'repairPickup'|'nitroPickup'|'pickup'|'counter'|'knockdown'|'nearMiss'|'heat'|'stars'|'chase'|'escape'|'broken'|'arrested'|
   'countdown'|'start'|'boost'|'action'|'hit'|'miss'|'contact'|'skid'|'crash'|'rise'|'run'|'mount'|'recover'|'finish'|'abandon'|'sprint'|'warning'|'land'
 export interface RaceEvent {
   raceId:number; step:number; seq:number; type:EventKind; source:number

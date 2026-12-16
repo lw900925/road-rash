@@ -1,7 +1,8 @@
 import { BIKE } from '../../config/race'
+import { bikes } from '../../config/catalog'
 import { breakBike } from '../modes/race'
 import {
-  DT, PLAYER, motorcycle, type Difficulty, type RaceConfig, type Severity, type Contact,
+  DT, PLAYER, motorcycle, type Difficulty, type Severity, type Contact,
   type Emit, type Pose, type RaceState, type Recovery, type RiderState, type Road
 } from '../types'
 
@@ -182,7 +183,6 @@ export function advanceRecovery(s:RaceState,r:RiderState,road:Road,emit:Emit) {
 }
 
 // 烈焰街车耐撞评分 75 对应基准损失。碰撞等级由相对运动决定，难度只调整代价。
-const toughness:Record<RaceConfig['bike'],number> = { flame:75 }
 const damage:Record<Severity,number> = { light:0, medium:8, severe:25 }
 const penalty:Record<Difficulty,number> = { casual:.75, standard:1, challenge:1.2 }
 
@@ -205,7 +205,7 @@ function impact(s:RaceState,r:RiderState,c:Contact,level:Severity,direction:numb
   r.stamina=Math.max(0,r.stamina-(level==='severe' ? 40:18))
   // 警摩可失稳、摔车和恢复，不参与参赛车辆的损坏退赛。
   if (r.style!=='police') {
-    const loss=Math.round(damage[level]*penalty[s.config.difficulty]*75/toughness[s.config.bike])
+    const loss=Math.round(damage[level]*penalty[s.config.difficulty]*75/bikes[r.bike].ratings[3])
     r.durability=Math.max(0,r.durability-loss)
     if (!r.durability) return breakBike(s,r,c.at,emit,beforeS)
   }
