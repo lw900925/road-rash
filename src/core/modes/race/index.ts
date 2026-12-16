@@ -1,4 +1,4 @@
-import { DT, PLAYER, type RaceState, type RiderState, type Emit, type Contact } from '../../types'
+import { DT, PLAYER, type RaceState, type RiderState, type Emit, type Contact, type Result, type Retirement } from '../../types'
 
 /** 发车前每步调用一次。用剩余整步数避开逐次减秒引起的浮点偏差。 */
 export function tickStart(s: RaceState, emit: Emit) {
@@ -36,20 +36,57 @@ function order(a: RiderState, b: RiderState) {
   return progress(b) - progress(a) || a.rank - b.rank || a.id - b.id
 }
 
-function end(s: RaceState, finish: boolean) {
+// 名次从 1 开始，退赛车手保留原编号和退赛原因，0 代表不再参与排名。
+function rank(s: RaceState) {
+  const field = s.riders.filter(r => !r.retired)
+  field.sort(order).forEach((r, i) => { r.rank = i + 1 })
+}
+
+function end(s: RaceState, reason: Result['reason']) {
   const p = s.riders[PLAYER]
-  s.phase = finish ? 'finished' : 'abandoned'
+  s.phase = reason === 'abandon' ? 'abandoned' : 'finished'
+  const retirements = s.riders.flatMap(r =>
+    r.retired ? [Object.freeze({ id: r.id, reason: r.retired })] : [])
   s.result = Object.freeze({
-    raceId: s.raceId, reason: finish ? 'finish' : 'abandon',
-    rank: finish ? p.rank : null, time: s.time,
-    distance: finish ? s.config.length : Math.max(0, Math.min(progress(p), s.config.length)),
-    knockdowns:p.knockdowns,nearMisses:p.nearMisses,maxStars:s.pursuit.maxStars,retirements:[],
-    hits: p.hits, crashes: p.crashes, maxSpeed: p.maxSpeed
+    raceId: s.raceId, reason, rank: reason === 'finish' ? p.rank : null, time: s.time,
+    distance: reason === 'finish' ? s.config.length : Math.max(0, Math.min(progress(p), s.config.length)),
+    knockdowns: p.knockdowns, nearMisses: p.nearMisses, maxStars: s.pursuit.maxStars,
+    retirements: Object.freeze(retirements), hits: p.hits, crashes: p.crashes, maxSpeed: p.maxSpeed
   })
 }
 
+function retire(s: RaceState, r: RiderState, reason: Retirement, at: number, emit: Emit, beforeS?: number) {
+  if (s.phase !== 'racing' || s.result || r.retired || r.finishTime !== null || s.riders[r.id] !== r) return
+  // 物理模块已预测至步末，退赛只记到触发时刻。对手退赛不改变全场时钟。
+  if (r.id === PLAYER && beforeS !== undefined) r.s = beforeS + (r.s - beforeS) * at
+  r.retired = reason
+  r.rank = 0
+  r.recovery = r.action = r.queued = null
+  r.targets.left = r.targets.right = r.warning = r.telegraph = null
+  r.speed = r.throttle = r.brake = r.skid = r.stun = 0
+  r.boosting = false
+  rank(s)
+  emit(reason, r.id, { at })
+  if (r.id === PLAYER) {
+    s.time += at * DT
+    end(s, reason)
+  }
+}
+
+export function breakBike(s: RaceState, r: RiderState, at: number, emit: Emit, beforeS?: number) {
+  if (r.durability <= 0) retire(s, r, 'broken', at, emit, beforeS)
+}
+
+/** 警摩在本步核对施压距离和速度。更早的摔车、保护、终局会使被捕候选失效。 */
+export function arrestPlayer(s: RaceState, at: number, emit: Emit, beforeS?: number) {
+  const p = s.riders[PLAYER]
+  if (s.pursuit.arrest < 1 || p.recovery || p.protection > 0 || p.stun > 0 || p.durability <= 0) return
+  if (!s.police.some(officer => officer.duty === 'pursuit' && !officer.recovery && !officer.protection)) return
+  retire(s, p, 'arrested', at, emit, beforeS)
+}
+
 /** 调用时 time 为步初时间。主循环只在仍在比赛时增加 DT。 */
-export function rankAndFinish(s: RaceState & { sprintStarted?: boolean }, crossings: Contact[], emit: Emit) {
+export function rankAndFinish(s: RaceState, crossings: Contact[], emit: Emit) {
   if (s.phase !== 'racing' || s.result) return
   const p = s.riders[PLAYER]
   const remaining = s.config.length - progress(p)
@@ -62,22 +99,21 @@ export function rankAndFinish(s: RaceState & { sprintStarted?: boolean }, crossi
   const finishers = crossings.filter(c => c.type === 'finish').sort((a, b) => a.at - b.at || a.a - b.a)
   let count = s.riders.reduce((n, r) => n + Number(r.finishTime !== null), 0)
   for (const c of finishers) {
-    const r = s.riders.find(rider => rider.id === c.a)
-    if (!r || r.finishTime !== null || r.recovery) continue
+    const r = s.riders[c.a]
+    if (!r || r.retired || r.finishTime !== null || r.recovery || r.durability <= 0) continue
     r.finishTime = s.time + c.at * DT
     emit('finish', r.id, { at: c.at, value: ++count })
     if (r.id === PLAYER) break
   }
-  // 不改选手数组的顺序，避免其他模块按编号读取时错位。
-  s.riders.slice().sort(order).forEach((r, i) => { r.rank = i + 1 })
+  rank(s)
   if (p.finishTime !== null) {
     s.time = p.finishTime
-    end(s, true)
+    end(s, 'finish')
   }
 }
 
 export function abandonRace(s: RaceState, emit: Emit) {
   if (s.result || (s.phase !== 'racing' && s.phase !== 'countdown')) return
-  end(s, false)
+  end(s, 'abandon')
   emit('abandon', PLAYER)
 }

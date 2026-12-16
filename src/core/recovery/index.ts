@@ -1,5 +1,9 @@
 import { BIKE } from '../../config/race'
-import { DT, type Contact, type Emit, type Pose, type RaceState, type Recovery, type RiderState, type Road } from '../types'
+import { breakBike } from '../modes/race'
+import {
+  DT, PLAYER, motorcycle, type Difficulty, type RaceConfig, type Severity, type Contact,
+  type Emit, type Pose, type RaceState, type Recovery, type RiderState, type Road
+} from '../types'
 
 const ROLL = .7, RISE = .4, MOUNT = .55
 const mix = (x:number, y:number, t:number) => x + (y-x)*t
@@ -9,11 +13,12 @@ type ReturnTrip = Recovery & Path
 
 // 用道路里程检查车辆未来占位，不在桥上下、弯道内外按世界直线距离归位。
 function blocked(s:RaceState, rider:RiderState, p:Pose, seconds:number) {
+  const occupied = (r:RiderState) => r!==rider && !r.retired && r.finishTime===null &&
+    Math.abs(r.s + r.speed*seconds - p.s) < BIKE.length+.65 && Math.abs(r.d-p.d)<BIKE.width+.3
   return s.traffic.some(t =>
     Math.abs(t.s + t.speed*seconds - p.s) < (BIKE.length+t.length)/2+.65 &&
     Math.abs(t.d-p.d) < (BIKE.width+t.width)/2+.3
-  ) || s.riders.some(r => r!==rider && r.finishTime===null &&
-    Math.abs(r.s + r.speed*seconds - p.s) < BIKE.length+.65 && Math.abs(r.d-p.d)<BIKE.width+.3)
+  ) || s.riders.some(occupied) || s.police.some(occupied)
 }
 
 function laterals(road:Road, point:Pose) {
@@ -84,7 +89,8 @@ function choosePath(s:RaceState,r:RiderState,road:Road,start:Pose):Path {
 }
 
 export function crash(s:RaceState,r:RiderState,road:Road,emit:Emit,at:number) {
-  if (r.recovery || r.finishTime!==null || r.protection>0) return
+  if (s.phase!=='racing' || s.result || r.retired || r.recovery || r.finishTime!==null || r.protection>0) return
+  if (r.durability<=0) return breakBike(s,r,at,emit)
   const start={s:Math.min(r.s,road.length-1.5),d:r.d,h:r.h,yaw:r.yaw,speed:r.speed}
   const lane=road.sample(start.s)
   start.d=clamp(start.d,Math.max(0,lane.width/2+lane.shoulder-.65))
@@ -99,12 +105,14 @@ export function crash(s:RaceState,r:RiderState,road:Road,emit:Emit,at:number) {
   r.rpm=1200
   r.boosting=false
   r.action=r.queued=null
-  r.targets.left=r.targets.right=r.warning=null
+  r.targets.left=r.targets.right=r.warning=r.telegraph=null
   r.crashes++
   emit('crash',r.id,{at})
 }
 
 export function advanceRecovery(s:RaceState,r:RiderState,road:Road,emit:Emit) {
+  if (s.phase!=='racing' || s.result || r.retired || !r.recovery) return
+  if (r.durability<=0) return breakBike(s,r,0,emit)
   // 路径也存入比赛状态，暂停或捕获快照无需额外的计时器与全局缓存。
   const trip=r.recovery as ReturnTrip
   const {phase,duration,start,foot,landing,bike,person}=trip
@@ -173,37 +181,55 @@ export function advanceRecovery(s:RaceState,r:RiderState,road:Road,emit:Emit) {
   emit(trip.phase,r.id)
 }
 
-function impact(s:RaceState,r:RiderState,c:Contact,direction:number,road:Road,emit:Emit) {
+// 烈焰街车耐撞评分 75 对应基准损失。碰撞等级由相对运动决定，难度只调整代价。
+const toughness:Record<RaceConfig['bike'],number> = { flame:75 }
+const damage:Record<Severity,number> = { light:0, medium:8, severe:25 }
+const penalty:Record<Difficulty,number> = { casual:.75, standard:1, challenge:1.2 }
+
+function severity(r:RiderState,c:Contact):Severity {
   // 侧擦主要看法向接近速度，避免同速贴近和高速直行擦护栏被判为迎面事故。
   const rail=c.type==='rail'
   const normal=Math.abs(c.normalSpeed)
-  const impactSpeed=normal + (r.stun>0 ? 2:0) +
+  const speed=normal + (r.stun>0 ? 2:0) +
     (rail ? 0 : Math.min(normal*.35,Math.abs(c.relativeSpeed)*.1))
-  if (impactSpeed>=(rail ? 10 : c.type==='traffic' ? 15 : 20)) {
-    r.stamina=Math.max(0,r.stamina-40)
-    crash(s,r,road,emit,c.at)
-  } else if (impactSpeed>=(rail ? 4.5 : 6)) {
-    r.stamina=Math.max(0,r.stamina-18)
-    r.durability=Math.max(0,r.durability-8)
-    if (!r.stamina) return crash(s,r,road,emit,c.at)
-    r.speed*=.74
-    r.skid=direction*3.8
-    r.stun=.72
-    r.action=r.queued=null
-    emit('skid',r.id,{at:c.at})
-  } else {
-    r.speed*=rail ? .985 : .96
-    r.skid=direction*(rail ? .75 : 1.25)
-  }
+  if (speed>=(rail ? 10 : c.type==='traffic' ? 15 : 20)) return 'severe'
+  return speed>=(rail ? 4.5 : 6) ? 'medium':'light'
 }
 
-export function applyContact(s:RaceState,c:Contact,road:Road,emit:Emit):void {
-  if (s.phase!=='racing' || c.type==='finish') return
-  const a=s.riders[c.a], b=c.type==='rider' ? s.riders[c.b] : undefined
-  if (!a || a.recovery || a.finishTime!==null || a.protection>0) return
-  if (b && (b.recovery || b.finishTime!==null || b.protection>0)) return
+function impact(s:RaceState,r:RiderState,c:Contact,level:Severity,direction:number,road:Road,emit:Emit,beforeS?:number) {
+  if (level==='light') {
+    r.speed*=c.type==='rail' ? .985 : .96
+    r.skid=direction*(c.type==='rail' ? .75 : 1.25)
+    return
+  }
+  r.stamina=Math.max(0,r.stamina-(level==='severe' ? 40:18))
+  // 警摩可失稳、摔车和恢复，不参与参赛车辆的损坏退赛。
+  if (r.style!=='police') {
+    const loss=Math.round(damage[level]*penalty[s.config.difficulty]*75/toughness[s.config.bike])
+    r.durability=Math.max(0,r.durability-loss)
+    if (!r.durability) return breakBike(s,r,c.at,emit,beforeS)
+  }
+  if (level==='severe' || !r.stamina) return crash(s,r,road,emit,c.at)
+  r.speed*=.74
+  r.skid=direction*3.8
+  r.stun=.72
+  r.action=r.queued=null
+  emit('skid',r.id,{at:c.at})
+}
+
+function eligible(r?:RiderState):r is RiderState {
+  return !!r && !r.retired && !r.recovery && r.finishTime===null && r.protection<=0
+}
+
+export function applyContact(s:RaceState,c:Contact,road:Road,emit:Emit,beforeS?:number):void {
+  if (s.phase!=='racing' || s.result || c.type==='finish') return
+  const a=motorcycle(s,c.a), b=c.type==='rider' ? motorcycle(s,c.b) : undefined
+  if (!eligible(a) || (c.type==='rider' && !eligible(b))) return
   const direction=c.side==='right' ? -1 : 1
-  emit('contact',a.id,{at:c.at,side:c.side,target:c.b,value:c.normalSpeed})
-  impact(s,a,c,direction,road,emit)
-  if (b) impact(s,b,c,-direction,road,emit)
+  const level=severity(a,c)
+  emit('contact',a.id,{at:c.at,side:c.side,target:c.b,value:c.normalSpeed,object:c.type,severity:level})
+  // 双方同刻损坏时先记下对手，玩家的不可变结算中才能保留这次共同退赛。
+  if (b && a.id===PLAYER) impact(s,b,c,severity(b,c),-direction,road,emit)
+  impact(s,a,c,level,direction,road,emit,beforeS)
+  if (b && a.id!==PLAYER) impact(s,b,c,severity(b,c),-direction,road,emit,beforeS)
 }

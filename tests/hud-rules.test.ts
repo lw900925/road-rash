@@ -53,6 +53,8 @@ describe('发车、排名与结算', () => {
     const s = race()
     s.traffic.push({ id: 99, kind: 'sedan', s: 8001, d: 1, h: 0, yaw: 0, speed: 20, length: 4, width: 2, height: 2, color: 0 })
     const p = s.riders[0]
+    const grid = s.riders.map(r => r.id)
+    s.riders[1].s = 200
     p.s = s.riders[1].s
     rankAndFinish(s, [finish(99, 0)], vi.fn())
     expect(p.rank).toBe(2)
@@ -62,7 +64,7 @@ describe('发车、排名与结算', () => {
     p.s--
     rankAndFinish(s, [], vi.fn())
     expect(p.rank).toBe(1)
-    expect(s.riders.map(r => r.id)).toEqual([0, 1, 2, 3, 4, 5, 6, 7])
+    expect(s.riders.map(r => r.id)).toEqual(grid)
   })
 
   it('其他车手先到不结束玩家比赛，重复冲线不重算', () => {
