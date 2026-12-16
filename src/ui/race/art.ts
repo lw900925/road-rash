@@ -30,3 +30,11 @@ export const bars = icon('<path d="M5 19v-5M12 19V9M19 19V4" stroke-width="4"/>'
 export const arrow = icon('<path stroke-width="3.8" stroke-linecap="butt" stroke-linejoin="miter" d="m3 3 8 9-8 9M13 3l8 9-8 9"/>')
 export const heart = icon('<path d="M12 21 4 13C-3 6 6 0 12 6c6-6 15 0 8 7Z" fill="currentColor" stroke="none"/>')
 export const bolt = icon('<path d="M14 2 4 14h7l-1 8 10-12h-7z" fill="currentColor"/>')
+export const shield = icon('<path d="M12 2 3 5v6q0 7 9 11 9-4 9-11V5Z"/><path d="m8 12 3 3 5-6"/>')
+export const star = icon('<path d="m12 2 3 6.4 7 .95-5.12 4.93L18.1 21 12 17.6 5.9 21l1.22-6.72L2 9.35l7-.95Z"/>')
+export const siren = icon('<path d="M6 18v-5a6 6 0 0 1 12 0v5M3 19h18v2H3zM12 1v2M3 5l2 2M21 5l-2 2M9 13a3 3 0 0 1 3-3"/>')
+export const items = {
+  bat: icon('<path d="M7 15 16 3a3.5 3.5 0 1 1 5 5L9 17l-4 4-2-2Z" fill="currentColor"/><path d="m2 18 4 4"/>'),
+  baton: icon('<path d="M3 18 18 3l3 3L6 21ZM8 13l-5-5M5 6 1 10M9 12l3 3"/>'),
+  chain: icon('<path d="m9 10 6-6a4 4 0 1 1 5 6l-4 4q-3 3-6 0M15 14l-6 6a4 4 0 1 1-5-6l4-4q3-3 6 0"/>')
+}

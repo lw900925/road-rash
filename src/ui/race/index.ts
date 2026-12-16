@@ -1,9 +1,11 @@
-import { PLAYER, type Side, type Snapshot } from '../../core/types'
-import { createNotice } from './notice'
-import { arrow, badge, bars, bike, bolt, flag, heart, title } from './art'
+import { PLAYER, type Difficulty, type RaceEvent, type Snapshot } from '../../core/types'
+import { createNotice, itemNames } from './notice'
+import { arrow, badge, bars, bike, bolt, flag, heart, items, shield, siren, star, title } from './art'
 import './race.css'
 
-type Hooks = { start: () => void; home: () => void }
+type Hooks = { start: (difficulty: Difficulty) => void; home: () => void }
+const difficulties = { casual: '休闲', standard: '标准', challenge: '挑战' }
+const reasons = { finish: '完赛', broken: '车辆损坏', arrested: '被捕', abandon: '放弃比赛' }
 
 function clock(time: number) {
   const hundredths = Math.round(time * 100)
@@ -29,28 +31,41 @@ function content() {
         <div class="sr-spec">
           <span>${flag}<b data-label="length"></b></span>
           <span>${bike}烈焰街车</span>
-          <span>${bars}标准难度</span>
+          <span>${bars}<b data-label="grid"></b> 人竞速</span>
+        </div>
+        <div class="sr-difficulty" role="group" aria-label="比赛难度">
+          ${Object.entries(difficulties).map(([value, name]) =>
+            `<button type="button" data-difficulty="${value}">${name}</button>`).join('')}
         </div>
         ${action('开始比赛')}
       </section>
       <div class="sr-tips">
         <div class="sr-keyboard">
           <div><kbd>W</kbd>油门 <kbd>S</kbd>刹车 <kbd>A</kbd><kbd>D</kbd>转向 <kbd>空格</kbd>氮气</div>
-          <div><kbd>J</kbd>左攻 <kbd>K</kbd>右攻 <span>点按出拳，按住连踢</span></div>
+          <div><kbd>J</kbd>左攻 <kbd>K</kbd>右攻 <span>点按出拳或使用道具，按住连踢</span></div>
         </div>
-        <div class="sr-touch">左手滑动摇杆，或点按、按住箭头转向<br>默认自动油门，右手点按出拳、按住连踢</div>
+        <div class="sr-touch">默认自动油门，左手用摇杆或箭头转向<br>右手点按出拳或使用道具，按住连踢</div>
       </div>
       <section class="sr-result">
-        <h2>${flag} 夕阳公路 · 完赛</h2>
-        <div class="sr-result-rank">第 <b data-label="place"></b> 名 <span data-label="time"></span></div>
+        <h2>${flag} 夕阳公路 · <span data-label="mode"></span></h2>
+        <div class="sr-result-rank">
+          <span class="sr-place">第 <b data-label="place"></b> 名</span>
+          <strong data-label="reason"></strong>
+          <span class="sr-time" data-label="time"></span>
+        </div>
         <div class="sr-summary">
+          <span>行驶距离 <b data-label="distance"></b></span>
+          <span>最高通缉 <b data-label="max-stars"></b> 星</span>
           <span>平均时速 <b data-label="average"></b> km/h</span>
           <span>最高时速 <b data-label="max"></b> km/h</span>
           <span>命中 <b data-label="hits"></b> 次</span>
+          <span>击倒 <b data-label="knockdowns"></b> 次</span>
+          <span>惊险超车 <b data-label="passes"></b> 次</span>
           <span>摔车 <b data-label="crashes"></b> 次</span>
         </div>
         <div class="sr-buttons">${action('再来一局')}<button type="button" class="sr-back">返回首页</button></div>
       </section>
+      <aside class="sr-retirements" hidden><h2>退赛车手</h2><ul></ul></aside>
     </div>
     <section class="sr-instrument">
       <div class="sr-position">
@@ -61,13 +76,27 @@ function content() {
         </div>
       </div>
       <div class="sr-condition">
-        <b data-label="elapsed"></b>
+        <div class="sr-clock">
+          <span class="sr-stars" role="img">${star.repeat(3)}</span>
+          <b data-label="elapsed"></b>
+        </div>
         <div>${heart}<small>体力</small>${strip('stamina')}</div>
+        <div class="sr-durability">${shield}<small data-label="durability"></small>${strip('durability')}</div>
+        <div class="sr-arrest" hidden>
+          <span>被捕 <b data-label="arrest"></b> · 加速脱离</span>${strip('arrest')}
+        </div>
       </div>
       <div class="sr-speed">
         <div><b data-label="speed"></b><i>KM/H</i></div>
         <div class="sr-nitro">${bolt}<small>氮气</small>${strip('nitro')}</div>
+        <div class="sr-item" hidden>
+          ${Object.entries(items).map(([value, icon]) => `<i data-icon="${value}">${icon}</i>`).join('')}
+          <span data-label="uses"></span>
+          <small data-label="item"></small>
+        </div>
       </div>
+      <div class="sr-pass" role="status" data-label="pass"></div>
+      <div class="sr-pursuit" hidden>${siren}<span data-label="police"></span></div>
       <div class="sr-indicator sr-left"><span data-label="left"></span>${arrow}</div>
       <div class="sr-indicator sr-right"><span data-label="right"></span>${arrow}</div>
       <div class="sr-notice" role="status" data-label="notice"></div>
@@ -98,15 +127,31 @@ export function createHud(root: HTMLElement, hooks: Hooks) {
 
   const listeners = new AbortController()
   const options = {signal: listeners.signal}
+  let selected: Difficulty = 'standard'
+  const choices = view.querySelectorAll<HTMLButtonElement>('[data-difficulty]')
+  function choose(level: Difficulty) {
+    selected = level
+    choices.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.difficulty === level)))
+  }
+  choose(selected)
+  choices.forEach(button => button.addEventListener('click', () => {
+    if (view.dataset.page === 'home') choose(button.dataset.difficulty as Difficulty)
+  }, options))
   const start = () => {
-    if (view.dataset.page === 'home' || view.dataset.page === 'result') hooks.start()
+    if (view.dataset.page === 'home' || view.dataset.page === 'result') hooks.start(selected)
   }
   view.querySelectorAll('.sr-primary').forEach(b => b.addEventListener('click', start, options))
   view.querySelector('.sr-back')!.addEventListener('click', hooks.home, options)
 
   let lastId = -1
   const readNotice = createNotice()
-  function update(s: Snapshot, mobile: boolean) {
+  const stars = view.querySelector<HTMLElement>('.sr-stars')!
+  const loadout = view.querySelector<HTMLElement>('.sr-item')!
+  const pursuit = view.querySelector<HTMLElement>('.sr-pursuit')!
+  const arrest = view.querySelector<HTMLElement>('.sr-arrest')!
+  const retired = view.querySelector<HTMLElement>('.sr-retirements')!
+  const list = retired.querySelector('ul')!
+  function update(s: Snapshot, mobile: boolean, events: readonly RaceEvent[] = []) {
     const page = s.phase === 'ready' || s.phase === 'abandoned' ? 'home' : s.phase === 'finished' ? 'result' : 'race'
     const changed = page !== view.dataset.page || lastId !== s.raceId
     if (changed) {
@@ -115,18 +160,42 @@ export function createHud(root: HTMLElement, hooks: Hooks) {
     }
     view.classList.toggle('sr-mobile', mobile)
     if (page === 'home') {
-      if (changed) set('length', s.config.length / 1000 + ' KM')
+      if (changed) {
+        set('length', s.config.length / 1000 + ' KM')
+        set('grid', s.riders.length)
+        retired.hidden = true
+      }
       return
     }
     if (page === 'result') {
       if (changed && s.result) {
         const r = s.result
-        set('place', r.rank ?? '—')
-        set('time', clock(r.time))
+        choose(s.config.difficulty)
+        const finished = r.reason === 'finish'
+        view.classList.toggle('sr-failed', !finished)
+        set('mode', difficulties[selected] + (finished ? ' · 完赛' : ' · 退赛'))
+        set('place', r.rank ?? '')
+        set('reason', finished ? '' : reasons[r.reason])
+        set('time', finished ? clock(r.time) : '')
+        set('distance', distance(r.distance))
         set('average', Math.round(r.time > 0 ? r.distance / r.time * 3.6 : 0))
         set('max', Math.round(r.maxSpeed * 3.6))
+        set('max-stars', r.maxStars)
         set('hits', r.hits)
+        set('knockdowns', r.knockdowns)
+        set('passes', r.nearMisses)
         set('crashes', r.crashes)
+        list.replaceChildren()
+        for (const {id, reason} of r.retirements) {
+          if (id === PLAYER) continue
+          const row = document.createElement('li')
+          const name = document.createElement('b')
+          name.textContent = s.riders[id].name
+          row.append(name, reasons[reason])
+          list.append(row)
+        }
+        list.scrollTop = 0
+        retired.hidden = !list.childElementCount
       }
       return
     }
@@ -141,11 +210,38 @@ export function createHud(root: HTMLElement, hooks: Hooks) {
     set('speed', Math.max(0, Math.round(p.speed * 3.6)))
     bar('route', progress / s.config.length)
     bar('stamina', p.stamina / 100)
+    bar('durability', p.durability / 100)
     bar('nitro', p.nitro / 100)
     view.classList.toggle('sr-boost', p.boosting)
     view.classList.toggle('sr-low', p.stamina < 30)
+    view.classList.toggle('sr-damaged', p.durability <= 25)
+    set('durability', p.durability <= 25 ? '耐久低' : '耐久')
 
-    for (const side of ['left', 'right'] as Side[]) {
+    const police = s.pursuit
+    if (stars.dataset.count !== String(police.stars)) {
+      stars.dataset.count = String(police.stars)
+      stars.setAttribute('aria-label', '通缉 ' + police.stars + ' 星')
+      Array.from(stars.children).forEach((star, i) => star.classList.toggle('sr-lit', i < police.stars))
+    }
+    pursuit.hidden = !police.direction
+    if (police.direction) {
+      pursuit.classList.toggle('sr-left', police.direction === 'left')
+      pursuit.classList.toggle('sr-right', police.direction === 'right')
+      set('police', police.direction === 'left' ? '左侧警摩' : '右侧警摩')
+    }
+    arrest.hidden = !police.arrest
+    if (police.arrest) {
+      set('arrest', Math.floor(police.arrest * 100) + '%')
+      bar('arrest', police.arrest)
+    }
+    loadout.hidden = !p.item
+    if (p.item && loadout.dataset.item !== p.item) {
+      loadout.dataset.item = p.item
+      set('item', itemNames[p.item])
+    }
+    if (p.item) set('uses', '×' + p.uses)
+
+    for (const side of ['left', 'right'] as const) {
       const left = side === 'left'
       const warning = p.warning === side
       const available = p.targets[side] !== null
@@ -159,10 +255,11 @@ export function createHud(root: HTMLElement, hooks: Hooks) {
         set(side, warning ? name + '侧来袭' : (mobile ? '' : key + '  ') + name + '攻')
       }
     }
-    const notice = readNotice(s, remaining)
+    const notice = readNotice(s, remaining, events)
     view.classList.toggle('sr-sprint', notice.sprint)
     view.classList.toggle('sr-countdown', notice.countdown)
     set('notice', notice.text)
+    set('pass', notice.pass)
   }
   return {
     update,
