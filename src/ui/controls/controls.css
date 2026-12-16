@@ -125,9 +125,10 @@
   right: calc(var(--gutter) + env(safe-area-inset-right));
 }
 .ride-controls__steer {
+  --steer-pad: clamp(44px, min(12.5vw, 18.5vh), 92px);
   left: calc(var(--gutter) + env(safe-area-inset-left));
   justify-items: center;
-  grid-template-rows: var(--pad) var(--pad);
+  grid-template-rows: var(--steer-pad) var(--pad);
   align-items: center;
 }
 .ride-controls__steer:has([data-control=gas][hidden]) { grid-template-rows: calc(var(--pad) * 2 + var(--space)) }
@@ -149,8 +150,12 @@
 .ride-controls__pads svg { width: 1.48em; height: 1.48em }
 .ride-controls__directions {
   display: flex;
-  gap: clamp(4px, 1.7vh, 10px);
+  gap: clamp(8px, 1.6vw, 16px);
   align-items: center;
+}
+.ride-controls .ride-controls__directions button {
+  width: var(--steer-pad);
+  height: var(--steer-pad);
 }
 .ride-controls__directions svg {
   width: 48%;
@@ -158,13 +163,8 @@
   stroke-width: 2.6;
 }
 .ride-controls .ride-controls__pads [data-control=turn] {
-  width: min(17vw, calc(var(--pad) * 2));
-  border-radius: var(--pad);
-}
-@media (max-width: 600px) {
-  .ride-controls__steer { --pad: clamp(44px, 8vw, 48px) }
-  .ride-controls__directions { gap: 4px }
-  .ride-controls .ride-controls__pads [data-control=turn] { width: 14vw }
+  width: min(27vw, calc(var(--steer-pad) * 3));
+  border-radius: var(--steer-pad);
 }
 .ride-controls__pads [data-control=turn]::before {
   content: '';
@@ -177,15 +177,19 @@
 }
 .ride-controls__pads [data-control=turn] i {
   position: absolute;
-  left: calc(50% + (50% - var(--pad) * .35) * var(--thumb, 0));
-  width: calc(.6 * var(--pad));
-  height: calc(.6 * var(--pad));
+  left: calc(50% + (50% - var(--steer-pad) * .35) * var(--thumb, 0));
+  width: calc(.6 * var(--steer-pad));
+  height: calc(.6 * var(--steer-pad));
   border-radius: 50%;
   background: #a39c98;
   border: 1px solid #fff7ecaa;
   transform: translateX(-50%);
 }
 .ride-controls .ride-controls__pads [data-control=nitro] { color: #ffd7ad; border-color: #ff885a }
+.ride-controls .ride-controls__pads [data-control=nitro].empty:not(.pressed) {
+  color: var(--ivory);
+  border-color: #fffcf390;
+}
 .ride-controls .ride-controls__pads .pressed {
   background: #ff572cd9;
   color: white;

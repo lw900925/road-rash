@@ -1,4 +1,4 @@
-import type { InputFrame, Phase } from '../core/types'
+import type { InputFrame, Phase, SteeringMode } from '../core/types'
 import { neutral } from '../config/race'
 import { canResume, guardDrivingGestures, interruption, surfaceNow, watchSurface, type PauseReason } from '../platform/play-surface'
 import { createView } from '../ui/controls/view'
@@ -39,6 +39,7 @@ export function createControls(root:HTMLElement,hooks:Hooks) {
   let phase:Phase='ready',paused=false,driveable=false
   let surface=surfaceNow(),reason:PauseReason='manual'
   let muted=false,automatic=true,confirming=false
+  let steering:SteeringMode='buttons',hasNitro=true
   let togglePress:number|null=null
   let pauseAllowedAt=0
 
@@ -49,7 +50,7 @@ export function createControls(root:HTMLElement,hooks:Hooks) {
   }
 
   function paint(){
-    view.update({active:active(),paused,surface,reason,muted,automatic,confirming,driveable:canDrive()})
+    view.update({active:active(),paused,surface,reason,muted,automatic,steering,hasNitro,confirming,driveable:canDrive()})
   }
 
   function releaseToggle(){
@@ -120,9 +121,9 @@ export function createControls(root:HTMLElement,hooks:Hooks) {
     const control=button.dataset.control as Control
     button.addEventListener('pointerdown',ev=>{
       ev.preventDefault()
-      if(ev.button!==0||!allowed(control)||pointers.has(ev.pointerId)) return
-      // 保留原摇杆的手指行程，轨道缩短只影响把手的显示位置。
-      const turnWidth=Math.min(window.innerWidth*.27,button.clientHeight*2.8)
+      if(ev.button!==0||!surface.mobile||button.hidden||!allowed(control)||pointers.has(ev.pointerId)) return
+      // 摇杆从落指处开始计算行程，手动油门也可按住后横向拖动。
+      const turnWidth=control==='turn'?button.clientWidth:Math.min(window.innerWidth*.27,button.clientHeight*2.8)
       button.setPointerCapture(ev.pointerId)
       pointers.set(ev.pointerId,{button,control,x:ev.clientX,travel:Math.max(36,turnWidth*.35)})
       button.classList.add('pressed')
@@ -209,12 +210,20 @@ export function createControls(root:HTMLElement,hooks:Hooks) {
     paint()
   },{signal})
 
-  function sync(nextPhase:Phase,nextPaused:boolean,nextDriveable:boolean){
-    if(phase===nextPhase&&paused===nextPaused&&driveable===nextDriveable) return
+  function setSteering(mode:SteeringMode) {
+    if(mode===steering)return
+    clear()
+    steering=mode
+    paint()
+  }
+
+  function sync(nextPhase:Phase,nextPaused:boolean,nextDriveable:boolean,nitro=50){
+    if(phase===nextPhase&&paused===nextPaused&&driveable===nextDriveable&&hasNitro===(nitro>0)) return
     const wasActive=active(), wasDriving=canDrive(), wasPaused=paused
     phase=nextPhase
     paused=active()&&nextPaused
     driveable=nextDriveable
+    hasNitro=nitro>0
     if(!active()||wasPaused!==paused||(wasDriving&&!canDrive())||!wasActive) clear()
     if(!paused) confirming=false
     if(!wasActive&&active()){
@@ -235,7 +244,7 @@ export function createControls(root:HTMLElement,hooks:Hooks) {
 
   paint()
   return {
-    read,sync,clear,isMobile:()=>surface.mobile,isPortrait:()=>surface.portrait,
+    read,sync,clear,setSteering,isMobile:()=>surface.mobile,isPortrait:()=>surface.portrait,
     dispose(){controller.abort();clear();view.layer.remove()}
   }
 }

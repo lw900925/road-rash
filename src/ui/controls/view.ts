@@ -1,4 +1,5 @@
 import type { Control } from '../../input/timeline'
+import type { SteeringMode } from '../../core/types'
 import { HOLD_MS, KICK_INTERVAL_MS } from '../../input/timeline'
 import { canResume, type PauseReason, type Surface } from '../../platform/play-surface'
 import './controls.css'
@@ -23,6 +24,8 @@ interface ViewState {
   reason:PauseReason
   muted:boolean
   automatic:boolean
+  steering?:SteeringMode
+  hasNitro?:boolean
   confirming:boolean
   driveable:boolean
 }
@@ -82,6 +85,10 @@ export function createView(root:HTMLElement) {
   const toggleText=toggle.querySelector('span')!
   const pads=get('pads'), keys=get('keys')
   const buttons=Array.from(pads.querySelectorAll<HTMLButtonElement>('[data-control]'))
+  const arrows=pads.querySelectorAll<HTMLButtonElement>('[data-control=steerLeft],[data-control=steerRight]')
+  const stick=pads.querySelector<HTMLButtonElement>('[data-control=turn]')!
+  const nitro=pads.querySelector<HTMLButtonElement>('[data-control=nitro]')!
+  const nitroText=nitro.querySelector('span')!
   const automatic=get('auto'),sound=get('sound'),gas=layer.querySelector<HTMLElement>('[data-control="gas"]')!
   const settings=get('settings'),confirmation=get('confirmation')
   function update(state:ViewState) {
@@ -109,6 +116,11 @@ export function createView(root:HTMLElement) {
     automatic.setAttribute('aria-checked',String(state.automatic))
     sound.setAttribute('aria-checked',String(!state.muted))
     gas.hidden=state.automatic
+    stick.hidden=state.steering!=='stick'
+    for(const arrow of arrows)arrow.hidden=!stick.hidden
+    // 始终保留同一个按钮，让按住冲刺时耗尽氮气的手指继续加速。
+    nitroText.textContent=state.hasNitro===false?'加速':'氮气'
+    nitro.classList.toggle('empty',state.hasNitro===false)
   }
   function markKey(control:Control, pressed:boolean){
     if(control==='left'||control==='right'){

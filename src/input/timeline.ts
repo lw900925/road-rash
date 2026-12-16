@@ -1,5 +1,5 @@
 import { neutral } from '../config/race'
-import { DT, type ActionIntent, type InputFrame, type Side } from '../core/types'
+import { DT, type InputFrame, type Side } from '../core/types'
 
 export const HOLD_MS = 300
 export const KICK_INTERVAL_MS = 1000/3
@@ -13,6 +13,8 @@ type Change =
 interface Press {
   control:Control
   since:number
+  startStep:number
+  pad?:boolean
   steer:number
   nextKickStep?:number
 }
@@ -59,8 +61,9 @@ export class InputTimeline {
     }
   }
 
-  private consume(change:Change, actions:ActionIntent[],step:number) {
+  private consume(change:Change, frame:InputFrame) {
     const {source,time}=change
+    const {step,actions}=frame
     const press=this.held.get(source)
     if(change.type==='down') {
       if(press) return
@@ -78,7 +81,7 @@ export class InputTimeline {
         this.nudge=change.pad&&!turning ?
           {source,steer:change.control==='steerLeft'?-1:1,until:step+5}:undefined
       }
-      this.held.set(source,{control:change.control,since:time,steer:0})
+      this.held.set(source,{control:change.control,since:time,startStep:step,pad:change.pad,steer:0})
     } else if(press) {
       if(change.type==='move') {
         if(press.control==='turn'||press.control==='gas')this.nudge=undefined
@@ -86,6 +89,8 @@ export class InputTimeline {
         return
       }
       if(change.type==='cancel'&&this.nudge?.source===source)this.nudge=undefined
+      // 一个模拟步内完成的点按也要能解除跟速。已按住过一帧或取消的触点不补发。
+      if(change.type==='up'&&press.control==='nitro'&&press.startStep===step)frame.nitro=true
       if(change.type==='up'&&isAction(press.control)&&press.nextKickStep===undefined){
         actions.push({id:++this.sequence,side:press.control,kind:'short',timeMs:time})
       }
@@ -101,14 +106,17 @@ export class InputTimeline {
       for(const change of this.queue) {
         if(change.time>endMs) break
         this.commitDue(change.time,frame,change)
-        this.consume(change,frame.actions,step)
+        this.consume(change,frame)
         count++
       }
       this.queue.splice(0,count)
     }
     this.commitDue(endMs,frame)
     let left=false,right=false,gas=automatic,drag:number|undefined,gasDrag=0
+    let autoDrive=automatic
     for(const press of this.held.values()) {
+      // 手机外接键盘时仍按用户的油门设置供油，但不为手动驾驶自动跟速。
+      if(!press.pad||press.control==='gas')autoDrive=false
       switch(press.control) {
         case 'steerLeft': left=true; break
         case 'steerRight': right=true; break
@@ -122,6 +130,7 @@ export class InputTimeline {
     const buttons=left||right?Number(right)-Number(left):this.nudge?.steer??0
     frame.steer=Math.max(-1,Math.min(1,buttons+(drag??gasDrag)))
     frame.throttle=Number(gas&&!frame.brake)
+    if(autoDrive)frame.automatic=true
     if(frame.brake) frame.nitro=false
     return frame
   }

@@ -1,15 +1,20 @@
 import {test,expect,type Page} from '@playwright/test'
-import type {Snapshot,RaceEvent} from '../src/core/types'
+import type {Snapshot,RaceEvent,SteeringMode} from '../src/core/types'
 type Probe = {state:Snapshot;paused:boolean;events:RaceEvent[];render:{calls:number}}
 declare global { interface Window {__moto: Probe} }
 
 const probe=(page:Page)=>page.evaluate(()=>window.__moto)
-async function launch(page:Page) {
+async function launch(page:Page, steering?:SteeringMode) {
   const errors:string[]=[]
   page.on('pageerror',e=>errors.push(e.message))
   await page.goto('/')
   await expect(page.getByRole('button',{name:'开始比赛'})).toBeVisible()
   expect((await probe(page)).render.calls).toBeGreaterThan(0)
+  if(steering) {
+    await expect(page.locator('[data-steering=buttons]')).toHaveAttribute('aria-pressed','true')
+    await page.locator('[data-steering='+steering+']').tap()
+    await expect(page.locator('[data-steering='+steering+']')).toHaveAttribute('aria-pressed','true')
+  }
   await page.getByRole('button',{name:'开始比赛'}).click()
   return errors
 }
@@ -87,17 +92,17 @@ test('倒计时失焦后不自动恢复，长按候选跨暂停作废',async({pa
 })
 test.describe('横屏模拟',()=>{
   test.use({isMobile:true,hasTouch:true,viewport:{width:740,height:360}})
-  test('点按左右转微调、按住持续转向，摇杆和速度表均可用',async({page})=>{
-    const errors=await launch(page)
+  test('默认只显示左右键，轻点微调、按住持续转向，不遮挡速度表',async({page})=>{
+    const errors=await launch(page,'buttons')
     const left=page.getByRole('button',{name:'左转'}),right=page.getByRole('button',{name:'右转'})
-    const stick=page.getByRole('button',{name:'横向滑动转向'})
+    await expect(page.locator('[data-control=turn]')).toBeHidden()
     for(const [width,height] of [[480,320],[568,320],[667,320],[740,360],[956,440],[1024,768]]){
       await page.setViewportSize({width,height})
-      const [a,b,c,hud]=await Promise.all([left,stick,right,page.locator('.sr-speed')].map(async el=>(await el.boundingBox())!))
-      expect(a.width).toBeGreaterThanOrEqual(44)
+      const [a,b,hud]=await Promise.all([left,right,page.locator('.sr-speed')].map(async el=>(await el.boundingBox())!))
+      expect(a.width).toBeGreaterThanOrEqual(56)
+      expect(a.width).toBe(b.width)
       expect(a.x+a.width).toBeLessThan(b.x)
-      expect(b.x+b.width).toBeLessThan(c.x)
-      expect(c.x+c.width).toBeLessThan(hud.x)
+      expect(b.x+b.width).toBeLessThan(hud.x)
     }
     await page.setViewportSize({width:740,height:360})
     await page.waitForFunction(()=>window.__moto.state.riders[0].speed>6)
@@ -113,6 +118,63 @@ test.describe('横屏模拟',()=>{
     await page.mouse.up()
     await page.waitForFunction(()=>Math.abs(window.__moto.state.riders[0].steer)<.03)
     await expect(page.locator('[data-control].pressed')).toHaveCount(0)
+    expect(errors).toEqual([])
+  })
+  test('选择摇杆只显示滑动区，重开保留选择，切回按键不遗留触点',async({page})=>{
+    const errors=await launch(page,'stick')
+    const stick=page.getByRole('button',{name:'横向滑动转向'})
+    await expect(page.locator('[data-control=steerLeft]')).toBeHidden()
+    await expect(page.locator('[data-control=steerRight]')).toBeHidden()
+    for(const [width,height] of [[480,320],[568,320],[740,360],[956,440],[1024,768]]){
+      await page.setViewportSize({width,height})
+      const rect=(await stick.boundingBox())!
+      expect(rect.width).toBeGreaterThanOrEqual(128)
+      expect(rect.x+rect.width).toBeLessThan((await page.locator('.sr-speed').boundingBox())!.x)
+    }
+    await page.setViewportSize({width:740,height:360})
+    await page.waitForFunction(()=>window.__moto.state.phase==='racing')
+    const a=(await stick.boundingBox())!
+    await page.mouse.move(a.x+a.width/2,a.y+a.height/2)
+    await page.mouse.down()
+    await page.mouse.move(a.x+a.width*.82,a.y+a.height/2)
+    await page.waitForFunction(()=>window.__moto.state.riders[0].steer>.6)
+    await page.mouse.up()
+    await page.waitForFunction(()=>Math.abs(window.__moto.state.riders[0].steer)<.03)
+    await page.getByRole('button',{name:'暂停'}).tap()
+    await page.getByRole('button',{name:'放弃比赛'}).tap()
+    await page.getByRole('button',{name:'确认放弃'}).tap()
+    await expect(page.locator('[data-steering=stick]')).toHaveAttribute('aria-pressed','true')
+    await page.locator('[data-steering=buttons]').tap()
+    await page.getByRole('button',{name:'开始比赛'}).tap()
+    await expect(page.locator('[data-control=turn]')).toBeHidden()
+    await expect(page.locator('[data-control=steerLeft]')).toBeVisible()
+    await expect(page.locator('[data-control].pressed')).toHaveCount(0)
+    expect(errors).toEqual([])
+  })
+  test('一指按住氮气直至空瓶仍可加速，手动油门下也能用空瓶键给油',async({page})=>{
+    const errors=await launch(page)
+    await page.waitForFunction(()=>window.__moto.state.phase==='racing')
+    const nitro=page.locator('[data-control=nitro]')
+    await expect(nitro).toHaveText('氮气')
+    const rect=(await nitro.boundingBox())!
+    await page.mouse.move(rect.x+rect.width/2,rect.y+rect.height/2)
+    await page.mouse.down()
+    await page.waitForFunction(()=>window.__moto.state.riders[0].boosting)
+    await page.waitForFunction(()=>window.__moto.state.riders[0].nitro===0)
+    await expect(nitro).toHaveText('加速')
+    await expect(nitro).toHaveClass(/pressed/)
+    await expect(nitro).toBeEnabled()
+    await page.mouse.up()
+    await page.getByRole('button',{name:'暂停'}).tap()
+    await page.getByRole('switch',{name:'自动油门'}).tap()
+    await page.getByRole('button',{name:'恢复'}).tap()
+    await page.waitForFunction(()=>window.__moto.state.riders[0].throttle===0)
+    await page.mouse.move(rect.x+rect.width/2,rect.y+rect.height/2)
+    await page.mouse.down()
+    await page.waitForFunction(()=>window.__moto.state.riders[0].throttle===1)
+    expect((await probe(page)).state.riders[0]).toMatchObject({nitro:0,boosting:false})
+    await page.mouse.up()
+    await page.waitForFunction(()=>window.__moto.state.riders[0].throttle===0)
     expect(errors).toEqual([])
   })
   test('连续点按左右攻及按钮间隙不会放大画面，菜单仍能点击',async({page})=>{
@@ -193,7 +255,7 @@ test.describe('横屏模拟',()=>{
   })
   test('双指保持转向并独立连点、长按，放开右指不丢左指',async({page,browserName})=>{
     test.skip(browserName!=='chromium','双指事件通过 Chrome 调试协议发送')
-    const errors=await launch(page)
+    const errors=await launch(page,'stick')
     await page.waitForFunction(()=>window.__moto.state.riders[0].speed>1)
     const cdp=await page.context().newCDPSession(page)
     const point=async(name:string,id:number)=>{
@@ -308,10 +370,11 @@ test('主入口选择难度，放弃返回保留选择，新局清空资源与�
     const {state:s}=await probe(page)
     expect(s.raceId).toBeGreaterThan(previous)
     previous=s.raceId
-    expect(s.config).toMatchObject({difficulty,rivals:20,version:'2.0'})
-    expect(s.riders).toHaveLength(21)
+    expect(s.config).toMatchObject({difficulty,rivals:28,version:'2.1'})
+    expect(s.riders).toHaveLength(29)
     expect(s.police).toHaveLength(0)
-    expect(s.riders[0]).toMatchObject({item:null,uses:0,stamina:100,durability:100})
+    expect(s.riders[0]).toMatchObject({item:null,uses:0,stamina:100,durability:100,nitro:50,bestCombo:0})
+    expect(s.duel.target).toBeNull()
     await page.keyboard.press('p')
     await page.getByRole('button',{name:'放弃比赛'}).click()
     await page.getByRole('button',{name:'确认放弃'}).click()
