@@ -18,11 +18,11 @@ function projection(p:RiderState, car:TrafficState) {
   }
 }
 
-/** 一辆社会车只跟踪到离开本局的活动集合。用物理模块的接触结果统一取消奖励。 */
+/** 一辆社会车只跟踪到离开本局的活动集合。用物理模块的接触结果统一取消惊险超车资格。 */
 export function createPasses() {
   const passages = new Map<number,Passage>()
   return (s:RaceState, before:RiderState[], previousTraffic:TrafficState[], contacts:Contact[], emit:Emit):Scheduled[] => {
-    const rewards:Scheduled[]=[]
+    const scheduled:Scheduled[]=[]
     const p=s.riders[PLAYER], prev=before[PLAYER]
     for(const id of passages.keys()) if(!s.traffic.some(c=>c.id===id)) passages.delete(id)
     for(const car of s.traffic) {
@@ -68,15 +68,13 @@ export function createPasses() {
       }
       if(rear1<=0 || !pass.crossed || pass.peakApproach<=0 ||
          pass.clearance<=0 || pass.clearance>.6+1e-9) continue
-      rewards.push({at:exit,priority:15,run:()=>{
+      scheduled.push({at:exit,priority:15,run:()=>{
         if(pass.closed || pass.touched || !eligible(p) || s.phase!=='racing' || s.result || car.s-p.s>=-end.along) return
         pass.closed=true
         p.nearMisses++
-        const value=Math.min(8,100-p.nitro)
-        p.nitro+=value
-        emit('nearMiss',PLAYER,{target:car.id,at:exit,side:d1<0?'left':'right',value})
+        emit('nearMiss',PLAYER,{target:car.id,at:exit,side:d1<0?'left':'right'})
       }})
     }
-    return rewards
+    return scheduled
   }
 }

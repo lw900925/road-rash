@@ -1,7 +1,12 @@
+import { BIKE } from '../../config/race'
 import { FIRST_BEND_END } from '../road'
-import { PLAYER, type Emit, type Item, type RaceState, type RiderState, type Road, type Scheduled } from '../types'
+import { PLAYER, type Emit, type Item, type NitroSupply, type RaceState, type RiderState, type Road, type Scheduled, type Supply } from '../types'
 
 const items:Item[]=['bat','baton','chain']
+const nitroGroups={casual:12,standard:10,challenge:9}
+const FIRST_NITRO=450
+const NITRO_LINE=1.8, NITRO_REACH=.9
+const MIN_SEPARATION=65
 
 export function draw(s:RaceState, stream:'transfer'|'supplies') {
   const seed=(Math.imul(s.random[stream],1664525)+1013904223)>>>0
@@ -9,17 +14,19 @@ export function draw(s:RaceState, stream:'transfer'|'supplies') {
   return seed/4294967296
 }
 
-function clearRoad(road:Road,s:RaceState,position:number,arrival:number){
+function clearRoad(road:Road,s:RaceState,position:number,arrival:number,nitro=false){
   // 预留约两秒观察和选线，避开盲弯、坡顶、落地点和预计同时到达的车流。
   for(let offset=-100;offset<=40;offset+=10){
     const lane=road.sample(position+offset)
     if(!lane.safe || Math.abs(lane.curvature)>.0033 || lane.width<10 || lane.surface!=='asphalt') return false
   }
   if(s.riders.some(r=>r.recovery && Math.abs(r.recovery.start.s-position)<50)) return false
+  // 氮气只放内侧。两辆外道车同时经过时，只要完整拾取范围与车身仍留有净距就可通过。
+  const clearance=nitro ? NITRO_LINE+NITRO_REACH+BIKE.width/2+.25 : 3.75
   let nearby=0
   for(const car of s.traffic) {
     if(Math.abs(car.s-position)<30 || Math.abs(car.s+car.speed*arrival-position)<40) {
-      if(++nearby>1 || Math.abs(car.d)<3.75+car.width/2) return false
+      if(Math.abs(car.d)<clearance+car.width/2 || (!nitro && ++nearby>1)) return false
     }
   }
   return true
@@ -28,9 +35,53 @@ function clearRoad(road:Road,s:RaceState,position:number,arrival:number){
 const canCollect=(r:RiderState)=>!r.retired && r.finishTime===null && !r.recovery &&
   !r.protection && !r.stun && r.stamina>0 && r.durability>0
 
+// 首组在中线，后续交替提供侧线、左右二选一和中线补给。换边不消耗装备或反击的随机数。
+function placeNitro(s:RaceState,position:number,group:number) {
+  const line=(s.config.seed & 1) ? -NITRO_LINE : NITRO_LINE
+  const routes=[[0],[-line],[-NITRO_LINE,NITRO_LINE],[line]]
+  for(const d of routes[group%routes.length]) {
+    s.nitroSupplies.push({id:30_000+group,s:position,d,claimed:[]})
+  }
+}
+
+function collect(s:RaceState,before:RiderState[],drop:Supply|NitroSupply,scheduled:Scheduled[],emit:Emit) {
+  const fuel='claimed' in drop
+  // 参赛数组保持编号顺序，完全同刻的装备候选由稳定排序保留较小编号。
+  for(const r of s.riders){
+    if(r.s<drop.s || !canCollect(r)) continue
+    const start=before[r.id]
+    if(!start || start.recovery || start.s>drop.s || r.s<=start.s) continue
+    const at=(drop.s-start.s)/(r.s-start.s)
+    const d=start.d+(r.d-start.d)*at, h=start.h+(r.h-start.h)*at
+    // 库存充足的对手只顺路拿轮迹上的装备。氮气不占装备槽，所有参赛车手拾取距离相同。
+    const reach=fuel ? NITRO_REACH : r.id===PLAYER || r.uses<=1 ? .72 : .26
+    if(Math.abs(d-drop.d)>reach || h>.45) continue
+    scheduled.push({at,priority:15,run:()=>{
+      // 更早的碰撞、冲线或拾取可能让本次候选失效。
+      if(!canCollect(r) || r.s<drop.s || s.result) return
+      if(fuel){
+        if(!s.nitroSupplies.includes(drop) || drop.claimed.includes(r.id)) return
+        // 同组任意线路只领一次。按组号标记，快照或回放不依赖数组引用别名。
+        for(const bottle of s.nitroSupplies) if(bottle.id===drop.id) bottle.claimed.push(r.id)
+        const value=Math.min(40,100-r.nitro)
+        r.nitro+=value
+        emit('nitroPickup',r.id,{at,target:drop.id,value})
+      } else {
+        const index=s.supplies.indexOf(drop)
+        if(index<0) return
+        s.supplies.splice(index,1)
+        r.item=drop.item
+        r.uses=5
+        emit('pickup',r.id,{at,target:drop.id,item:drop.item,value:r.uses})
+      }
+    }})
+  }
+}
+
 /** 每局单独生成，补给在最前方车手的视距之外就位，落在末位选手后才回收。 */
 export function createSupplies(road:Road) {
   let next=FIRST_BEND_END+140, serial=20_000
+  let group=0, fuelAt=FIRST_NITRO
   return (s:RaceState,before:RiderState[],emit:Emit):Scheduled[]=>{
     const scheduled:Scheduled[]=[]
     if(s.phase!=='racing' || s.result) return scheduled
@@ -40,10 +91,25 @@ export function createSupplies(road:Road) {
       if(r.s>front.s) front=r
       tail=Math.min(tail,r.s)
     }
+    // 各组按整条赛道分布，局部绕开盲弯或车流，不把绕行距离累加到后续各组。
+    const count=nitroGroups[s.config.difficulty]
+    if(group<count && fuelAt<=front.s+600 && fuelAt<road.length-120){
+      const arrival=(fuelAt-front.s)/Math.max(38,front.speed)
+      if(fuelAt>front.s && (!clearRoad(road,s,fuelAt,arrival,true) ||
+         s.supplies.some(item=>Math.abs(item.s-fuelAt)<MIN_SEPARATION))) {
+        fuelAt+=10
+      } else {
+        if(fuelAt>front.s) placeNitro(s,fuelAt,group)
+        group++
+        const planned=FIRST_NITRO+(road.length-800-FIRST_NITRO)*group/(count-1)
+        fuelAt=Math.max(planned,fuelAt+300)
+      }
+    }
     if(next<=front.s+520 && next<road.length-120){
       next=Math.max(next,front.s+500)
       const arrival=(next-front.s)/Math.max(38,front.speed)
-      if(next<road.length-120 && clearRoad(road,s,next,arrival)) {
+      if(next<road.length-120 && clearRoad(road,s,next,arrival) &&
+        !s.nitroSupplies.some(bottle=>Math.abs(bottle.s-next)<MIN_SEPARATION)) {
         // 分散在三条线路，各有独立编号。领先者拾走一件，后车仍可争夺其余补给。
         const first=Math.floor(draw(s,'supplies')*items.length)
         const spread=2.45+draw(s,'supplies')*.55
@@ -57,27 +123,11 @@ export function createSupplies(road:Road) {
     }
 
     while(s.supplies.length && s.supplies[0].s<tail-65) s.supplies.shift()
-    for(const supply of s.supplies){
-      if(supply.s>front.s) break
-      // 参赛数组保持编号顺序，完全同刻的候选由稳定排序保留较小编号。
-      for(const r of s.riders){
-        if(r.s<supply.s || !canCollect(r)) continue
-        const start=before[r.id]
-        if(!start || start.recovery || start.s>supply.s || r.s<=start.s) continue
-        const at=(supply.s-start.s)/(r.s-start.s)
-        const d=start.d+(r.d-start.d)*at, h=start.h+(r.h-start.h)*at
-        // 库存充足的对手只顺路拿轮迹上的补给，空手或仅剩一次才主动争抢。
-        const reach=r.id===PLAYER || r.uses<=1 ? .72 : .26
-        if(Math.abs(d-supply.d)>reach || h>.45) continue
-        scheduled.push({at,priority:15,run:()=>{
-          // 更早的碰撞、冲线或拾取可能让本次候选失效。
-          const index=s.supplies.indexOf(supply)
-          if(index<0 || !canCollect(r) || r.s<supply.s || s.result) return
-          s.supplies.splice(index,1)
-          r.item=supply.item
-          r.uses=5
-          emit('pickup',r.id,{at,target:supply.id,item:supply.item,value:r.uses})
-        }})
+    while(s.nitroSupplies.length && s.nitroSupplies[0].s<tail-65) s.nitroSupplies.shift()
+    for(const drops of [s.supplies,s.nitroSupplies]){
+      for(const drop of drops){
+        if(drop.s>front.s) break
+        collect(s,before,drop,scheduled,emit)
       }
     }
     return scheduled
