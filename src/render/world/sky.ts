@@ -1,3 +1,5 @@
+import type { TrackId } from '../../core/types'
+import type { Air } from './climate'
 import {
   DataTexture, Group, LinearFilter, LinearMipmapLinearFilter,
   Mesh, PlaneGeometry, RepeatWrapping, ShaderMaterial
@@ -90,13 +92,135 @@ const horizonFragment = `
     gl_FragColor = vec4(c,1.);
   }`
 
-export function addSky(group:Group, noise:DataTexture, dusk:{value:number}) {
+const alpineSky = `
+  uniform sampler2D noiseTex;
+  uniform vec3 mist;
+  uniform float weather;
+  varying vec3 direction;
+  float noiseAt(vec2 p) { return texture2D(noiseTex,p/256.).g; }
+
+  // 周向采样避免大角度折返时出现接缝。山脊、雪线和阴坡共享同一方向。
+  float ridge(vec2 p, float band) {
+    return noiseAt(p*4.+band)*.47+noiseAt(p*11.+band)*.3
+      +noiseAt(p*25.+band)*.14+noiseAt(p*61.+band)*.09;
+  }
+  float peak(float phase){
+    return abs(fract(phase)*2.-1.);
+  }
+  // 沿山脊按固定的角宽取差分，使低画质和预览下的山坡阴影保持一致。
+  float incline(float phase,float radius){
+    return (peak(phase+radius)-peak(phase-radius))/(4.*radius);
+  }
+  void main() {
+    vec3 ray=normalize(direction);
+    vec2 direction2=normalize(ray.xz);
+    float pitch=ray.y;
+    float angle=atan(ray.x,-ray.z)/6.2831853;
+    #ifdef SNOW
+      angle+=.137;
+      float dist=length(ray-normalize(vec3(.31,.25,-1.)));
+      vec3 sky=vec3(.14,.397,.661);
+      vec3 dark=vec3(.196,.303,.445);
+      vec3 light=vec3(.743,.82,.913);
+      vec3 cap=vec3(.974,.976,1.);
+    #else
+      float dist=length(ray-normalize(vec3(-.4,.26,-1.)));
+      vec3 sky=vec3(.049,.378,.699);
+      vec3 dark=vec3(.411,.287,.31);
+      vec3 light=vec3(.83,.464,.27);
+      vec3 cap=vec3(.969,.721,.458);
+    #endif
+    vec3 c=mix(vec3(.927,.889,.793),sky,smoothstep(-.09,.49,pitch));
+    float halo=exp(-9.*dist);
+    c+=vec3(.48,.403,.24)*halo;
+    c=mix(c,vec3(1.,1.,.933),1.-smoothstep(.036,.039,dist));
+
+    vec2 cloudPoint=ray.xz/max(.08,pitch+.065);
+    float cloud=ridge(cloudPoint*.43,128.);
+    float cumulus=smoothstep(.486,.65,cloud);
+    c=mix(c,vec3(.956,.967,.963),cumulus*smoothstep(.05,.2,pitch)*.88);
+
+    float farRidge=.05+.215*ridge(direction2*1.45,6.);
+    float crags=ridge(direction2*1.3,79.);
+    float high=.027+.066*peak(angle*6.+.57)+.12*peak(angle*17.+.385)
+      +.043*peak(angle*27.+.595)+.045*(crags-.5)+.014*peak(angle*103.);
+    // 整数频率的峰线在方位角正负半周相接。沿山坡加宽的沟谷分出受光与背光面。
+    vec2 p=direction2+vec2(.41,1.)*pitch;
+    float ravine=ridge(p*1.17,112.);
+    float strata=noiseAt(p*3.+pitch*95.);
+    float slice=angle+.092*(pitch-.155)+.011*(ravine-.5);
+    float gradient=.56*incline(slice*17.+.385,.025)+.24*incline(slice*27.+.595,.03)
+      +.24*incline(slice*46.+.035*strata,.048)+.29*(crags-.5);
+    float lit=smoothstep(-.57,.34,gradient);
+    vec3 rock=mix(dark,light,.11+.77*lit)+.088*(strata-.5)+.075*(ravine-.5);
+    #ifdef SNOW
+      float snowline=.089+.081*ravine-.038*lit+.22*(high-.16);
+      rock=mix(rock,mix(vec3(.524,.651,.82),cap,lit),
+        smoothstep(snowline-.004,snowline+.004,pitch+.04*(strata-.5)));
+      vec3 foothill=vec3(.301,.437,.571);
+    #else
+      rock=mix(rock,cap,.45*lit*smoothstep(high-.019,high+.003,pitch));
+      vec3 foothill=vec3(.154,.293,.272);
+    #endif
+    c=mix(c,mix(mist,light,.38),1.-smoothstep(farRidge-.002,farRidge,pitch));
+    c=mix(c,mix(rock,mist,.135+.5*(1.-smoothstep(.01,.155,pitch))),
+        1.-smoothstep(high-.001,high+.001,pitch));
+    float low=-.047+.176*ridge(direction2,143.)+.035*peak(angle*9.+.54);
+    float forest=noiseAt(direction2*181.)*.007;
+    vec3 flank=mix(foothill,mist,.29+.18*lit+.23*ravine);
+    c=mix(c,flank,1.-smoothstep(low-.001,low+.001,pitch-forest));
+    c=mix(c,mist,(1.-smoothstep(-.028,.106,pitch))*.86);
+    c=mix(c,mist,weather*(.75-.15*smoothstep(.1,.4,pitch)));
+    gl_FragColor=vec4(c,1.);
+  }`
+
+const citySky = `
+  uniform sampler2D noiseTex;
+  uniform vec3 mist;
+  uniform float shelter;
+  varying vec3 direction;
+  float hash(float p){return fract(sin(p*44.813)*218.243);}
+  vec3 towers(vec3 sky, float azimuth, float h, float layer) {
+    float x=azimuth*layer;
+    float id=floor(x);
+    float off=abs(fract(x)-.5);
+    float rnd=hash(id);
+    float height=.052+.25*rnd*rnd;
+    float spire=step(.67,rnd);
+    float crown=height+.016*step(off,.31)+spire*.054*step(off,.032);
+    vec3 tint=mix(vec3(.044,.086,.201),vec3(.149,.111,.287),hash(id+7.));
+    float channel=hash(floor(x*5.)+floor(h*125.)*11.);
+    float pane=step(.754,channel)*step(.5,fract(h*125.))*step(.38,fract(x*5.));
+    tint+=vec3(.213,.524,.699)*pane*step(h,height-.012)*(1.-smoothstep(.001,.004,fwidth(h)));
+    float led=step(abs(h-height-.007),.0025);
+    tint+=mix(vec3(.76,.11,.44),vec3(.125,.74,.88),step(.35,rnd))*led;
+    return mix(sky,mix(tint,mist,layer>160. ? .59 : .26),
+      (1.-smoothstep(crown-.001,crown+.001,h))*step(off,.45));
+  }
+  void main(){
+    vec3 ray=normalize(direction);
+    float h=ray.y, azimuth=atan(ray.x,-ray.z)/6.2831853;
+    vec3 c=mix(vec3(.548,.215,.428),vec3(.029,.043,.15),smoothstep(-.06,.32,h));
+    float dist=distance(ray,normalize(vec3(.24,.253,-1.)));
+    c+=vec3(.22,.36,.524)*exp(-9.*dist);
+    c=mix(c,vec3(.71,.91,1.),1.-smoothstep(.035,.038,dist));
+    vec2 p=ray.xz/max(.1,h+.1);
+    float haze=texture2D(noiseTex,p*.017).g*.64+texture2D(noiseTex,p*.04).r*.36;
+    c=mix(c,vec3(.176,.193,.333),smoothstep(.32,.72,haze)*.72);
+    c=towers(c,azimuth,h,202.);
+    c=towers(c,azimuth,h,108.);
+    c=mix(c,mist,1.-smoothstep(-.05,.14,h));
+    gl_FragColor=vec4(mix(c,mist,shelter*.25),1.);
+  }`
+
+export function addSky(group:Group, noise:DataTexture, air:Air, track:TrackId) {
+  const fragmentShader=track==='sunset'?horizonFragment:track==='neon'?citySky:alpineSky
   const material = new ShaderMaterial({
-    uniforms:{ noiseTex:{value:noise}, dusk },
-    vertexShader:horizonVertex, fragmentShader:horizonFragment,depthWrite:false
+    uniforms:{ noiseTex:{value:noise}, ...air }, defines:track==='snow'?{SNOW:1}:{},
+    vertexShader:horizonVertex, fragmentShader,depthWrite:false
   })
   const sky = new Mesh(new PlaneGeometry(2,2),material)
-  sky.name = '夕阳与远山'
+  sky.name=track==='sunset'?'夕阳与远山':track==='neon'?'雨夜天际线':track==='snow'?'雪峰':'高原群山'
   sky.frustumCulled = false
   sky.renderOrder = 70
   group.add(sky)

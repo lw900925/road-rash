@@ -1,13 +1,14 @@
 import { BufferGeometry, DoubleSide, Float32BufferAttribute, ShaderMaterial, type Texture } from 'three'
 import type { RoadSample } from '../../core/types'
+import type { Air } from './climate'
 import { airShader } from './surface'
 
 type Point=[number,number,number]
 
-export function propMaterial(atlas:Texture,dusk:{value:number},visibility:{value:number}){
+export function propMaterial(atlas:Texture,air:Air){
   return new ShaderMaterial({
     side:DoubleSide,
-    uniforms:{atlas:{value:atlas},dusk,visibility},
+    uniforms:{atlas:{value:atlas},...air},
     vertexShader:`
       attribute vec3 tint;
       varying vec3 rgb;
@@ -43,7 +44,7 @@ export class Batch {
   at(sample:RoadSample){this.base=sample;return this}
   local(d:number,y:number,z=0):Point {
     const {center:c,right:r}=this.base
-    return [c.x+r.x*d-r.z*z, c.y+y, c.z+r.z*d+r.x*z]
+    return [c.x+r.x*d-r.z*z, c.y+y+r.y*d, c.z+r.z*d+r.x*z]
   }
   private corner(p:Point,c:number,k:number,u=-1,v=-1) {
     this.points.push(p[0],p[1],p[2])
