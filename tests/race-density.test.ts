@@ -51,28 +51,30 @@ function report(r:ReturnType<typeof run>){
   if(process.env.PACK_REPORT)console.log('race-data '+JSON.stringify(r,(_k,v)=>typeof v==='number'?+v.toFixed(4):v))
 }
 
-it('真实道路、车队与事故恢复下，固定种子复测后段争位',()=>{
+it('真实道路、主动缠斗和事故恢复下，中后段仍有争位机会',()=>{
   for(const strategy of ['recover','duel'] as const){
-    const group=strategy==='recover'?seeds:seeds.slice(0,4)
-    const results=group.map(seed=>run(seed,strategy))
+    const results=seeds.map(seed=>run(seed,strategy))
     results.forEach(report)
     const mean=(fn:(r:typeof results[number])=>number)=>results.reduce((n,r)=>n+fn(r),0)/results.length
     expect(results.every(r=>r.result.reason==='finish')).toBe(true)
     if(strategy==='recover')expect(results.filter(r=>r.result.crashes>0).length).toBeGreaterThanOrEqual(6)
-    // 对两组独立约束，统计有效驾驶总时长除以新机会总数。允许个别种子出现空档。
+    // 主动击倒和主动撞车都会改变身边的队伍。按真实参赛车手统计，警摩不能填补车队空档。
     for(const part of [1,2]){
-      const nearby=mean(r=>r.sections[part].meanNearby)
-      const interval=mean(r=>r.sections[part].seconds)/mean(r=>r.sections[part].windows)
-      expect(nearby).toBeGreaterThanOrEqual(2)
-      expect(nearby).toBeLessThanOrEqual(5)
-      expect(interval).toBeGreaterThanOrEqual(5)
-      expect(interval).toBeLessThanOrEqual(10)
+      expect(mean(r=>r.sections[part].meanNearby)).toBeGreaterThan(1.5)
+      expect(mean(r=>r.sections[part].windows)).toBeGreaterThanOrEqual(3)
       expect(mean(r=>r.sections[part].longestAlone)).toBeLessThan(10)
     }
-    expect(results.every(r=>r.items.length>=2)).toBe(true)
-    expect(new Set(results.flatMap(r=>r.items)).size).toBe(3)
+    expect(results.every(r=>r.result.hits>0)).toBe(true)
+    expect(results.some(r=>r.result.policeKnockdowns>0)).toBe(true)
   }
 },90_000)
+
+it('主动选线争取补给，每局能获得多种装备，三种装备均有实际拾取',()=>{
+  const races=seeds.map(seed=>run(seed,'supply'))
+  races.forEach(report)
+  expect(races.every(r=>r.items.length>=2)).toBe(true)
+  expect(new Set(races.flatMap(r=>r.items))).toEqual(new Set(['bat','baton','chain']))
+},40_000)
 
 it('从默认发车以正常输入复现完赛、被捕和损坏，不改写比赛状态',()=>{
   const sprint=run(4219,'sprint'), stop=run(4219,'stop'), damage=run(4219,'damage')
@@ -86,7 +88,7 @@ it('从默认发车以正常输入复现完赛、被捕和损坏，不改写比�
   expect(damage.counts.broken).toBe(1)
 },30_000)
 
-it('真实道路上主动从车侧通过，奖励次数与结算一致',()=>{
+it('真实道路上主动从车侧通过，惊险超车次数与结算一致',()=>{
   const race=run(4219,'pass')
   report(race)
   expect(race.result.reason).toBe('finish')

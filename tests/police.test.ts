@@ -525,3 +525,22 @@ it('两次真实冲刺能甩开近身警摩，回落巡航降星后再超速可�
   expect(s.pursuit.unseen).toBe(0)
   expect(arrest).not.toHaveBeenCalled()
 })
+
+it('超速记热与离开视野并行，持续超速不会每五秒重置逃脱计时',()=>{
+  const {p,s,advance,heat,events}=scenario()
+  p.speed=51
+  heat(50)
+  const c=patrol(s)
+  advance(60)
+  c.s=p.s-70
+  advance(300)
+  expect(s.pursuit.unseen).toBeCloseTo(5)
+  expect(s.heat).toBeCloseTo(55)
+  expect(c.duty).toBe('leaving')
+  advance(300)
+  expect(s.heat).toBeCloseTo(35)
+  expect(s.pursuit.stars).toBe(1)
+  expect(events.filter(e=>e.type==='heat')).toHaveLength(3)
+  heat(8)
+  expect(s.pursuit.unseen).toBe(0)
+})
