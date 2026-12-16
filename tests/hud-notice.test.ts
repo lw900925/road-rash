@@ -113,3 +113,20 @@ it('同一脚触发连击和击倒或夺取时保留连击反馈', () => {
   const counter: RaceEvent = {...hit, step:2, seq:1, type:'counter', item:'chain', success:true}
   expect(read(s, 1500, [{...hit, step:2}, counter]).text).toBe('3 连击 · 夺得铁链')
 })
+
+it('扳手提前 180 米指示方向，错过没有成功提示，下一处独立预告',()=>{
+  const s=initialRace(1,configFor(42,'standard',true,{track:'snow',course:'long',bike:'aurora'}))
+  const read=createNotice(), p=s.riders[0]
+  s.phase='racing'
+  s.time=100
+  s.repairs=[{id:40001,s:9333,d:4,claimed:[1]},{id:40002,s:18667,d:-4,claimed:[]}]
+  function at(m:number){
+    p.s=m
+    return read(s,s.config.length-m).pass
+  }
+  expect(at(9152)).toBe('')
+  expect(at(9153)).toBe('右侧扳手 · 180 m')
+  expect(at(9332.7)).toBe('右侧扳手 · 1 m')
+  expect(at(9334)).toBe('')
+  expect(at(18617)).toBe('左侧扳手 · 50 m')
+})

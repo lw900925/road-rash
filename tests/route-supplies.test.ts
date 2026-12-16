@@ -64,15 +64,16 @@ it.each<Partial<RoadSample>>([
   expect(equipment[0]).toBeGreaterThan(1080)
 })
 
-it('每名车手每个维修点独立领取，满耐久不溢出，警摩不参与，沿用道路时清空领取资格',()=>{
+it('同一维修点逐步补回扳手，每车每处仅一次，满耐久不溢出，警摩不参与',()=>{
   const {state,p,events,cross}=race(route,2)
   const officer={...rider(state.riders.length),s:7339.75,d:3,durability:10,duty:'pursuit' as const}
   state.police.push(officer)
   state.heat=88
   for(const r of state.riders)Object.assign(r,{d:3,s:7339.75,durability:[37,90,100][r.id],stamina:45,item:'chain',uses:3})
-  for(let lap=0;lap<2;lap++){
+  for(let lap=0;lap<4;lap++){
     const {tasks}=cross(7340.75)
     for(const task of tasks){task.run();task.run()}
+    expect(events).toHaveLength(Math.min(3,lap+1))
     for(const r of state.riders)r.s=7339.75
   }
   expect(events).toMatchObject([25,10,0].map((value,source)=>({type:'repairPickup',source,value,at:.25,target:40000})))
@@ -88,6 +89,28 @@ it('每名车手每个维修点独立领取，满耐久不溢出，警摩不参�
   gap.cross(1)
   expect(gap.state.repairs.map(stop=>stop.claimed)).toEqual([[],[]])
   expect(stops[0]).not.toHaveProperty('claimed')
+})
+
+it('同一步并排抢扳手只奖先到者，下一步后车可立即拾取，落选者站在标线上不会补领',()=>{
+  const {state,p,events,emit}=race(route,2)
+  const collect=createSupplies(route)
+  const [_,lead,last]=state.riders
+  for(const r of state.riders)Object.assign(r,{d:3,durability:35,s:7339})
+  lead.s=7339.75
+  function pass(positions:number[]){
+    const before=state.riders.map(r=>({...r}))
+    for(const r of state.riders)r.s=positions[r.id]
+    state.step++
+    resolveActions(state,before,route,emit,collect(state,before,emit))
+  }
+  pass([7340,7340.75,7339.5])
+  expect([p.durability,lead.durability,last.durability]).toEqual([35,60,35])
+  pass([7340.3,7341.5,7340.5])
+  expect(events.map(e=>[e.step,e.source,e.value])).toEqual([[1,1,25],[2,2,25]])
+  expect(state.repairs[0].claimed).toEqual([1,2])
+  Object.assign(p,{s:14659.75,d:-3})
+  pass([14660.5,14661,14660])
+  expect(p.durability).toBe(60)
 })
 
 it('维修仅看驶过标记时的横向位置和接地状态，不自动修复路中、腾空或失去控制的机车',()=>{

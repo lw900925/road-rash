@@ -49,16 +49,16 @@ function advanceSign(side:number){
 
 function beacon(){
   const p=new Parts()
-  for(const [z,r,color] of [[0,.62,ink],[.018,.582,cream],[.036,.55,amber],[.054,.47,ink]]){
-    p.rod(color,[0,0,z],[0,0,z+.017],r,r,8)
-  }
-  wrench(p,0,0,.093,.82)
+  // 和闪电瓶使用相同的断口光环与双箭头。琥珀色区分维修，开口朝右上。
   for(const k of signs){
-    for(let i=0;i<2;i++){
-      const y=-.62-i*.145
-      p.rod(i?amber:cream,[k*.248,y,.04],[0,y-.105,.04],.035)
-    }
+    const arc=(angle:number):XYZ=>[k*.65*Math.cos(angle),.66*Math.sin(angle),-.04]
+    for(let i=-5;i<5;i++)p.rod(amber,arc(i*.173),arc((i+1)*.173),.028,.028,6)
+    for(const y of [-.685,-.835])p.rod(y===-.685?cream:amber,[k*.235,y,.04],[0,y-.105,.04],.032)
   }
+  p.rod(ink,[0,0,0],[0,0,.05],.547,.547,16)
+  p.rod(amber,[0,0,.05],[0,0,.065],.521,.521,16)
+  p.rod(ink,[0,0,.065],[0,0,.08],.48,.48,16)
+  wrench(p,0,0,.105,.84)
   return p.geometry()
 }
 
@@ -71,7 +71,7 @@ function lanePaint(road:Road, point:RepairPoint){
     return [center.x+d*right.x,center.y+d*right.y+lift,center.z+d*right.z]
   }
   const edge=REPAIR_REACH
-  for(let i=-60;i<10;i+=2){
+  for(let i=-22;i<4;i+=2){
     const strip=(a:number,b:number,color:number,h:number)=>paint.face(color,
       [pos(i,a,h),pos(i,b,h),pos(i+2,b,h),pos(i+2,a,h)])
     strip(-edge,edge,0x26324a,.025)
@@ -115,7 +115,7 @@ export function createRepairMarkers(scene:Scene,road:Road){
       const gap=point.s-here
       stand.visible=gap>=-18 && gap<490
       if(!stand.visible) continue
-      icon.visible=!state.repairs.find(p=>p.id===point.id)?.claimed.includes(PLAYER)
+      icon.visible=gap>=0 && !state.repairs.find(p=>p.id===point.id)?.claimed.includes(PLAYER)
       icon.position.y=base+1.25+.055*Math.sin(state.time*4)
     }
   }

@@ -52,11 +52,13 @@ function placeNitro(s:RaceState,position:number,group:number) {
 
 function collect(s:RaceState,before:RiderState[],drop:Supply|NitroSupply,scheduled:Scheduled[],emit:Emit,repair:boolean) {
   const shared='claimed' in drop
+  // 同一把扳手的候选按实际越线时刻结算。占用只维持本次模拟步，后车无需等计时器。
+  let wrenchTaken=false
   // 参赛数组保持编号顺序，完全同刻的装备候选由稳定排序保留较小编号。
   for(const r of s.riders){
     if(r.s<drop.s || !canCollect(r)) continue
     const start=before[r.id]
-    if(!start || start.recovery || start.s>drop.s || r.s<=start.s) continue
+    if(!start || start.recovery || start.s>drop.s || (repair && start.s===drop.s) || r.s<=start.s) continue
     const at=(drop.s-start.s)/(r.s-start.s)
     const d=start.d+(r.d-start.d)*at, h=start.h+(r.h-start.h)*at
     // 库存充足的对手只顺路拿轮迹上的装备。氮气不占装备槽，所有参赛车手拾取距离相同。
@@ -68,7 +70,8 @@ function collect(s:RaceState,before:RiderState[],drop:Supply|NitroSupply,schedul
       if(shared){
         if(drop.claimed.includes(r.id)) return
         if(repair){
-          if(!s.repairs.includes(drop)) return
+          if(wrenchTaken || !s.repairs.includes(drop)) return
+          wrenchTaken=true
           const value=Math.min(25,100-r.durability)
           r.durability+=value
           drop.claimed.push(r.id)

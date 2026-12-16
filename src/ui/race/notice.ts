@@ -85,7 +85,10 @@ export function createNotice() {
     else if (p.protection > 0) text = '恢复保护 ' + p.protection.toFixed(1) + ' s'
     else if (s.time < flashUntil) text = flash
     else if (sprintAt !== undefined && s.time - sprintAt < 1.6) text = '最后冲刺'
+    const wrench = s.phase === 'racing' && !p.recovery && s.repairs.find(point =>
+      point.s > p.s && point.s - p.s <= 180 && !point.claimed.includes(PLAYER))
+    const hint = wrench ? (wrench.d > 0 ? '右侧' : '左侧') + '扳手 · ' + Math.ceil(wrench.s - p.s) + ' m' : ''
     return { text, countdown: countdown || go, sprint: sprintAt !== undefined,
-      pass: s.time < passUntil && !p.recovery ? pass : '' }
+      pass: hint || (s.time < passUntil && !p.recovery ? pass : '') }
   }
 }
