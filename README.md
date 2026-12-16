@@ -1,12 +1,21 @@
-# 公路摩托竞速 · 夕阳公路
+# 公路摩托竞速 · 赛道与机车
 
-骑烈焰街车穿过落日下的荒漠与峡谷，在 8 公里公路上和 28 名对手争位。你从 29 人中的第 19 位出发。选休闲、标准或挑战，点「开始比赛」即可发车，默认标准。无需账号。
+**[打开线上试玩站](https://road-rash.lw900925.chatgpt.site)** · [3.0 比赛、截图与实测数据](docs/测试验收/记录/第三阶段-赛道与机车.md) · [2.1 手机验收](docs/测试验收/记录/第二阶段-2.1-车队与缠斗.md)
 
-**[打开线上试玩站](https://road-rash.lw900925.chatgpt.site)** · [2.1 手机试玩、验收结论与对照数据](docs/测试验收/记录/第二阶段-2.1-车队与缠斗.md)
+横屏打开，点「开始比赛」就能以标准难度、烈焰街车跑夕阳公路 8 公里，从 29 人中的第 19 位起步。无需账号。手机默认按键转向和自动给油，也可以在首页选摇杆。
 
-手机横屏后，先选「按键」或「摇杆」。每局只显示选中的一种。想冲名次就看准青绿色闪电瓶的线路，想缠斗就贴近车侧，按住对应方向的攻击键。两种玩法共用同一场比赛，随时都能换。
+点「选路」挑赛道和赛程，点「车库」比较属性，左右拖动车身查看外形。可以在两个页面间来回挑选，点「确认选择」一起生效，点关闭放弃这次更改。再赛沿用本页选择，刷新恢复默认。
 
-![夕阳公路首屏](docs/测试验收/记录/2.1截图/手机首页.png)
+| 赛道 | 极速体验 | 快速竞速 | 经典长途 | 先试什么 |
+| --- | ---: | ---: | ---: | --- |
+| 夕阳公路 | 4 km | 8 km | 20 km | 烈焰街车练峡谷弯，暴风重机试并排争位 |
+| 霓虹都市 | 4 km | 8 km | 22 km | 影刃超跑跑高架冲刺，进湿弯前先刹车 |
+| 高原山地 | 4 km | 8 km | 25 km | 山鹰越野走折返，飞坡前先对准落点 |
+| 雪山悬崖 | 4 km | 8 km | 28 km | 极光战车上冰面，留出制动距离 |
+
+**长途修车**　全程 1/3 处右侧、2/3 处左侧各有一把扳手。提前 180 米看方向，提前 120 米看路牌，沿箭头接地拾取才修车。每处最多补 25 点耐久，上限 100。错过就等下一处。两人同时争抢，先到者拿到，下一模拟步就给后车补回。
+
+![雪山右侧扳手](docs/测试验收/记录/3.0截图/雪山右侧扳手.png)
 
 ## 在电脑上运行
 
@@ -46,7 +55,7 @@ npm run preview
 - 看两侧提示，和对手并排时短按对应一侧。经过彩色补给会拿到 5 次道具，长按侧踢保留余量。对手预备出招时抢先命中，有机会拿走对方的道具。
 - 车速至少 90 公里/小时，贴近社会车辆且无接触地完全通过，可触发惊险超车提示和风切声。惊险超车和命中都不再补氮气。
 - 持续高速、击倒或撞车会提高热度。警摩会从侧方出招、向前争位、从后方接替。「追捕中 2/3」表示当前两辆在追，本星级最多三辆。可用氮气拉开距离，脱离视野 5 秒后热度开始下降。被近身施压、车速低于 15 公里/小时且可操作时，连续 3 秒会被捕。
-- 体力耗尽可以重新上车，耐久耗尽会损坏退赛。完赛锁定名次，被捕和损坏单列原因。结算称号只看本局表现。再来一局沿用难度和转向选择，重新生成赛况。
+- 体力耗尽可以重新上车，耐久耗尽会损坏退赛。完赛锁定名次，被捕和损坏单列原因。结算称号只看本局表现。再来一局沿用赛道、赛程、车型、难度和转向选择，重新生成赛况。
 
 ![摇杆驾驶与闪电瓶](docs/测试验收/记录/2.1截图/氮气补给.png)
 
@@ -59,13 +68,18 @@ npm run preview
 | `npm run test:e2e` | 用本机安装的 Google Chrome 检查发车、暂停、模拟触控和图形降级 |
 | `FULL_RACE=1 npm run test:e2e` | 加跑约四分钟的实时键盘驾驶和三次重开，截图在 `test-results/` |
 | `STRESS=1 npm run test:e2e -- e2e/pressure.spec.ts` | 用正常输入跑出损坏、被捕和横屏惊险超车 |
-| `WEBKIT=1 npm run test:e2e -- e2e/race.spec.ts e2e/hud.spec.ts` | 可选的 Playwright WebKit 触控回归，首次需运行 `npx playwright install webkit` |
+| `WEBKIT=1 npm run test:e2e -- e2e/race.spec.ts e2e/hud.spec.ts e2e/routes.spec.ts` | 可选的 Playwright WebKit 触控回归，首次需运行 `npx playwright install webkit` |
 | `PACK_REPORT=1 PRESSURE_REPORT=1 npm test -- tests/race-density.test.ts --reporter=verbose` | 76 场键盘驾驶回放，输出分段密度、时长、速度差、超车和终局 |
 | `MOBILE_REPORT=1 npm test -- tests/mobile-race.test.ts --reporter=verbose` | 48 场自动给油、持续连踢、补给冲刺与巡航回放 |
+| `MATRIX_REPORT=1 npm test -- tests/route-matrix.test.ts --reporter=verbose --silent=false` | 60 种组合逐一驾驶，快速赛额外复跑两种子，共 100 场 |
+| `BIKE_REPORT=1 HIGHLAND_REPORT=1 npm test -- tests/bike-physics.test.ts tests/highland.test.ts --reporter=verbose --silent=false` | 五车物理对照和高原进坡速度 |
+| `ROUTE_REPLAY=1 npm test -- tests/route-replay.test.ts --reporter=verbose --silent=false` | 四主题各选一条路线，比较 30、60、120 帧下的完整事件和结算 |
+| `ROUTES_REAL=1 npm run test:e2e -- e2e/live-routes.spec.ts` | Chrome 横屏模拟，按正常时钟驾驶雪山长途、霓虹与高原体验赛 |
+| `ROUTE_IMAGES=1 npm run test:e2e -- e2e/route-scenes.spec.ts e2e/routes.spec.ts` | 跨主题发车、高低画质取景和 28 公里分块回收 |
 | `GRID_REPORT=1 npm test -- tests/mobile-race.test.ts --reporter=verbose` | 仅在测试中对照 20、28、40 名对手，每组 8 场 |
 
 在页面地址追加 `?metrics`，完赛后可在本机浏览器控制台查看帧间隔、输入到绘制提交的时间、附近对手和资源计数。数据保留在当前页面内。开发环境额外提供只读快照供自动化观察。
 
-道路、机车、骑手、场景、字标和图标由项目代码生成。声音由 Web Audio 合成，渲染使用 Three.js。Vite 构建将 Three.js 和其核心模块分别打包。局域网预览对带指纹的 JS 与 CSS 使用长期私有缓存，HTML 每次重新获取。新增赛道和机车留待第三阶段，无尽与本地记录留待第四阶段。
+道路、机车、骑手、场景、字标和图标由项目代码生成。声音由 Web Audio 合成，渲染使用 Three.js。Vite 构建将 Three.js 和其核心模块分别打包。局域网预览对带指纹的 JS 与 CSS 使用长期私有缓存，HTML 每次重新获取。无尽模式和跨刷新保存选择留待第四阶段。
 
-[文档索引](docs/文档索引.md) · [任务进度](docs/实施计划/第二阶段-完整竞赛与追捕/阶段任务.md) · [第二阶段实测和截图](docs/测试验收/记录/第二阶段-完整竞赛与追捕.md) · [第一阶段记录](docs/测试验收/记录/第一阶段-首场比赛.md)
+[文档索引](docs/文档索引.md) · [任务进度](docs/实施计划/第三阶段-赛道与机车扩展/阶段任务.md) · [第二阶段实测和截图](docs/测试验收/记录/第二阶段-完整竞赛与追捕.md) · [第一阶段记录](docs/测试验收/记录/第一阶段-首场比赛.md)
