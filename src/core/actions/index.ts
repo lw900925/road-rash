@@ -26,6 +26,44 @@ const racing=(r:RiderState)=>!r.retired && !r.recovery && r.finishTime===null &&
 const ready=(r:RiderState)=>racing(r) && !r.stun
 const eligible=(r:RiderState)=>racing(r) && !r.hitCooldown
 const riders=(s:RaceState)=>s.police.length ? [...s.riders,...s.police] : s.riders
+const canTarget=(r:RiderState,other:RiderState)=>r!==other &&
+  !(r.style==='police' && other.style==='police') && eligible(other)
+
+const COMBO_WINDOW=.8
+// 同一个目标的下一击要能接上。前两击保留并排空间，第三击起恢复完整击退。
+const impacts=[
+  {slow:.055,push:.11,loss:1},
+  {slow:.15,push:.24,loss:1.1},
+  {slow:1,push:1,loss:1.35}
+]
+const damageScale={casual:.13,standard:.24,challenge:.37}
+const memory={champion:0,technical:.15,ordinary:.3,brawler:.65,reckless:.85,grudge:1}
+
+function remember(target:RiderState,source:number,time:number,reason:'hit'|'combo'|'stolen'|'knockdown') {
+  if(target.id===PLAYER) return
+  // 性格决定在本档区间内的时长，不消耗驾驶、补给或反击随机序列。
+  const weight=target.style==='police' ? .5 : memory[target.personality]
+  if(reason==='knockdown') {
+    target.vendetta={target:source,until:0,afterRecovery:15+weight*10}
+    return
+  }
+  const seconds=reason==='stolen' ? 12+weight*6 : reason==='combo' ? 10+weight*5 : 6+weight*4
+  const previous=target.vendetta?.target===source ? target.vendetta.until : 0
+  target.vendetta={target:source,until:Math.max(time+seconds,previous)}
+}
+
+function updateCombat(s:RaceState,r:RiderState) {
+  if(r.comboCount && (r.recovery || s.time-r.comboAt>COMBO_WINDOW+1e-9)) {
+    r.comboTarget=null
+    r.comboCount=0
+  }
+  const v=r.vendetta
+  if(!v) return
+  const other=motorcycle(s,v.target)
+  if(!other || other.retired || other.finishTime!==null || (!v.afterRecovery && s.time>=v.until)) {
+    r.vendetta=null
+  }
+}
 
 function begin(r:RiderState,intent:ActionIntent,emit:Emit) {
   const {id,side,kind}=intent
@@ -39,6 +77,7 @@ export function prepareActions(s:RaceState,inputs:InputFrame[],road:Road,emit:Em
   if (s.phase!=='racing') return
   for (const r of riders(s)) {
     if (r.finishTime!==null || r.retired) continue
+    updateCombat(s,r)
     r.protection=remaining(r.protection)
     r.stun=remaining(r.stun)
     r.hitCooldown=remaining(r.hitCooldown)
@@ -46,6 +85,8 @@ export function prepareActions(s:RaceState,inputs:InputFrame[],road:Road,emit:Em
     if(r.lastHit && (s.time-r.lastHit.time>2 || (!r.skid && !r.stun && !r.hitCooldown))) r.lastHit=null
     if (r.recovery) {
       advanceRecovery(s,r,road,emit)
+      const v=r.vendetta
+      if(!r.recovery && v?.afterRecovery) r.vendetta={target:v.target,until:s.time+v.afterRecovery}
       continue
     }
     if (r.stamina<=0 && !r.protection) {
@@ -104,7 +145,7 @@ function updateHints(all:RiderState[]) {
     const item=r.action && r.action.phase!=='return' ? r.action.item : r.item
     let left:Candidate|null=null, right:Candidate|null=null
     for (const other of all) {
-      if (r===other || Math.abs(other.s-r.s)>1.5 || !eligible(other)) continue
+      if (Math.abs(other.s-r.s)>1.5 || !canTarget(r,other)) continue
       const side=other.d<r.d ? 'left' : 'right'
       const candidate=reachable(r,other,side,r,other,0,0,item)
       if (!candidate) continue
@@ -117,29 +158,29 @@ function updateHints(all:RiderState[]) {
 }
 
 function counter(s:RaceState,target:RiderState,action:RiderAction,at:number,emit:Emit) {
-  if(!target.item || target.uses<=0 || target.style==='police') return
   const incoming=action.side==='right'?'left':'right'
   const a=target.action
+  if(target.attackTarget!==null && target.attackTarget!==PLAYER) return false
   // 预备和有效可能在同一个模拟步交界，比较命中在该步内的实际时刻。
   if(a) {
-    if(!target.activeRival && !target.telegraph) return
-    if(a.kind==='short' && a.item!==target.item) return
-    if(a.side!==incoming || a.elapsed+at*DT+1e-9>=timingFor(target,a.kind,a.item).active) return
-  } else if(target.telegraph!==incoming) return
+    if(a.side!==incoming || a.elapsed+at*DT+1e-9>=timingFor(target,a.kind,a.item).active) return false
+  } else if(target.telegraph!==incoming) return false
 
   const p=s.riders[PLAYER]
-  const {item,uses}=target
-  const success=draw(s,'transfer')<s.config.transferChance
+  // 已耗尽、或动作启动后刚换到手的装备不能转移，仍然可以打断本次预备。
+  const item=target.uses>0 && (!a || a.kind==='long' || a.item===target.item) ? target.item : null
+  const uses=item ? target.uses : 0
+  const success=!!item && draw(s,'transfer')<s.config.transferChance
   if(success) {
     p.item=item
     p.uses=uses
     target.item=null
     target.uses=0
   }
-  // 反击打断这次预备，转移结果只抽取一次。
-  target.telegraph=p.warning=null
+  target.telegraph=target.attackTarget=null
   target.action=target.queued=null
   emit('counter',PLAYER,{target:target.id,actionId:action.id,side:action.side,item,success,value:uses,at})
+  return success
 }
 
 /** 事故模块确认摔车时消费最后一次失稳来源。恢复平衡、过期、重复的事故均不计。 */
@@ -151,6 +192,8 @@ export function creditKnockdown(s:RaceState,target:RiderState,at:number,emit:Emi
   const source=motorcycle(s,cause.source)
   if(!source || age<0 || age>2+1e-9) return
   source.knockdowns++
+  if(target.style==='police') source.policeKnockdowns++
+  remember(target,source.id,s.time+at*DT,'knockdown')
   emit('knockdown',source.id,{at,target:target.id,actionId:cause.actionId})
 }
 
@@ -159,7 +202,12 @@ function hit(s:RaceState,r:RiderState,action:RiderAction,c:Candidate,other:Pose,
   if (r.action!==action || action.hit || !ready(r) || !eligible(target)) return
   action.hit=true
   r.hits++
-  r.nitro=Math.min(100,r.nitro+3)
+  const now=s.time+at*DT
+  r.comboCount=r.comboTarget===target.id && now-r.comboAt<=COMBO_WINDOW+1e-9 ? r.comboCount+1 : 1
+  r.comboTarget=target.id
+  r.comboAt=now
+  r.bestCombo=Math.max(r.bestCombo,r.comboCount)
+  const impact=impacts[Math.min(r.comboCount,3)-1]
   const {kind,side,id,item}=action
   const kick=kind==='long'
   const point={
@@ -169,13 +217,16 @@ function hit(s:RaceState,r:RiderState,action:RiderAction,c:Candidate,other:Pose,
   }
   const loss=kick ? 28 : item==='bat' ? 36 : item==='baton' ? 30 : item==='chain' ? 25 : 22
   const push=kick ? 4.8 : item==='bat' ? 4.2 : item==='baton' ? 2.9 : 1.9
-  target.stamina=Math.max(0,target.stamina-loss)
-  target.speed*=kick ? .91 : item==='bat' ? .89 : .96
-  target.skid=(side==='right' ? 1 : -1)*push
+  // 对手之间也会争位，但降低互斗的体力损失，避免发车后整队接连摔车。
+  const scale=r.id===PLAYER ? 1 : target.id===PLAYER ? damageScale[s.config.difficulty] : .3
+  target.stamina=Math.max(0,target.stamina-Math.round(loss*impact.loss*scale))
+  target.speed*=1-impact.slow*(kick ? .09 : item==='bat' ? .11 : .04)
+  target.skid=(side==='right' ? 1 : -1)*push*impact.push
   target.hitCooldown=.32
-  target.lastHit={source:r.id,actionId:id,time:s.time+at*DT}
-  emit('hit',r.id,{actionId:id,side,kind,item,target:target.id,at,point})
-  if(r.id===PLAYER) counter(s,target,action,at,emit)
+  target.lastHit={source:r.id,actionId:id,time:now}
+  emit('hit',r.id,{actionId:id,side,kind,item,target:target.id,at,point,combo:r.comboCount})
+  const stolen=r.id===PLAYER && counter(s,target,action,at,emit)
+  remember(target,r.id,now,stolen ? 'stolen':r.comboCount>1 ? 'combo':'hit')
   if (kick && target.action && !target.action.hit) target.action=target.queued=null
   if (!target.stamina) crash(s,target,road,emit,at)
 }
@@ -196,7 +247,7 @@ export function resolveActions(s:RaceState,before:RiderState[],road:Road,emit:Em
     if (enter>exit || !start) continue
     const options:Candidate[]=[]
     for (const target of all) {
-      if (target===r || !eligible(target)) continue
+      if (!canTarget(r,target)) continue
       const other=startOf(target)
       if(!other) continue
       const c=reachable(r,target,a.side,start,other,enter,exit,a.item)

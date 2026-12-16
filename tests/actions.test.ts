@@ -32,7 +32,7 @@ function sample() {
   return {s,p,a,b,events,emit,step,wait,ofType}
 }
 
-it('左右提示与实际命中一致，一次只命中一个对象，奖励不溢出',()=>{
+it('左右提示与实际命中一致，一次只命中一个对象，不增加氮气',()=>{
   const {p,a,b,step,wait,ofType}=sample()
   p.nitro=99
   step()
@@ -47,7 +47,7 @@ it('左右提示与实际命中一致，一次只命中一个对象，奖励不�
   expect(ofType('hit').map(e=>e.target)).toEqual([a.id])
   expect(a.stamina).toBeLessThan(100)
   expect(b.stamina).toBe(100)
-  expect(p.nitro).toBe(100)
+  expect(p.nitro).toBe(99)
   step([hold])
   wait(28)
   expect(ofType('hit').map(e=>e.target)).toEqual([a.id,b.id])

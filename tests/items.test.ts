@@ -129,7 +129,7 @@ it('铁链提示与实际范围相符，长按仍按原侧踢范围，命中位�
       expect(hit.item).toBe('chain')
       expect(hit.point?.s).toBeCloseTo(100.8)
       expect(hit.point?.d).toBeCloseTo(2.37)
-      expect(p.nitro).toBe(53)
+      expect(p.nitro).toBe(50)
     } else expect(events('hit')).toHaveLength(0)
   }
 })
@@ -138,15 +138,14 @@ it('反击仅在预警或准备期间判定一次，转移保留余量，随机�
   function run(chance:number,seed=42){
     const {s,p,r,step,wait,events}=scene(chance,seed)
     Object.assign(p,{item:'baton',uses:2,warning:'right'})
-    Object.assign(r,{item:'bat',uses:3,telegraph:'left'})
+    Object.assign(r,{item:'bat',uses:3,telegraph:'left',attackTarget:p.id})
     const random={...s.random}
     step([tap]);wait(28)
     const counters=events('counter')
     expect(counters).toHaveLength(1)
     expect(counters[0]).toMatchObject({item:'bat',side:'right',source:0,target:r.id,value:3})
     expect(events('pickup')).toHaveLength(0)
-    expect(p.warning).toBeNull()
-    expect(r.telegraph).toBeNull()
+    expect(r).toMatchObject({telegraph:null,attackTarget:null})
     expect(s.random.transfer).not.toBe(random.transfer)
     expect({...s.random,transfer:random.transfer}).toEqual(random)
     if(counters[0].success) {
@@ -165,14 +164,19 @@ it('反击仅在预警或准备期间判定一次，转移保留余量，随机�
 })
 
 it('反击的有效边界按步内时刻判定，已耗尽的持有者不可转移',()=>{
-  for(const [item,uses,canCounter] of [['bat',3,true],['baton',3,false],['bat',1,false]] as const){
+  for(const [item,uses,interrupted,transferred] of [
+    ['bat',3,true,true],['baton',3,false,false],['bat',1,true,false]
+  ] as const){
     const {r,p,step,wait,events}=scene(1)
-    Object.assign(r,{telegraph:'left',item,uses})
+    Object.assign(r,{telegraph:'left',attackTarget:p.id,item,uses})
     step([tap],undefined,[],[{...tap,id:3,side:'left'}])
     wait(9)
-    expect(events('counter')).toHaveLength(canCounter?1:0)
-    if(canCounter) {
-      expect(p).toMatchObject({item:'bat',uses:2})
+    expect(events('counter')).toHaveLength(interrupted?1:0)
+    if(interrupted) {
+      const remaining=transferred ? {item,uses:uses-1} : {item:null,uses:0}
+      expect(events('counter')[0]).toMatchObject({item:remaining.item,success:transferred,value:remaining.uses})
+      expect(p).toMatchObject(remaining)
+      expect(r.action).toBeNull()
       expect(events('hit')).toHaveLength(1)
     }
   }
@@ -207,6 +211,7 @@ it('警摩可被选为目标但不拾取，触发一次击倒后不重复计入'
   creditKnockdown(s,police,0,emit)
   expect(events('knockdown')).toMatchObject([{source:0,target:105,actionId:tap.id}])
   expect(p.knockdowns).toBe(1)
+  expect(p.policeKnockdowns).toBe(1)
 })
 
 it('击倒只归给两秒内最后一次失稳来源，事故超时或重新稳定后不计',()=>{
