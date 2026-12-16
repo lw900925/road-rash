@@ -1,9 +1,12 @@
 import { expect, it, vi } from 'vitest'
 import { configFor, initialRace, neutral, rider } from '../src/config/race'
+import { PerspectiveCamera, Vector3 } from 'three'
+import { createCameraRig } from '../src/render/camera'
+import { prepareActions, resolveActions } from '../src/core/actions'
 import { createPolice } from '../src/core/police'
 import { createRoad, FIRST_BEND_END } from '../src/core/road'
 import { drive, steeringForCurve } from '../src/core/physics'
-import { DT, type Emit, type PoliceState, type RaceEvent, type RaceState, type Scheduled } from '../src/core/types'
+import { DT, type Difficulty, type Emit, type PoliceState, type RaceEvent, type RaceState, type Scheduled } from '../src/core/types'
 import { Engine } from '../src/core/engine'
 import { Session } from '../src/app/session'
 
@@ -18,8 +21,8 @@ function previous(s:RaceState){return [...s.riders,...s.police].map(r=>({...r}))
 function execute(list:Scheduled[]){
   for(const event of list.sort((a,b)=>a.at-b.at || (a.priority??0)-(b.priority??0)))event.run()
 }
-function scenario(){
-  const s=initialRace(1,{...configFor(4219),rivals:0})
+function scenario(difficulty:Difficulty='standard'){
+  const s=initialRace(1,{...configFor(4219,difficulty),rivals:0})
   const p=s.riders[0], logic=createPolice(road)
   s.phase='racing'
   p.s=1220
@@ -301,4 +304,224 @@ it('事故后玩家一直按住刹车，警摩能补近距离，错开过远的�
     expect(c.duty).toBe(lateral?'leaving':'pursuit')
     if(lateral)expect(s.police.some(bike=>bike.id!==c.id && bike.duty==='pursuit')).toBe(true)
   }
+})
+
+it('狭窄路面和来车不取消独立预警，警摩按实际方向出招并消耗一次道具',()=>{
+  const {s,p,heat,logic,emit,events}=scenario()
+  heat(50)
+  logic.decide(s,emit)
+  p.s=4025
+  p.speed=46
+  p.boosting=true
+  const left=s.police[0], right=patrol(s,0,1.5)
+  Object.assign(left,{s:p.s,speed:p.speed,d:-1.5})
+  right.speed=p.speed
+  expect(road.sample(p.s).safe).toBe(false)
+  expect(left).toMatchObject({item:'baton',uses:5})
+  s.traffic.push({id:1001,kind:'truck',d:-1.5,s:p.s+24,speed:-21,h:0,yaw:0,
+    width:2.46,height:3.35,length:8.4,color:0})
+  for(let i=0;i<45;i++){
+    s.step++
+    const frames=logic.decide(s,emit), inputs=[neutral(s.step)]
+    if(!i){
+      expect(left).toMatchObject({attackTarget:0,telegraph:'right'})
+      expect(right).toMatchObject({attackTarget:0,telegraph:'left'})
+    }
+    if(i===10){
+      p.boosting=false
+      p.brake=1
+    }
+    const before=previous(s)
+    for(const [id,input] of frames)inputs[id]=input
+    prepareActions(s,inputs,road,emit)
+    resolveActions(s,before,road,emit)
+    s.time+=DT
+  }
+  expect(events.filter(e=>e.type==='warning').map(e=>[e.source,e.target,e.side]))
+    .toEqual([[left.id,0,'left'],[right.id,0,'right']])
+  expect(events.filter(e=>e.type==='action')).toHaveLength(2)
+  expect(events.find(e=>e.type==='hit')).toMatchObject({source:left.id,target:0,item:'baton',side:'right'})
+  expect(left.uses).toBe(4)
+  expect(p.stamina).toBeLessThan(100)
+})
+
+it('预备被反击后取消本次出招，丢失道具后不会补发，保护期和退出追捕时不发起攻击',()=>{
+  const {s,p,heat,logic,emit}=scenario()
+  heat(25)
+  logic.decide(s,emit)
+  const c=s.police[0]
+  Object.assign(c,{s:p.s,d:-1.5,speed:45})
+  p.speed=45
+  logic.decide(s,emit)
+  expect(c.telegraph).toBe('right')
+  Object.assign(c,{telegraph:null,attackTarget:null,item:null,uses:0})
+  for(let i=0;i<60;i++){
+    s.time+=DT
+    const frame=logic.decide(s,emit).get(c.id)!
+    expect(frame.actions).toHaveLength(0)
+    expect(c.telegraph).toBeNull()
+  }
+  p.protection=1
+  s.time+=2
+  logic.decide(s,emit)
+  expect(c.telegraph).toBeNull()
+  p.protection=0
+  logic.decide(s,emit)
+  expect(c).toMatchObject({telegraph:'right',attackTarget:0,item:null,uses:0})
+  c.duty='leaving'
+  s.time+=.6
+  expect(logic.decide(s,emit).get(c.id)!.actions).toHaveLength(0)
+  expect(c.telegraph).toBeNull()
+})
+
+it('警摩只反击直接干扰的车手，不会把其他警摩列为目标',()=>{
+  const {s,p,heat,logic,emit,events}=scenario()
+  heat(50)
+  p.d=-4
+  const c=patrol(s,0,0), other=patrol(s,0,-1.2)
+  p.speed=c.speed=other.speed=45
+  const rival={...rider(1),s:p.s,d:1.5,speed:45}
+  s.riders.push(rival)
+  logic.decide(s,emit)
+  expect(c.attackTarget).toBeNull()
+  c.vendetta={target:other.id,until:10}
+  logic.decide(s,emit)
+  expect(c.attackTarget).toBeNull()
+  c.vendetta={target:rival.id,until:10}
+  logic.decide(s,emit)
+  expect(c).toMatchObject({attackTarget:rival.id,telegraph:'right'})
+  expect(events.filter(e=>e.type==='warning').map(e=>e.target)).toEqual([rival.id])
+})
+
+it('同样的贴身机会下，难度越高预警越短、每辆警摩的下次进攻越早',()=>{
+  const trials=(['casual','standard','challenge'] as const).map(difficulty=>{
+    const {s,p,heat,logic,emit}=scenario(difficulty)
+    heat(25)
+    const c=patrol(s,0,-1.5)
+    c.speed=p.speed=45
+    const steps:number[]=[]
+    for(let i=0;i<60*25;i++){
+      s.step++
+      if(logic.decide(s,emit).get(c.id)!.actions.length)steps.push(s.step)
+      s.time+=DT
+    }
+    return [steps[0],steps[1]-steps[0],steps.length]
+  })
+  expect(trials[0][0]).toBeGreaterThan(trials[1][0])
+  expect(trials[1][0]).toBeGreaterThan(trials[2][0])
+  expect(trials[0][1]).toBeGreaterThan(trials[1][1])
+  expect(trials[1][1]).toBeGreaterThan(trials[2][1])
+  expect(trials[0][2]).toBeLessThan(trials[1][2])
+  expect(trials[1][2]).toBeLessThan(trials[2][2])
+})
+
+it('倒地且已落出后方镜头的警摩及时腾位，冲刺结束 1.5 秒内没有新增援',()=>{
+  const {s,p,heat,logic,emit}=scenario()
+  heat(80)
+  for(let i=0;i<3;i++){
+    logic.decide(s,emit)
+    const c=s.police[i]
+    expect(c.s).toBe(p.s-48)
+    Object.assign(c,{s:p.s+(i-1)*3,d:1.5})
+    s.time+=2
+  }
+  const c=s.police[0], pose={s:c.s,d:c.d,h:0,yaw:0,speed:0}
+  c.recovery={phase:'roll',start:pose,bike:pose,person:pose,duration:.7,elapsed:0}
+  logic.decide(s,emit)
+  expect(s.police).toContain(c)
+  c.s=p.s-17
+  p.boosting=true
+  logic.decide(s,emit)
+  expect(s.police.map(x=>x.id)).toEqual([101,102])
+  p.boosting=false
+  s.time+=1.49
+  logic.decide(s,emit)
+  expect(s.police).toHaveLength(2)
+  s.time+=.02
+  logic.decide(s,emit)
+  expect(s.police.map(x=>x.id)).toEqual([101,102,103])
+  expect(s.police[2]).toMatchObject({s:p.s-48,duty:'pursuit',rank:0})
+})
+
+it('三星警摩用真实驾驶轮换前方位置，全油门时至少两辆能同时进入手机横屏镜头',()=>{
+  const {s,p,heat,logic,emit,arrest}=scenario()
+  heat(80)
+  p.speed=51
+  const camera=new PerspectiveCamera(58,844/390,.06,650), point=new Vector3()
+  const rig=createCameraRig(camera,road)
+  const front=new Set<number>(), attacks=new Set<number>()
+  let samples=0, one=0, two=0, three=0, peak=0
+  for(let step=0;step<60*36;step++){
+    s.step++
+    const frames=logic.decide(s,emit), before=previous(s)
+    const f=neutral(s.step)
+    f.throttle=1
+    f.steer=steeringForCurve(p.speed,road.sample(p.s+p.speed*.13).curvature)-p.d*.3-p.yaw*2
+    drive(p,f,road)
+    for(const c of s.police){
+      const input=frames.get(c.id)!
+      if(input.actions.length)attacks.add(c.id)
+      drive(c,input,road)
+    }
+    execute(logic.schedule(s,before,emit,arrest))
+    s.time+=DT
+    rig.update(s,DT)
+    peak=Math.max(peak,s.police.length)
+    if(s.time<10)continue
+    samples++
+    camera.updateMatrixWorld(true)
+    let visible=0
+    for(const c of s.police){
+      if(c.duty!=='pursuit'||c.recovery)continue
+      if(c.s-p.s>3.5 && Math.abs(c.d-p.d)<1.2)front.add(c.id)
+      const a=road.sample(c.s)
+      point.set(a.center.x+a.right.x*c.d,a.center.y+c.h+1,a.center.z+a.right.z*c.d).project(camera)
+      if(Math.max(Math.abs(point.x),Math.abs(point.y),Math.abs(point.z))<1)visible++
+    }
+    if(visible>=1)one++
+    if(visible>=2)two++
+    if(visible>=3)three++
+  }
+  rig.dispose()
+  if(process.env.POLICE_REPORT)console.log({samples,one,two,three,front,attacks})
+  expect(peak).toBe(3)
+  expect(one/samples).toBeGreaterThan(.85)
+  expect(two/samples).toBeGreaterThan(.6)
+  expect(three).toBeGreaterThan(0)
+  expect(front.size).toBeGreaterThanOrEqual(2)
+  expect(attacks.size).toBeGreaterThanOrEqual(2)
+  expect(arrest).not.toHaveBeenCalled()
+})
+
+it('两次真实冲刺能甩开近身警摩，回落巡航降星后再超速可触发新一轮追捕',()=>{
+  const {s,p,logic,heat,emit,events,arrest}=scenario()
+  p.speed=51
+  p.nitro=100
+  heat(25)
+  let began=-1, escaped=-1, presses=0, longest=0
+  while(s.step<60*50 && events.filter(e=>e.type==='chase').length<2){
+    const f=neutral(++s.step)
+    const inputs=logic.decide(s,emit), before=previous(s)
+    const c=s.police[0]
+    if(began<0 && c && Math.abs(c.s-p.s)<1.5)began=s.step
+    const elapsed=s.step-began
+    f.nitro=began>=0 && p.nitro>0 && (elapsed<108 || elapsed>=120)
+    if(f.nitro && !p.boosting)presses++
+    f.throttle=Number(p.nitro>0 || p.speed<47.5 || escaped>=0)
+    f.steer=steeringForCurve(p.speed,road.sample(p.s+p.speed*.13).curvature)-p.d*.3-p.yaw*2
+    drive(p,f,road)
+    for(const officer of s.police)drive(officer,inputs.get(officer.id)!,road)
+    if(began>=0 && c && c.id===100)longest=Math.max(longest,p.s-c.s)
+    execute(logic.schedule(s,before,emit,arrest))
+    s.time+=DT
+    if(s.pursuit.stars===0 && escaped<0)escaped=s.step
+  }
+  expect(presses).toBe(2)
+  expect(p.nitro).toBe(0)
+  expect(longest).toBeGreaterThan(42)
+  expect(escaped).toBeGreaterThan(began+5*60)
+  expect(events.filter(e=>e.type==='escape')).toHaveLength(1)
+  expect(events.filter(e=>e.type==='chase').map(e=>e.source)).toEqual([100,101])
+  expect(s.pursuit.unseen).toBe(0)
+  expect(arrest).not.toHaveBeenCalled()
 })
