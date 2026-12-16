@@ -40,8 +40,10 @@ const server=createServer((req,res)=>{
   }
   refresh()
   const file=files.get(path)
+  // 仅 Vite 生成的带指纹资源可长期复用。页面和固定名称文件每次都读本次构建。
+  const fingerprint=/^\/assets\/[^/]+-[\w-]{8}\.(js|css)$/.test(path)
   res.writeHead(200,{'Content-Type':types[extname(path)],'Content-Length':file.length,
-    'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'})
+    'Cache-Control':fingerprint?'private, max-age=31536000, immutable':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'})
   res.end(req.method==='GET'?file:undefined)
 })
 function stop(){clearTimeout(idle);server.close();server.closeIdleConnections()}
