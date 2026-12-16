@@ -2,7 +2,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { type InstancedMesh, Scene } from 'three'
 import { createAudio } from '../src/audio'
 import { createEffects } from '../src/render/effects'
-import { type RaceEvent, type EventKind } from '../src/core/types'
+import type { RaceEvent, EventKind, RoadSample, TrackId } from '../src/core/types'
 import { poseSample, straight } from './fixtures/race'
 
 function event(type:EventKind,step:number,seq=0):RaceEvent {
@@ -18,6 +18,7 @@ class Param {
 class AudioUnit {
   buffer?:AudioBuffer
   gain=new Param()
+  delayTime=new Param()
   Q=new Param()
   pan=new Param()
   playbackRate=new Param()
@@ -39,12 +40,15 @@ class FakeAudio {
   sources:AudioUnit[]=[]
   gains:AudioUnit[]=[]
   pans:AudioUnit[]=[]
+  filters:AudioUnit[]=[]
+  delays:AudioUnit[]=[]
   constructor(){FakeAudio.instance=this}
   createBuffer(channels:number,n:number){
     const data=new Float32Array(channels*n)
     return {getChannelData:()=>data}
   }
-  createBiquadFilter(){return new AudioUnit()}
+  createBiquadFilter(){const filter=new AudioUnit();this.filters.push(filter);return filter}
+  createDelay(){const delay=new AudioUnit();this.delays.push(delay);return delay}
   createGain(){const gain=new AudioUnit();this.gains.push(gain);return gain}
   createBufferSource(){const src=new AudioUnit();this.sources.push(src);return src}
   createStereoPanner(){const pan=new AudioUnit();this.pans.push(pan);return pan}
@@ -292,4 +296,117 @@ it('警笛最多两路，随警摩靠近、换侧和撤离衰减与转向，暂�
   expect(ctx.pans.every(pan=>pan.disconnected)).toBe(true)
   expect(ctx.gains.every(gain=>gain.disconnected)).toBe(true)
   expect(sound.info()).toEqual({short:0,peakShort:0,sirens:0,peakSirens:0})
+})
+
+it('五台车在相同转速有不同的排气波形，挂挡和转速仍由模拟决定',()=>{
+  vi.stubGlobal('AudioContext',FakeAudio)
+  const signatures=new Set<string>()
+  for(const bike of ['flame','storm','shadow','eagle','aurora'] as const) {
+    const s=poseSample(), p=s.riders[0], sound=createAudio(straight)
+    p.bike=bike
+    p.rpm=3000
+    sound.unlock()
+    sound.update(s,[])
+    const ctx=FakeAudio.instance, motor=ctx.sources[0]
+    const data=motor.buffer!.getChannelData(0)
+    expect(data.every(Number.isFinite)).toBe(true)
+    expect(data.some(n=>Math.abs(n)>.3)).toBe(true)
+    signatures.add(Array.from(data.slice(0,1000).filter((_,i)=>i%31===0)).join(','))
+    expect(motor.playbackRate.value).toBeCloseTo(1)
+    p.rpm=4800
+    p.gear++
+    sound.update(s,[])
+    expect(motor.playbackRate.value).toBeCloseTo(1.6*.94)
+    ctx.currentTime=.1
+    sound.update(s,[])
+    expect(motor.playbackRate.value).toBeCloseTo(1.6)
+    sound.dispose()
+    expect(ctx.sources.every(src=>!src.running&&src.disconnected)).toBe(true)
+  }
+  expect(signatures.size).toBe(5)
+})
+
+function weatherScene(track:TrackId){
+  vi.stubGlobal('AudioContext',FakeAudio)
+  const s=poseSample(), p=s.riders[0]
+  s.config={...s.config,track}
+  p.h=0
+  const conditions:Partial<RoadSample>={}
+  const sample=vi.fn((meters:number)=>({...straight.sample(meters),...conditions}))
+  const sound=createAudio({...straight,track,sample})
+  sound.unlock()
+  sound.update(s,[])
+  const ctx=FakeAudio.instance
+  return {s,p,ctx,sound,sample,conditions}
+}
+
+it('城市降雨和湿路独立变化，进隧道降低雨声并产生短反射，退出后只保留原有声源',()=>{
+  const {s,p,sound,ctx,sample,conditions}=weatherScene('neon')
+  const [, ,wind,tire,rain,echo]=ctx.gains
+  const dry=tire.gain.value
+  const outside=wind.gain.value
+  expect(rain.gain.value).toBe(0)
+  expect(echo.gain.value).toBe(0)
+  expect(ctx.delays[0].delayTime.value).toBeGreaterThan(0)
+  Object.assign(conditions,{surface:'wet',weather:1})
+  p.s=812
+  sound.update(s,[])
+  expect(sample).toHaveBeenLastCalledWith(812)
+  expect(tire.gain.value).toBeGreaterThan(dry)
+  const rainfall=rain.gain.value
+  expect(rainfall).toBeGreaterThan(0)
+  expect(ctx.sources[3].buffer!.getChannelData(0).every(Number.isFinite)).toBe(true)
+  conditions.tunnel=true
+  sound.update(s,[])
+  expect(echo.gain.value).toBeGreaterThan(0)
+  expect(wind.gain.value).toBeLessThan(outside)
+  expect(rain.gain.value).toBeLessThan(rainfall)
+  conditions.tunnel=false
+  for(let i=0;i<60;i++)sound.update(s,[])
+  expect(echo.gain.value).toBe(0)
+  expect(rain.gain.value).toBe(rainfall)
+  expect(ctx.sources).toHaveLength(4)
+  sound.dispose()
+  expect([...ctx.delays,...ctx.filters,...ctx.gains,...ctx.sources].every(node=>node.disconnected)).toBe(true)
+})
+
+it('高原桥面风声增强，雪山风随风雪变化，冰上转向胎噪更清楚，离地时消失',()=>{
+  const mountain=weatherScene('highland')
+  const breeze=mountain.ctx.gains[4].gain.value
+  mountain.conditions.bridge=true
+  mountain.sound.update(mountain.s,[])
+  expect(mountain.ctx.gains[4].gain.value).toBeGreaterThan(breeze)
+  mountain.sound.dispose()
+  expect(mountain.ctx.sources.every(src=>!src.running&&src.disconnected)).toBe(true)
+  const {s,p,sound,ctx,conditions}=weatherScene('snow')
+  const storm=ctx.gains[4], tire=ctx.gains[3]
+  const calm=storm.gain.value, dryFrequency=ctx.filters[2].frequency.value
+  Object.assign(conditions,{weather:.95,surface:'ice'})
+  p.lean=0
+  sound.update(s,[])
+  const straightLine=tire.gain.value
+  expect(storm.gain.value).toBeGreaterThan(calm)
+  expect(ctx.filters[2].frequency.value).toBeGreaterThan(dryFrequency)
+  p.lean=.5
+  sound.update(s,[])
+  expect(tire.gain.value).toBeGreaterThan(straightLine)
+  p.h=.5
+  sound.update(s,[])
+  expect(tire.gain.value).toBe(0)
+  const repair=[event('repairPickup',1)]
+  sound.update(s,repair)
+  sound.update(s,repair)
+  expect(sound.info().short).toBe(1)
+  sound.pause()
+  expect(ctx.state).toBe('suspended')
+  expect(ctx.gains[0].gain.value).toBe(0)
+  sound.unlock()
+  sound.update(s,repair)
+  expect(sound.info().short).toBe(0)
+  expect(ctx.sources.filter(src=>src.running)).toHaveLength(4)
+  s.phase='finished'
+  sound.update(s,[])
+  expect(storm.gain.value).toBe(0)
+  sound.dispose()
+  expect(ctx.sources.every(src=>!src.running&&src.disconnected)).toBe(true)
 })

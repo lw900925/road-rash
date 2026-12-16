@@ -1,4 +1,4 @@
-import type { EventKind, Item } from '../core/types'
+import type { BikeId, EventKind, Item } from '../core/types'
 
 const TAU = 2 * Math.PI
 const tone = (hz:number, t:number) => Math.sin(TAU * hz * t)
@@ -19,18 +19,40 @@ function samples(ctx:BaseAudioContext, seconds:number, wave:(t:number)=>number) 
   return buffer
 }
 
-/** 3000 转参考音。两缸排气脉冲不等距，进气共鸣随负荷由下游低通滤波器控制。 */
-export function motorLoop(ctx:BaseAudioContext) {
+// 在 3000 转处取一个完整的四冲程循环，按各车排气间隔和谐波合成。
+// 发动机按实际转速变调，改变声线不会影响换挡和动力。
+const voices={
+  flame: {beats:[0,.402], pitch:146, rasp:.27, decay:124, second:.86},
+  storm: {beats:[0,.31], pitch:98, rasp:.17, decay:96, second:.69},
+  shadow:{beats:[0,.25,.50,.75], pitch:228, rasp:.19, decay:200, second:.96},
+  eagle: {beats:[0], pitch:162, rasp:.40, decay:88, second:1},
+  aurora:{beats:[0,.33,.67], pitch:121, rasp:.23, decay:156, second:.84}
+}
+export function motorLoop(ctx:BaseAudioContext,bike:BikeId='flame') {
   const noise = noiseSource()
+  const {beats,pitch,rasp,decay,second}=voices[bike]
   return samples(ctx, 1, t => {
     const cycle = t * 25 + .014 * tone(3,t) + .006 * tone(11,t)
     const phase = cycle % 1
-    const second = phase >= .402
-    const age = (phase - (second ? .402 : 0)) / 25
-    const pressure = (second ? .86 : 1) * (1 + .07 * tone(7,t))
-    const pulse = .63 * tone(146,age) + .23 * tone(284,age) + .08 * tone(550,age)
-    const rasp = .27 * noise() * Math.exp(-220 * age)
-    return pressure * (pulse + rasp) * Math.exp(-124 * age) + .08 * tone(50,t)
+    let beat=0
+    while (beat+1<beats.length && phase>=beats[beat+1]) beat++
+    const age = (phase - beats[beat]) / 25
+    const pressure = (beat%2 ? second : 1) * (1 + .07 * tone(7,t))
+    const pulse = .63 * tone(pitch,age) + .23 * tone(pitch*284/146,age) + .08 * tone(pitch*550/146,age)
+    const grit = rasp * noise() * Math.exp(-220 * age)
+    return pressure * (pulse + grit) * Math.exp(-decay * age) + .08 * tone(50,t)
+  })
+}
+
+/** 雨幕叠加近处雨滴。固定缓冲反复播放，不为每滴雨创建音源。 */
+export function rainLoop(ctx:BaseAudioContext) {
+  const noise=noiseSource()
+  let drop=0
+  const fall=Math.exp(-260/ctx.sampleRate)
+  return samples(ctx,2,()=>{
+    if(noise()>1-185/ctx.sampleRate) drop=.42+.24*noise()
+    drop*=fall
+    return noise()*(.31+drop)
   })
 }
 
