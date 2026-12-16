@@ -1,5 +1,6 @@
-import { neutral, rider } from '../../config/race'
-import { steeringForCurve } from '../physics'
+import { rider } from '../../config/race'
+import { PATROL_SPEED } from '../physics'
+import { patrolFrame, ready, SIGHT, riding, rotationTime, side, type Patrol } from './patrol'
 import { FIRST_BEND_END } from '../road'
 import { DT, PLAYER, type Emit, type InputFrame, type PoliceState, type RaceState,
   type RiderState, type Road, type Scheduled } from '../types'
@@ -7,14 +8,10 @@ import { DT, PLAYER, type Emit, type InputFrame, type PoliceState, type RaceStat
 const STARS = [25, 50, 80]
 const LIMIT = 180 / 3.6, STOP = 15 / 3.6
 const PERIOD = 5, ESCAPE = 5, ARREST = 3
-const SIGHT = 42, REAR = 54
+const REAR = 48, BEHIND_CAMERA = 16
 const EPS = 1e-9
 const clamp=(x:number, min:number, max:number)=>Math.max(min,Math.min(max,x))
 const racing=(s:RaceState)=>s.phase==='racing' && !s.result
-const riding=(r:RiderState)=>!r.retired && !r.recovery && r.finishTime===null && r.stamina>0 && r.durability>0
-const ready=(r:RiderState)=>riding(r) && !r.protection && !r.stun
-const side=(p:RiderState,c:PoliceState)=>c.d<p.d?'left':'right'
-
 function stars(s:RaceState, at:number, emit:Emit) {
   const q=s.pursuit
   const previous=q.stars
@@ -32,67 +29,15 @@ function entry(s:RaceState,road:Road,id:number) {
   if(pos<FIRST_BEND_END || !ready(p) || p.h>.2 || p.s>road.length-65) return
   const lane=road.sample(pos)
   if(!lane.safe || !road.sample(p.s).safe || Math.abs(lane.curvature)>.0035) return
-  if(s.traffic.some(c=>c.speed<0 && c.s>pos-8 && c.s<p.s+60) &&
-      (lane.width<13 || s.police.some(c=>c.duty==='pursuit'))) return
   const others=[...s.riders,...s.police]
   const sign=id%2?1:-1
-  for(const d of [1.8*sign,-1.8*sign,0,3.4*sign,-3.4*sign]){
+  for(const d of [1.8*sign,-1.8*sign,0,3.4*sign,-3.4*sign,4.9*sign,-4.9*sign]){
     if(others.some(r=>Math.abs(r.s-pos)<15 && Math.abs(r.d-d)<(r.recovery?3:1.5))) continue
     if(s.traffic.some(c=>Math.abs(c.s-pos)<42 && Math.abs(c.d-d)<c.width/2+1)) continue
     const c:PoliceState={...rider(id),duty:'pursuit',style:'police',activeRival:false,
-      rank:0,name:'巡警',color:0xe7f1ff,s:pos,d,speed:clamp(p.speed+6,16,53),nitro:100}
+      rank:0,name:'巡警',color:0xe7f1ff,s:pos,d,speed:clamp(p.speed+6,16,PATROL_SPEED),nitro:100,item:'baton',uses:5}
     return c
   }
-}
-
-// 第一辆争取从侧面赶上，后续车辆错开跟随，避免多车并排堵住公路。
-function controls(s:RaceState, road:Road, c:PoliceState, slot:number, joining:boolean) {
-  const p=s.riders[PLAYER], frame=neutral(s.step)
-  if(!riding(c))return frame
-  const lane=road.sample(c.s+c.speed*.13)
-  const dangerous=!lane.safe || Math.abs(lane.curvature)>.0035 || !ready(p)
-  const gap=p.s-c.s, leaving=c.duty==='leaving'
-  const lag=(dangerous?12:p.speed<10?2.8:.3)+slot*5.5
-  const delta=gap-lag
-  // 跟车速度差受剩余制动距离限制，避免玩家紧急刹停后警摩冲过身侧。
-  const approach=Math.sqrt(p.speed*p.speed+34*Math.max(0,delta))-p.speed
-  let speed=leaving ? (p.speed<24?35:p.speed-15)
-    : p.speed+clamp(delta*.95,-22,Math.min(14,approach))
-  const sign=Math.abs(gap)<5 ? (c.d<p.d?-1:1) : (c.id%2?1:-1)
-  const limit=lane.width/2-1
-  const desired=leaving ? sign*3.5 : clamp(p.d+sign*(dangerous?2.6:1.55),-limit,limit)
-  const obstacles=[...s.riders,...s.police,...s.traffic]
-  let target=c.d, best=Infinity
-  for(const d of [desired,c.d,-3.8,-1.9,0,1.9,3.8]){
-    let cost=Math.abs(d-desired)+.15*Math.abs(d-c.d)
-    for(const b of obstacles){
-      if(b===c || ('finishTime' in b && (b.finishTime!==null || b.retired)))continue
-      const ds=b.s-c.s, approach=c.speed-b.speed
-      if(ds < -4 || ds>6+Math.max(0,approach)*1.7)continue
-      const space='width' in b ? b.width/2+1 : b.recovery||b.protection ? 2.5:1.18
-      if(Math.abs(ds)<4 && (b.d-c.d)*(b.d-d)<0)cost+=100
-      if(Math.abs(b.d-d)<space)cost+=20+space-Math.abs(b.d-d)
-    }
-    if(cost<best){target=d; best=cost}
-  }
-  for(const b of obstacles){
-    if(b===c || b.s<=c.s || b.speed<0 || ('retired' in b && b.retired))continue
-    const half='width' in b ? b.width/2+.75 : 1.05
-    if(Math.abs(c.d-b.d)<half && b.s-c.s<4+Math.max(0,c.speed-b.speed)*.65)
-      speed=Math.min(speed,b.speed-1)
-  }
-  const error=Math.max(0,speed)-c.speed
-  frame.steer=clamp(steeringForCurve(c.speed,lane.curvature)+(target-c.d)*.29-
-    c.speed*Math.sin(c.yaw)*.06,-1,1)
-  const cruise=(.9+.0012*c.speed*c.speed+9.81*Math.sin(lane.slope))/Math.max(1,11.3-7*c.speed/51)
-  frame.throttle=clamp(cruise+error*.35,0,1)
-  frame.brake=clamp((-error-.5)*.24,0,1)
-  if(!leaving && p.brake && p.speed>1 && c.speed>=p.speed && gap<lag+Math.max(0,c.speed*c.speed-p.speed*p.speed)/34+3)
-    frame.brake=Math.max(frame.brake,p.brake)
-  // 只有首次接近时允许消耗自带的氮气。贴近后玩家冲刺可以真正拉开距离。
-  frame.nitro=joining && !leaving && !dangerous && !p.boosting && p.speed>36 &&
-    gap>1.2 && error>.22 && c.nitro>0 && Math.abs(lane.curvature)<.0028
-  return frame
 }
 
 interface Interval { start:number; end:number }
@@ -137,7 +82,16 @@ function pressure(s:RaceState, before:RiderState[]) {
 
 export function createPolice(road:Road) {
   let nextId=100, nextArrival=0, heatedStep=-1
-  const joining=new Set<number>()
+  const pilots=new WeakMap<PoliceState,Patrol>()
+  let rotation=0, nextRotation=0
+  function pilot(c:PoliceState, time:number) {
+    let ai=pilots.get(c)
+    if(!ai) {
+      ai={entered:time,joined:false,lostSince:null,warningAt:null,retryAt:0}
+      pilots.set(c,ai)
+    }
+    return ai
+  }
 
   // 离散事故由比赛调度器去重。连续超速在本模块按实际比赛秒数计时。
   function addHeat(s:RaceState,amount:number,at:number,emit:Emit) {
@@ -154,33 +108,52 @@ export function createPolice(road:Road) {
     const frames=new Map<number,InputFrame>()
     if(!racing(s))return frames
     const p=s.riders[PLAYER], q=s.pursuit
+    if(p.boosting)nextArrival=Math.max(nextArrival,s.time+1.5)
     let active=0
     for(const c of s.police){
       if(c.duty==='pursuit'){
         // 一起摔车后可能分别停在两边路肩，已停住的警摩不能原地横移或倒车。
         const stranded=ready(c) && ready(p) && p.speed<1 && c.speed<1 &&
           c.s>=p.s-5 && Math.abs(c.d-p.d)>3
-        if(active>=q.stars || q.unseen>=ESCAPE || c.retired || stranded || (p.speed<STOP && c.s>p.s+5))
+        const ai=pilot(c,s.time)
+        const distance=Math.hypot(p.s-c.s,p.d-c.d)
+        if(distance<=SIGHT)ai.joined=true
+        if(distance>SIGHT || !riding(c))ai.lostSince??=s.time
+        else ai.lostSince=null
+        // 单车掉队不能长期占住星级名额。所有人同时失联则按全队的逃脱计时处理。
+        const down=c.recovery && p.s-c.s>BEHIND_CAMERA
+        const lost=down || ai.lostSince!==null && s.time-ai.lostSince>ESCAPE
+        if(active>=q.stars || q.unseen>=ESCAPE || c.retired || stranded || lost || (ready(p) && p.speed<STOP && c.s>p.s+5))
           c.duty='leaving'
         else active++
       }
-      if(c.duty==='leaving' || p.s-c.s<(p.boosting?20:1.2))joining.delete(c.id)
     }
     // 驶离后等完全离开追尾镜头或远雾再回收。
-    s.police=s.police.filter(c=>c.duty==='pursuit' || (c.s>p.s-75 && c.s<p.s+490))
+    s.police=s.police.filter(c=>c.duty==='pursuit' || (c.s>p.s-BEHIND_CAMERA && c.s<p.s+490))
     if(active<q.stars && s.police.length<3 && q.unseen<1 && s.time>=nextArrival){
       while(s.police.some(c=>c.id===nextId))nextId++
       const c=entry(s,road,nextId)
       if(c){
         nextId++
         s.police.push(c)
-        joining.add(c.id)
-        nextArrival=s.time+1.65
+        nextArrival=s.time+1.2
         emit('chase',c.id,{target:PLAYER,side:side(p,c),value:q.stars})
       }
     }
-    let slot=0
-    for(const c of s.police)frames.set(c.id, controls(s,road,c,c.duty==='pursuit'?slot++:0,joining.has(c.id)))
+    // 贴近、前方争位、后方接替。只轮换已接近的警摩，远处增援不夺走当前贴身位置。
+    const close=s.police.filter(c=>c.duty==='pursuit' && ready(c) && Math.abs(c.s-p.s)<14)
+    if(close.length<2){
+      rotation=0
+      nextRotation=s.time+rotationTime(s)
+    }else if(s.time>=nextRotation){
+      rotation=(rotation+1)%close.length
+      nextRotation=s.time+rotationTime(s)
+    }
+    for(const c of s.police){
+      const index=close.indexOf(c)
+      const slot=index<0 ? 0 : (index+rotation)%close.length
+      frames.set(c.id,patrolFrame(s,road,c,pilot(c,s.time),slot,emit))
+    }
     return frames
   }
 
@@ -199,6 +172,11 @@ export function createPolice(road:Road) {
     if(nearest<=SIGHT || heatedStep===s.step){q.unseen=0;return}
     // 升星前、首次增援还在等待安全入场时均不算逃脱。
     if(!s.police.some(c=>c.duty==='pursuit') && !q.unseen)return
+    // 增援从 48 米外驶入，首段接近不向玩家误报「即将逃脱」。
+    if(!q.unseen && s.police.some(c=>{
+      const ai=pilots.get(c)
+      return c.duty==='pursuit' && ai && !ai.joined && s.time-ai.entered<3 && p.s-c.s<=REAR+1
+    }))return
     q.unseen+=DT
     if(q.unseen<ESCAPE-EPS)return
     if(q.unseen<=ESCAPE+EPS){

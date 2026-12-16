@@ -6,6 +6,8 @@ export { contacts } from './contacts'
 const G = 9.81
 const GRIP = 18.5
 const MAX_SPEED = 51
+// 警摩采用稍长的传动比。只改变动力曲线与高速阻力起点，仍须真实加速和制动。
+export const PATROL_SPEED = 57
 const BOOST_SPEED = 71
 const SHIFT_SPEEDS = [13, 22, 31, 40, 52]
 const clamp = (v:number, lo:number, hi:number) => Math.max(lo, Math.min(hi, v))
@@ -37,9 +39,10 @@ function throttleAndBrakes(r:RiderState, input:InputFrame, lane:RoadSample, shou
   r.gear = gear
   const threshold = SHIFT_SPEEDS[gear-1] ?? BOOST_SPEED
   r.rpm = follow(r.rpm, 1200 + 7500 * Math.min(1, v / threshold) + throttle * 380, upshift ? .028 : .08)
-  const pull = Math.max(0, 11.3 - 7 * v / MAX_SPEED) * throttle * (upshift ? .25 : 1)
+  const maxSpeed = r.style==='police' ? PATROL_SPEED : MAX_SPEED
+  const pull = Math.max(0, 11.3 - 7 * v / maxSpeed) * throttle * (upshift ? .25 : 1)
   const drag = .9 + .0012 * v * v + (shoulder ? .6 + .105 * v : 0)
-  const overrun = r.boosting ? 0 : Math.max(0, v - MAX_SPEED) * .48
+  const overrun = r.boosting ? 0 : Math.max(0, v - maxSpeed) * .48
   const accel = pull - drag - overrun - G * Math.sin(lane.slope) - 16 * brake
   r.speed = clamp(v + accel * DT + 12 * boostTime, 0, BOOST_SPEED)
   r.maxSpeed = Math.max(r.speed, r.maxSpeed)
