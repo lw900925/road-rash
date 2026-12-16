@@ -26,9 +26,19 @@ export function createCameraRig(camera:PerspectiveCamera,road:Road) {
     const ease=(before:number, after:number, response:number)=>snap?after:smooth(before,after,response,frameDt)
     const fast=clamp(r.speed/64,0,1)
     const here=road.sample(r.s), ahead=road.sample(r.s+17+fast*27)
-    const nearby=s.riders.find(other=>other.id!==r.id && !other.recovery &&
-      Math.abs(other.s-r.s)<2.8 && Math.abs(other.d-r.d)<3.5)
-    targetSide=nearby?clamp((nearby.d-r.d)*.22,-.53,.53):0
+    // 优先照顾当前缠斗目标，其次看向正在预警的车手。警摩同样参与构图。
+    let nearest=Infinity
+    targetSide=0
+    const consider=(other:Snapshot['riders'][number])=>{
+      const ds=Math.abs(other.s-r.s), dd=other.d-r.d
+      if(other.id===r.id||other.recovery||other.retired||ds>=2.8||Math.abs(dd)>=3.5)return
+      const cost=ds+Math.abs(dd)*.5-(s.duel.target===other.id?10:other.telegraph&&other.attackTarget===r.id?5:0)
+      if(cost>=nearest)return
+      nearest=cost
+      targetSide=clamp(dd*.22,-.53,.53)
+    }
+    for(const other of s.riders)consider(other)
+    for(const officer of s.police)if(officer.duty==='pursuit')consider(officer)
     d=ease(d,r.d,15)
     side=ease(side,targetSide,4.2)
     air=ease(air,Math.min(.58*r.h,1.9),9)

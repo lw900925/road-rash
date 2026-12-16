@@ -14,13 +14,32 @@ const hit:RaceEvent={
 
 it('完整车队、警摩与卡车均可绘制，警灯随比赛时间变化并在驶离时熄灭',()=>{
   const scene=new Scene(), actors=createActors(scene,straight)
-  const s=initialRace(1,configFor(1))
+  const s=initialRace(1,{...configFor(1),rivals:28})
   s.phase='racing'
-  s.police=[{...rider(100),style:'police',s:3,d:2,duty:'pursuit'}]
+  for(const r of s.riders)if(r.id)r.style='race'
+  const last=s.riders[28]
+  last.s=90
+  s.police=Array.from({length:3},(_,i)=>({...rider(100+i),style:'police',s:3+i*5,d:2,duty:'pursuit'}))
   s.traffic=[{id:1000,kind:'truck',length:8.4,width:2.46,height:3.35,s:10,d:4,
     speed:20,yaw:0,h:0,color:0x4466ee}]
   actors.update(s)
-  expect(scene.getObjectByName('车手-20')?.getObjectByName('骑行服')).toBeDefined()
+  for(const r of [...s.riders,...s.police])expect(scene.getObjectByName('车手-'+r.id)).toBeDefined()
+  const tail=scene.getObjectByName('车手-28')!
+  expect(tail.getObjectByName('远景')?.visible).toBe(true)
+  expect(tail.getObjectByName('骑行服')).toBeUndefined()
+  last.s=1.2
+  actors.update(s)
+  const jacket=tail.getObjectByName('骑行服')
+  expect(jacket).toBeDefined()
+  const glove=(tail.getObjectByName('左手') as Mesh).geometry
+  expect(glove).toBe((tail.getObjectByName('右手') as Mesh).geometry)
+  const removed=vi.fn()
+  glove.addEventListener('dispose',removed)
+  last.s=52
+  actors.update(s)
+  last.s=1.7
+  actors.update(s)
+  expect(tail.getObjectByName('骑行服')).toBe(jacket)
   expect(scene.getObjectByName('车身')!.scale.toArray()).toEqual([1,1,1])
   const patrol=scene.getObjectByName('车手-100')!
   expect(patrol.getObjectByName('巡逻边箱')).toBeDefined()
@@ -44,6 +63,7 @@ it('完整车队、警摩与卡车均可绘制，警灯随比赛时间变化并�
   expect(released).toHaveBeenCalledTimes(1)
   expect(scene.getObjectByName('车手-100')).toBeUndefined()
   actors.dispose()
+  expect(removed).toHaveBeenCalledTimes(1)
   expect(scene.children).toHaveLength(0)
 })
 

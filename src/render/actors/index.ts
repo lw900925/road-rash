@@ -1,11 +1,12 @@
 import {
   DataTexture, Group, LinearFilter, Mesh, MeshBasicMaterial, MeshPhongMaterial,
-  PlaneGeometry, Scene, type Object3D, type Material,
+  PlaneGeometry, Scene, type Object3D, type Material, type BufferGeometry,
 } from 'three'
 import { BIKE } from '../../config/race'
 import type { Pose, Road, Snapshot, TrafficState, RaceEvent } from '../../core/types'
 import { feedbackCursor } from '../../audio/feedback'
 import { createSupplies, equipment } from './gear'
+import { createNitroMarkers } from './nitro'
 import { makePatrol } from './patrol'
 import { makeBike } from './bike'
 import { ease, makeRider } from './rider'
@@ -56,6 +57,7 @@ export function createActors(scene:Scene,road:Road,light=false){
   const gear=equipment()
   const shared=new Set([...Object.values(gear),pad])
   const supplies=createSupplies(root,road,gear)
+  const nitro=createNitroMarkers(root,road,map)
   function shadow(parent:Group,width:number,length:number){
     const shade=new Mesh(pad,new MeshBasicMaterial({map,color:0x090815,transparent:true,opacity:.61,
       depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-1}))
@@ -66,13 +68,14 @@ export function createActors(scene:Scene,road:Road,light=false){
 
   function remove(g:Group){
     g.removeFromParent()
-    const materials=new Set<Material>()
+    const materials=new Set<Material>(), geometries=new Set<BufferGeometry>()
     g.traverse(m=>{
       if(!(m instanceof Mesh)) return
-      if(!shared.has(m.geometry))m.geometry.dispose()
+      if(!shared.has(m.geometry))geometries.add(m.geometry)
       if(m.material!==shader)materials.add(m.material)
     })
     materials.forEach(m=>m.dispose())
+    geometries.forEach(g=>g.dispose())
   }
 
   /** 模型本地 -Z 是车头，绕 +Y 的负转角对应道路的正右转角。 */
@@ -89,8 +92,9 @@ export function createActors(scene:Scene,road:Road,light=false){
     const hero=r.id===0
     const paint=new MeshPhongMaterial({vertexColors:true,shininess:36,specular:0x414454})
     const frame=group(parent,'机车'), human=group(parent,'骑手')
-    const tilt=group(frame,'压弯'), bike=makeBike(tilt,paint,r.color,hero)
-    const animate=makeRider(human,paint,r.color,r.id,hero,gear,light)
+    const tilt=group(frame,'压弯')
+    // 发车时仅创建镜头附近的完整模型。第一次驶近后保留骨架，反复超车无需重新上传几何。
+    let bike:ReturnType<typeof makeBike>|undefined, animate:ReturnType<typeof makeRider>|undefined
     const distant=hero?null:mesh(frame,'远景',distantBike(r.color),shader)
     const ground=shadow(parent,1.38,3.31)
     const foot=shadow(parent,.924,1.387)
@@ -121,6 +125,8 @@ export function createActors(scene:Scene,road:Road,light=false){
       }
       patrol?.(state.time,lean,'duty' in current && current.duty==='pursuit'&&!rec,!far&&vehicle.h<.1)
       if(far)return
+      bike??=makeBike(tilt,paint,r.color,hero)
+      animate??=makeRider(human,paint,r.color,r.id,hero,gear,light)
       const spin=-current.wheelDistance/BIKE.radius
       bike.front.rotation.x=bike.rear.rotation.x=spin
       bike.rack.rotation.y=-current.steer*.34
@@ -168,6 +174,7 @@ export function createActors(scene:Scene,road:Road,light=false){
       if(e.target!==undefined)hits.add(e.target)
     })
     supplies.update(state)
+    nitro.update(state)
     const vehicles=state.police.length?[...state.riders,...state.police]:state.riders
     for(const r of vehicles){
       let entry=riders.get(r.id)
@@ -201,6 +208,7 @@ export function createActors(scene:Scene,road:Road,light=false){
     if(disposed)return
     disposed=true
     supplies.dispose()
+    nitro.dispose()
     remove(root)
     for(const geometry of shared)geometry.dispose()
     map.dispose();shader.dispose()

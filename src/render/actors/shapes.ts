@@ -132,8 +132,8 @@ export function group(parent:Object3D,name:string,at:XYZ=[0,0,0]){
   return g
 }
 
-export function mesh(parent:Object3D, name:string, parts:Parts, material:Material){
-  const m=new Mesh(parts.geometry(),material)
+export function mesh(parent:Object3D, name:string, parts:Parts|BufferGeometry, material:Material){
+  const m=new Mesh(parts instanceof Parts?parts.geometry():parts,material)
   m.name=name
   parent.add(m)
   return m

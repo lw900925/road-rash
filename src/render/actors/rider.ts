@@ -40,16 +40,20 @@ export function makeRider(root:Group, material:Material, color:number, id:number
   mesh(body,'骑行服',jacket(color,id,full),material)
   const head=mesh(body,'头盔',helmet(color,full),material)
   head.position.set(0,.66,-.061)
+  // 左右关节各自控制姿态，同一车手的对称部件只生成一份几何。
+  const gloves=glove(color).geometry(), boots=boot(color).geometry()
+  const upper=sleeve(color,true).geometry(), lower=sleeve(color,false).geometry()
+  const thighs=trousers(color,true).geometry(), shins=trousers(color,false).geometry()
   const limbs=signs.map(s=>{
     const label=s<0?'左':'右'
-    const hand=mesh(root,label+'手',glove(color),material)
+    const hand=mesh(root,label+'手',gloves,material)
     const mount=group(hand,label+'道具挂点',[0,0,-.04])
     return {
-      s,hand,mount,foot:mesh(root,label+'脚',boot(color),material),
-      upper:mesh(root,label+'上臂',sleeve(color,true),material),
-      lower:mesh(root,label+'前臂',sleeve(color,false),material),
-      thigh:mesh(root,label+'大腿',trousers(color,true),material),
-      shin:mesh(root,label+'小腿',trousers(color,false),material),
+      s,hand,mount,foot:mesh(root,label+'脚',boots,material),
+      upper:mesh(root,label+'上臂',upper,material),
+      lower:mesh(root,label+'前臂',lower,material),
+      thigh:mesh(root,label+'大腿',thighs,material),
+      shin:mesh(root,label+'小腿',shins,material),
     }
   })
   // 只留住关节的局部变换。车身、车轮、沿道路的根节点和输入继续使用当前快照。
@@ -80,6 +84,7 @@ export function makeRider(root:Group, material:Material, color:number, id:number
       model.rotation.set(1.16,0,.082)
     }
     const progress=action?Math.min(1,action.elapsed/Math.max(action.duration,.001)):0
+    const warning=r.telegraph&&!action&&!recovery?direction:0
     const reach=action ? ease(progress/.31)*(1-ease((progress-.51)/.49)) : 0
     const punch=action?.kind==='short'?reach:0
     const kick=action?.kind==='long'?reach:0
@@ -98,9 +103,9 @@ export function makeRider(root:Group, material:Material, color:number, id:number
     body.position.set(shift*riding-.137*mountArc*swingSide,
       riding*hipY+standing*(.904+.052*Math.abs(swing))+.265*fallen+.178*mountArc+(roll?.49*Math.sin(Math.PI*t):0),
       saddle[2]*riding)
-    body.rotation.set(-bend*riding-.207*standing-.93*fallen+tilt,-.34*direction*punch-.14*swing,
+    body.rotation.set(-bend*riding-.207*standing-.93*fallen+tilt,-.34*direction*punch-.14*swing-.18*warning,
       -weight*.142-.24*direction*punch+.19*kick*direction-.67*fallen, 'YXZ')
-    head.rotation.set(bend*.87*riding+.14*standing,.28*direction*reach-.19*weight,.38*weight)
+    head.rotation.set(bend*.87*riding+.14*standing,.28*direction*reach-.19*weight-.34*warning,.38*weight)
     const anchor=(x:number,y:number,z:number)=>v(x,y,z).applyQuaternion(body.quaternion).add(body.position)
     for(const {s,hand,foot,upper,lower,thigh,shin} of limbs) {
       const shoulder=anchor(s*.2,.422,0), hip=anchor(s*.107,0,.02)
@@ -114,7 +119,7 @@ export function makeRider(root:Group, material:Material, color:number, id:number
         wrist.lerp(shoulder.clone().add(v(s*(item?.535:.592),lift,-.051+.17*sweep)),handReach)
       }
       if(legReach)ankle.lerp(hip.clone().add(v(s*.84,.027,-.089)),legReach)
-      if(r.telegraph===(s<0?'left':'right')&&!action&&!recovery){
+      if(s===warning){
         wrist.add(v(s*.127,.213,.272))
       }
       if(standing){

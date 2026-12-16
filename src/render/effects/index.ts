@@ -83,9 +83,12 @@ export function createEffects(scene:Scene,road:Road,light=false) {
     consume(s.raceId,events,e=>{
       const hit=e.type==='hit'
       const crash=e.type==='crash'
-      if(!hit && !crash && e.type!=='skid' && e.type!=='contact') return
+      const charge=e.type==='nitroPickup' && e.source===PLAYER
+      if(!hit && !crash && !charge && e.type!=='skid' && e.type!=='contact') return
       const burst=hit&&e.point
-      const count=burst ? light?15:30 : crash ? light?16:26 : hit ? 13 : 5
+      const tier=burst?Math.min(2,Math.max(0,(e.combo??1)-1)):0
+      const count=charge ? light?10:18 : burst ? (light?15:30)+tier*(light?3:6) :
+        crash ? light?16:26 : hit ? 13 : 5
       const side=(e.side==='left' ? -1 : 1)*(e.source===PLAYER?1:-1)
       const height=hit ? (e.kind==='long' ? .78 : 1.12) : .22
       if(burst){
@@ -96,18 +99,33 @@ export function createEffects(scene:Scene,road:Road,light=false) {
         const spark=sparks[next++%capacity]
         const t=i*.61803398875%1
         const angle=i*2.4+e.seq
-        spark.start.copy(at)
         spark.born=s.time
+        if(charge){
+          // 青绿短光从车身两侧升起，只表现拾取，不触发氮气尾焰或镜头冲刺。
+          const sign=i%2?1:-1
+          spark.start.copy(center).addScaledVector(right,sign*(.36+t*.36))
+            .addScaledVector(normal,.22+.13*Math.cos(angle)).addScaledVector(forward,.7*Math.sin(angle))
+          spark.axis.copy(normal).multiplyScalar(1+t).addScaledVector(right,sign*(.14+.37*t))
+            .addScaledVector(forward,-.41).normalize()
+          spark.velocity.copy(forward).multiplyScalar(p.speed*.89).addScaledVector(spark.axis,3.3+4.1*t)
+          spark.color=i%3?0x22ffb6:0xcffff4
+          spark.life=.17+t*.16
+          spark.size=.19+t*.37
+          continue
+        }
+        spark.start.copy(at)
         spark.life=(crash ? .42 : .2)*(.65+t*.7)
         spark.color=i%4 ? (i%3===0&&e.item?colors[e.item]:0xff9920) : 0xfff7c5
         if(burst){
           // 长轴在撞击处径向展开。车速只影响粒子中心，避免高速时整团火星指向车尾。
           spark.axis.copy(right).multiplyScalar(Math.cos(angle)).addScaledVector(normal,Math.sin(angle))
             .addScaledVector(forward,.22*Math.cos(i*3)).normalize()
+          // 二连、三连逐级拓宽爆点，沿用同一粒子池，上限不随连击数增长。
+          if(tier && i%4===1)spark.color=tier===1?0xffdc58:0xff4b27
           spark.velocity.copy(forward).multiplyScalar(p.speed*(.85+t*.13))
-            .addScaledVector(spark.axis,1.8+8*t).addScaledVector(up,1.4)
+            .addScaledVector(spark.axis,1.8+(8+tier*1.4)*t).addScaledVector(up,1.4)
           spark.life=.105+t*.151
-          spark.size=.14+t*.34
+          spark.size=(.14+t*.34)*(1+tier*.19)
           continue
         }
         spark.velocity.copy(forward).multiplyScalar(p.speed*(hit ? .77 : .46)-2-t*4)
