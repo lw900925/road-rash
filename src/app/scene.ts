@@ -10,10 +10,11 @@ export function createStage(canvas:HTMLCanvasElement,road:Road) {
   const renderer=new WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'})
   const scene=new Scene()
   const camera=new PerspectiveCamera(58,1,.06,1200)
-  const world=createWorld(scene,road,matchMedia('(pointer: coarse)').matches ? 'light' : 'full')
-  const crew=createActors(scene,road)
+  const light=matchMedia('(pointer: coarse)').matches
+  const world=createWorld(scene,road,light ? 'light' : 'full')
+  const crew=createActors(scene,road,light)
   let rig=createCameraRig(camera,road)
-  let effects=createEffects(scene,road)
+  let effects=createEffects(scene,road,light)
   const intro=initialRace(0,configFor(0))
   intro.riders.length=1
   Object.assign(intro.riders[0],{s:0,d:1.1,lean:-.06})
@@ -36,7 +37,7 @@ export function createStage(canvas:HTMLCanvasElement,road:Road) {
     const menu=s.phase==='ready'
     const view=menu?intro:s
     world.update(view)
-    crew.update(view)
+    crew.update(view,events)
     effects.update(view,events)
     if(menu){
       // 路线上真实的车手和第一段公路，给左侧字标留出空间。
@@ -54,7 +55,7 @@ export function createStage(canvas:HTMLCanvasElement,road:Road) {
   function reset(){
     effects.dispose()
     rig.dispose()
-    effects=createEffects(scene,road)
+    effects=createEffects(scene,road,light)
     camera.fov=58
     camera.updateProjectionMatrix()
     rig=createCameraRig(camera,road)

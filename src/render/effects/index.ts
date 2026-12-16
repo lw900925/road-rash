@@ -3,6 +3,8 @@ import {
   LinearFilter, Matrix4, Mesh, MeshBasicMaterial, Object3D, OctahedronGeometry,
   PlaneGeometry, Vector3, type Scene
 } from 'three'
+import { makeSpeedLines } from './speed'
+import { colors } from '../actors/gear'
 import { feedbackCursor } from '../../audio/feedback'
 import { PLAYER, type RaceEvent, type Road, type Snapshot } from '../../core/types'
 
@@ -10,7 +12,7 @@ const MAX_SPARKS=64
 const axis=new Vector3(0,0,1)
 const up=new Vector3(0,1,0)
 type Spark = {
-  start:Vector3; velocity:Vector3; born:number; life:number; size:number; color:number
+  start:Vector3; velocity:Vector3; axis:Vector3; born:number; life:number; size:number; color:number
 }
 
 function brakeGlow() {
@@ -28,14 +30,16 @@ function brakeGlow() {
   }))
 }
 
-export function createEffects(scene:Scene,road:Road) {
+export function createEffects(scene:Scene,road:Road,light=false) {
+  const speedLines=makeSpeedLines(scene,light)
+  const capacity=light?36:MAX_SPARKS
   const consume=feedbackCursor()
-  const sparks:Spark[]=Array.from({length:MAX_SPARKS},()=>({
-    start:new Vector3(),velocity:new Vector3(),born:-1,life:0,size:0,color:0
+  const sparks:Spark[]=Array.from({length:capacity},()=>({
+    start:new Vector3(),velocity:new Vector3(),axis:new Vector3(),born:-1,life:0,size:0,color:0
   }))
   const trails=new InstancedMesh(new OctahedronGeometry(1),new MeshBasicMaterial({
     transparent:true,depthWrite:false,blending:AdditiveBlending,toneMapped:false
-  }), MAX_SPARKS+32)
+  }), capacity+20)
   trails.name='比赛轨迹'
   trails.count=0
   trails.frustumCulled=false
@@ -80,20 +84,36 @@ export function createEffects(scene:Scene,road:Road) {
       const hit=e.type==='hit'
       const crash=e.type==='crash'
       if(!hit && !crash && e.type!=='skid' && e.type!=='contact') return
-      const count=crash ? 26 : hit ? 13 : 5
+      const burst=hit&&e.point
+      const count=burst ? light?15:30 : crash ? light?16:26 : hit ? 13 : 5
       const side=(e.side==='left' ? -1 : 1)*(e.source===PLAYER?1:-1)
       const height=hit ? (e.kind==='long' ? .78 : 1.12) : .22
+      if(burst){
+        const impact=road.sample(burst.s)
+        at.copy(impact.center).addScaledVector(impact.right,burst.d).addScaledVector(up,burst.h)
+      }else at.copy(center).addScaledVector(right,side*(hit ? .73 : .38)).addScaledVector(up,height)
       for(let i=0;i<count;i++){
-        const spark=sparks[next++%MAX_SPARKS]
+        const spark=sparks[next++%capacity]
         const t=i*.61803398875%1
         const angle=i*2.4+e.seq
-        spark.start.copy(center).addScaledVector(right,side*(hit ? .73 : .38)).addScaledVector(up,height)
+        spark.start.copy(at)
         spark.born=s.time
         spark.life=(crash ? .42 : .2)*(.65+t*.7)
-        spark.color=i%4 ? 0xff9920 : 0xfff7c5
+        spark.color=i%4 ? (i%3===0&&e.item?colors[e.item]:0xff9920) : 0xfff7c5
+        if(burst){
+          // 长轴在撞击处径向展开。车速只影响粒子中心，避免高速时整团火星指向车尾。
+          spark.axis.copy(right).multiplyScalar(Math.cos(angle)).addScaledVector(normal,Math.sin(angle))
+            .addScaledVector(forward,.22*Math.cos(i*3)).normalize()
+          spark.velocity.copy(forward).multiplyScalar(p.speed*(.85+t*.13))
+            .addScaledVector(spark.axis,1.8+8*t).addScaledVector(up,1.4)
+          spark.life=.105+t*.151
+          spark.size=.14+t*.34
+          continue
+        }
         spark.velocity.copy(forward).multiplyScalar(p.speed*(hit ? .77 : .46)-2-t*4)
           .addScaledVector(right,Math.cos(angle)*4+side*1.3)
           .addScaledVector(up,(hit?1:3)+Math.sin(angle)*2.8)
+        spark.axis.copy(spark.velocity)
         spark.size=.085+t*.23
       }
     })
@@ -101,11 +121,12 @@ export function createEffects(scene:Scene,road:Road) {
       const age=s.time-spark.born
       if(age<0||age>=spark.life) continue
       at.copy(spark.start).addScaledVector(spark.velocity,age).addScaledVector(up,-7*age*age)
-      direction.copy(spark.velocity).addScaledVector(up,-14*age).normalize()
+      direction.copy(spark.axis).addScaledVector(up,-5*age).normalize()
       const fade=1-age/spark.life
       draw(at,direction,spark.size*fade,.024*fade,spark.color,fade)
     }
 
+    speedLines.update(s.raceId,s.time,s.phase==='racing'&&!p.recovery&&p.boosting,p.speed)
     if(s.phase==='racing'&&!p.recovery) {
       if(p.brake>.03&&p.h<.05){
         glow.visible=true
@@ -122,7 +143,7 @@ export function createEffects(scene:Scene,road:Road) {
         draw(at,forward,length,.095,0x1382ff,.85)
         draw(at.addScaledVector(forward,length*.2),forward,length*.64,.055,0x8affff)
         // 侧向速度线保持视野中央畅通，位置完全由比赛时间决定。
-        for(let i=0;i<14;i++){
+        for(let i=0;i<(light?6:12);i++){
           const u=(s.time*3.25+i*.381966)%1
           at.copy(center).addScaledVector(right,(i%2?1:-1)*(2.45+i%3*.6))
             .addScaledVector(normal,.42+((i*11)%7)*.26)
@@ -143,6 +164,7 @@ export function createEffects(scene:Scene,road:Road) {
     dispose(){
       if(disposed) return
       disposed=true
+      speedLines.dispose()
       scene.remove(trails,glow)
       trails.dispose()
       trails.geometry.dispose()

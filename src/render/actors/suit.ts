@@ -4,8 +4,15 @@ import { coal, chrome, gold, graphite, ivory, Parts, rubber, signs, visor, type 
 function numbers(p:Parts, id:number) {
   const pattern=['abcdef','bc','abdeg','abcdg','bcfg','acdfg','acdefg','abc','abcdefg','abcdfg']
   const bars=[[-1,2,1,2],[1,2,1,0],[1,0,1,-2],[1,-2,-1,-2],[-1,-2,-1,0],[-1,0,-1,2],[-1,0,1,0]]
-  const number=id===0?7:id===7?8:id
-  for(const [i,digit] of [0,number].entries()){
+  if(id>=100){
+    // 巡逻骑手用盾牌标志，远看也能与参赛车号区分。
+    p.face(0x69ceff,[[-.085,.393,.16],[-.062,.293,.16],[0,.231,.16],[.062,.293,.16],[.085,.393,.16]],1.4)
+    p.box(0x153378,[0,.34,.163],[.122,.024,.007])
+    p.box(ivory,[0,.299,.163],[.079,.012,.007])
+    return
+  }
+  const number=id===0?7:id>=7?id+1:id
+  for(const [i,digit] of [Math.floor(number/10),number%10].entries()){
     for(const part of pattern[digit]){
       const [x1,y1,x2,y2]=bars[part.charCodeAt(0)-97]
       const px=(x:number,y:number):XYZ=>[(i-.5)*.099+x*.031+y*.006,.306+y*.035,.159]
