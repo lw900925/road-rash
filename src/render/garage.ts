@@ -66,14 +66,15 @@ export function createGarage(id:BikeId) {
     turntable.add(shadow)
   }
   return {id,
-    draw(renderer:WebGLRenderer,aspect:number,angle:number){
+    draw(renderer:WebGLRenderer,aspect:number,angle:number,available:number){
       camera.aspect=aspect
-      camera.fov=Math.max(32,2*Math.atan(.53/aspect)*180/Math.PI)
+      // 投影宽度按实际拖动区域计算，窄横屏也要给最长的重机和转向架留足空间。
+      camera.fov=Math.max(32,2*Math.atan(.326/(aspect*available))*180/Math.PI)
       camera.position.set(0,1.51,4.02)
       camera.lookAt(0,.56,0)
       camera.updateProjectionMatrix()
       // 地平线和轮胎保持水平，投影中心移到右侧，左侧给车型表留白。
-      camera.projectionMatrix.elements[8]=-.44
+      camera.projectionMatrix.elements[8]=available-1
       camera.projectionMatrix.elements[9]=.058
       camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
       turntable.rotation.y=angle-1.99

@@ -134,7 +134,7 @@ export function createSelection(view: HTMLElement, preview: Preview | undefined,
       get('.sr-route-note strong').textContent = road.landmarks
       get('.sr-route-note span').textContent = road.feature
       get('.sr-route-note b').textContent = '推荐机车 · ' + bikes[road.recommend].name
-      get('.sr-route-note small').textContent = course === 'long' ? '途中两次拾取扳手的机会，每次耐久最多 +25' : ''
+      get('.sr-route-note small').textContent = course === 'long' ? '两处扳手 · 每次耐久最多 +25' : ''
       get('.sr-bike-note strong').textContent = model.name
       get('.sr-bike-note span').textContent = model.note
       get('.sr-ratings').querySelectorAll('div').forEach((row, i) => {

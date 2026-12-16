@@ -35,7 +35,7 @@ function boot(){
   }
   const originalTitle=document.title
   let road=createRoad()
-  const stage=createStage(canvas,road)
+  const stage=createStage(canvas,road,()=>root.querySelector<HTMLElement>('.sr-spin')?.clientWidth??0)
   let ready=initialRace(0,configFor(1))
   let session:Session|undefined
   let audio:ReturnType<typeof createAudio>|undefined

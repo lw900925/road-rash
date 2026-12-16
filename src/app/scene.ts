@@ -8,7 +8,7 @@ import {createRepairMarkers} from '../render/actors/repair'
 import type {Road, Snapshot, RaceEvent, Selection} from '../core/types'
 import {initialRace, configFor} from '../config/race'
 
-export function createStage(canvas:HTMLCanvasElement,road:Road) {
+export function createStage(canvas:HTMLCanvasElement,road:Road,garageWidth?:()=>number) {
   const renderer=new WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'})
   const scene=new Scene()
   const camera=new PerspectiveCamera(58,1,.06,1200)
@@ -71,7 +71,7 @@ export function createStage(canvas:HTMLCanvasElement,road:Road) {
     if(!width||!height)return
     const menu=s.phase==='ready'
     if(menu&&garage){
-      garage.draw(renderer,camera.aspect,angle)
+      garage.draw(renderer,camera.aspect,angle,(garageWidth?.()||width*.52)/width)
       return
     }
     const view=menu?intro:s
