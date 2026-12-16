@@ -1,8 +1,12 @@
+import { courseLength } from '../../config/catalog'
+import { neon } from '../../config/tracks/neon'
+import { highland } from '../../config/tracks/highland'
+import { snow } from '../../config/tracks/snow'
 import { sunset } from '../../config/tracks/sunset'
 import type { Road, RoadSample, Vec, Selection } from '../types'
 
 export const FIRST_BEND_END = 640
-const LENGTH = 8000
+const LENGTH = courseLength('sunset','quick')
 const zones = [
   [0, '城镇外围'], [1000, '沙漠直道'], [3000, '红岩峡谷'],
   [5000, '山坡长下坡'], [6000, '暮色城镇']
@@ -75,7 +79,7 @@ function buildPath() {
 let path: ReturnType<typeof buildPath> | undefined
 
 export function createRoad(choice:Pick<Selection,'track'|'course'>={track:'sunset',course:'quick'}): Road {
-  if(choice.track!=='sunset')throw new Error('未登记的赛道')
+  if(choice.track!=='sunset')return {neon,highland,snow}[choice.track](choice.course)
   if(choice.course!=='quick')return sunset(choice.course)
   // 路线数据只读，可跨比赛复用。每次采样都返回独立对象。
   const nodes = path ??= buildPath()

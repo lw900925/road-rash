@@ -23,7 +23,7 @@ interface BikeSpec extends BikeGeometry {
 }
 const origin={x:0,y:0,z:0}
 export const bikes:Record<BikeId,BikeSpec> = {
-  flame:{id:'flame',name:'烈焰街车',color:0xff4524,ratings:[75,75,75,75,75],note:'出弯稳定，直道冲刺表现均衡',wheelbase:1.45,radius:.33,width:.76,length:2.12,height:1.55,origin},
+  flame:{id:'flame',name:'烈焰街车',color:0xff4524,ratings:[75,75,75,75,75],note:'出弯稳定，极速与耐撞均无特长',wheelbase:1.45,radius:.33,width:.76,length:2.12,height:1.55,origin},
   storm:{id:'storm',name:'暴风重机',color:0xf6a329,ratings:[65,60,60,100,75],note:'耐撞、争位稳，起步和换向偏慢',wheelbase:1.63,radius:.34,width:.84,length:2.32,height:1.51,origin},
   shadow:{id:'shadow',name:'影刃超跑',color:0x7b60ed,ratings:[100,90,65,45,95],note:'极速和冲刺出色，碰撞代价高',wheelbase:1.4,radius:.32,width:.71,length:2.06,height:1.43,origin},
   eagle:{id:'eagle',name:'山鹰越野',color:0x8ace36,ratings:[65,80,95,70,60],note:'换向灵敏，落地稳，长直道吃亏',wheelbase:1.49,radius:.37,width:.79,length:2.24,height:1.68,origin},

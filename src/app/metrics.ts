@@ -1,4 +1,4 @@
-import type {RaceEvent, Snapshot} from '../core/types'
+import type {RaceEvent, Snapshot, RoadSample} from '../core/types'
 
 export function stats(samples:number[]){
   const a=samples.slice().sort((l,r)=>l-r)
@@ -20,6 +20,7 @@ export class Metrics {
   private ahead=new Set<number>()
   private sampleTime=0
   private scenes={
+    wet:[] as number[],ice:[] as number[],landing:[] as number[],tunnel:[] as number[],weather:[] as number[],
     grid:[] as number[],traffic:[] as number[],pursuit:[] as number[],
     threeStars:[] as number[],action:[] as number[],recovery:[] as number[]
   }
@@ -35,7 +36,7 @@ export class Metrics {
     if(dt<=0)return
     // 滑行车与步末冲过终点的预测位置都不等于正式竞速进度。
     const distance=p.finishTime!==null?s.config.length:p.recovery?.start.s??p.s
-    const part=this.parts[distance<2400?0:distance<5600?1:2]
+    const part=this.parts[distance<s.config.length*.3?0:distance<s.config.length*.7?1:2]
     const near=new Set<number>()
     let leader=-Infinity
     for(const r of s.riders){
@@ -77,11 +78,17 @@ export class Metrics {
   }
 
   /** 绘制帧与模拟步分开计数，性能统计不参与比赛判定。 */
-  sample(s:Snapshot,ms:number,events:readonly RaceEvent[]=[]){
+  sample(s:Snapshot,ms:number,events:readonly RaceEvent[]=[],lane?:RoadSample){
     if(s.time>this.sampleTime)this.observe(s)
     if(ms>0){
       const frames=s.time<5 ? this.warmup : this.times
       frames.push(ms)
+      if(lane){
+        if(lane.surface==='wet'||lane.surface==='ice')this.scenes[lane.surface].push(ms)
+        if(lane.landing)this.scenes.landing.push(ms)
+        if(lane.tunnel)this.scenes.tunnel.push(ms)
+        if(lane.weather)this.scenes.weather.push(ms)
+      }
       if(s.time<5)this.scenes.grid.push(ms)
       if(s.traffic.some(v=>Math.abs(v.s-s.riders[0].s)<50))this.scenes.traffic.push(ms)
       if(s.police.some(v=>v.duty==='pursuit'))this.scenes.pursuit.push(ms)

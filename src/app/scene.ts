@@ -3,7 +3,9 @@ import {createActors} from '../render/actors'
 import {createCameraRig} from '../render/camera'
 import {createWorld} from '../render/world'
 import {createEffects} from '../render/effects'
-import type {Road, Snapshot, RaceEvent} from '../core/types'
+import {createGarage} from '../render/garage'
+import {createRepairMarkers} from '../render/actors/repair'
+import type {Road, Snapshot, RaceEvent, Selection} from '../core/types'
 import {initialRace, configFor} from '../config/race'
 
 export function createStage(canvas:HTMLCanvasElement,road:Road) {
@@ -11,13 +13,46 @@ export function createStage(canvas:HTMLCanvasElement,road:Road) {
   const scene=new Scene()
   const camera=new PerspectiveCamera(58,1,.06,1200)
   const light=matchMedia('(pointer: coarse)').matches
-  const world=createWorld(scene,road,light ? 'light' : 'full')
-  const crew=createActors(scene,road,light)
+  const quality=light?'light':'full'
+  let world=createWorld(scene,road,quality)
+  let crew=createActors(scene,road,light)
+  let repairs=createRepairMarkers(scene,road)
   let rig=createCameraRig(camera,road)
   let effects=createEffects(scene,road,light)
-  const intro=initialRace(0,configFor(0))
-  intro.riders.length=1
-  Object.assign(intro.riders[0],{s:0,d:1.1,lean:-.06})
+  let garage:ReturnType<typeof createGarage>|undefined
+  let angle=0, page:'home'|'tracks'|'garage'='home'
+  let intro=initialRace(0,configFor(0))
+  function disposeRoad(){
+    effects.dispose();rig.dispose();crew.dispose();repairs.dispose();world.dispose()
+  }
+  function preview(next:Road,choice:Selection,screen:typeof page,spin:number){
+    if(road!==next){
+      disposeRoad()
+      road=next
+      world=createWorld(scene,road,quality)
+      crew=createActors(scene,road,light)
+      repairs=createRepairMarkers(scene,road)
+      rig=createCameraRig(camera,road)
+      effects=createEffects(scene,road,light)
+    }
+    if(garage && (screen!=='garage' || garage.id!==choice.bike)){
+      garage.dispose()
+      garage=undefined
+    }
+    page=screen
+    if(page==='garage'){
+      garage??=createGarage(choice.bike)
+      angle=spin
+      return
+    }
+    intro=initialRace(0,configFor(0,'standard',true,choice))
+    intro.riders.length=1
+    // 选路时从真实赛段取景，镜头移到车手前方，避免车身被说明栏切断。
+    const landmark={sunset:'红岩峡谷',highland:'峡谷桥',snow:'山脚林地',neon:'滨水大道'}[choice.track]
+    const entry=road.landmarks?.find(m=>m.zone===landmark)?.s??0
+    const meters=page==='tracks'?entry+(choice.track==='neon'?10:46):0
+    Object.assign(intro.riders[0],{s:meters,d:1.1,lean:-.06})
+  }
   let width=0,height=0,density=1
   let slow=0
   function resize(){
@@ -35,15 +70,29 @@ export function createStage(canvas:HTMLCanvasElement,road:Road) {
     if(width!==canvas.clientWidth||height!==canvas.clientHeight)resize()
     if(!width||!height)return
     const menu=s.phase==='ready'
+    if(menu&&garage){
+      garage.draw(renderer,camera.aspect,angle)
+      return
+    }
     const view=menu?intro:s
     world.update(view)
     crew.update(view,events)
     effects.update(view,events)
+    repairs.update(view)
     if(menu){
       // 路线上真实的车手和第一段公路，给左侧字标留出空间。
       camera.fov=Math.max(40,2*Math.atan(.50/camera.aspect)*180/Math.PI)
-      camera.position.set(-.65,.91,3.54)
-      camera.lookAt(.04,.91,0)
+      if(page==='tracks'){
+        const here=road.sample(view.riders[0].s+4), ahead=road.sample(here.s+32)
+        camera.position.copy(here.center).addScaledVector(here.right,-1.54)
+        camera.position.y+=3.4
+        const side=road.track==='neon'?-24:-9
+        camera.lookAt(ahead.center.x+side*ahead.right.x,ahead.center.y+(road.track==='neon'?6:2.7),
+          ahead.center.z+side*ahead.right.z)
+      }else{
+        camera.position.set(-.65,.91,3.54)
+        camera.lookAt(.04,.91,0)
+      }
       camera.updateProjectionMatrix()
     }else rig.update(view,Math.min(dt,.065))
     renderer.render(scene,camera)
@@ -53,6 +102,9 @@ export function createStage(canvas:HTMLCanvasElement,road:Road) {
     }
   }
   function reset(){
+    // 完赛直接重开时不会先画首页。释放上局驶近过的对手骨架和道具，再按新发车位加载。
+    crew.dispose()
+    crew=createActors(scene,road,light)
     effects.dispose()
     rig.dispose()
     effects=createEffects(scene,road,light)
@@ -61,9 +113,9 @@ export function createStage(canvas:HTMLCanvasElement,road:Road) {
     rig=createCameraRig(camera,road)
     slow=0
   }
-  return {draw,reset,resize,
-    info:()=>({...renderer.info.memory,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,
+  return {draw,reset,resize,preview,
+    info:()=>({quality,blocks:world.stats().blocks,...renderer.info.memory,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,
       width:canvas.width,height:canvas.height}),
-    dispose(){effects.dispose();rig.dispose();crew.dispose();world.dispose();renderer.dispose()}
+    dispose(){garage?.dispose();disposeRoad();renderer.dispose()}
   }
 }

@@ -18,7 +18,7 @@ export function createWorld(scene:Scene,road:Road,quality:'full'|'light'='full')
   const detailed=quality==='full'
   const climate=createClimate(root,scene,road,detailed)
   scene.add(root)
-  const noise=noiseMap(),atlas=signTexture()
+  const noise=noiseMap(),atlas=signTexture(track,road.length)
   const removeSky=addSky(root,noise,climate.air,track)
   const asphalt=makeSurfaceMaterial(noise,climate.air,road)
   const props=propMaterial(atlas,climate.air)

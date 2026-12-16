@@ -1,6 +1,12 @@
 import type { Road } from '../../core/types'
 import { Batch } from './batch'
 
+import {decorate as neon} from './neon'
+import {decorate as highland} from './highland'
+import {decorate as snow} from './snow'
+
+const decorate={neon,highland,snow}
+const colors={sunset:0xec482e,neon:0xea3494,highland:0xe55c1c,snow:0x1683bd}
 const TAU=Math.PI*2
 
 function randomSequence(seed:number){
@@ -143,51 +149,116 @@ function marker(b:Batch,road:Road,s:number,side:number,tile:number,w=3.2,h=1.56)
   b.panel(d,1.78,.12,w,h,tile)
 }
 
+function railway(b:Batch) {
+  for(const d of [-44,-26,-13,13,26,44]){
+    b.box(d,-4,0,1.8,10,3.3,0x624456)
+    b.box(d,5.7,0,4,.75,4,0x8a6060)
+  }
+  b.box(0,6.4,0,128,1.12,4.3,0x6a4451)
+  b.box(0,7.35,2.21,128,.16,.1,0xffbb68)
+  for(let i=-6;i<=6;i++){
+    const x=i*9.6
+    b.box(x,8.21,0,9.25,3.52,3.3,[0xd45932,0x376874,0xc98c43][(i+6)%3])
+    b.box(x,7.92,0,9.57,.36,3.47,0x513645)
+    for(const side of [-1,1])b.box(x+side*3,7.5,0,2.1,.6,2.42,0x282031)
+    for(let j=-4;j<=4;j++)b.box(x+j,8.34,1.65,.12,3.25,.11,0x935042)
+  }
+}
+
+function station(b:Batch,side:number) {
+  const x=side*21
+  b.box(x,-.48,0,22,.5,29,0x775753)
+  b.box(x,5.7,0,17,.73,22,0xbe3725)
+  b.box(x,5.84,0,17.2,.19,22.2,0xffcd66)
+  for(const k of [-1,1])for(const z of [-8,0,8]){
+    b.box(x+5*k,-.4,z,.5,6.18,.5,0xeac18f)
+    b.box(x+5*k,0,z,1.05,2.3,1.4,0xd13727)
+    b.box(x+5*k,1.3,z,1.1,.78,1.48,0x462038)
+  }
+  b.panel(x,4.03,11.21,6.68,3.33,7)
+}
+
 export function scenery(road:Road, start:number, end:number, detailed:boolean) {
   const b=new Batch()
   const random=randomSequence(start)
+  const theme=road.track??'sunset',original=theme==='sunset'&&road.length===8000
   for(let s=start;s<end;s+=4) {
     const sample=road.sample(s)
-    const canyon=s>=2930 && s<5050
-    const city=s>=6000
-    const urban=s<820 || city
     b.at(sample)
-    for (const side of [-1,1]) {
-      const edge=sample.width*.5+sample.shoulder
-      if(canyon||Math.abs(sample.curvature)>.0008||s>=5000&&s<6000||s>7600||s<140){
-        rail(b,road,s,side)
-      } else if(s%12===0)post(b,side*edge,0xe8c689)
-      if (s%24===0 && Math.abs(sample.curvature)>.00245 && Math.sign(sample.curvature)!==side){
-        marker(b,road,s,side,side<0?2:3,2.2,1.32)
+    if(theme==='sunset'){
+      const canyon=original?s>=2930 && s<5050:sample.zone==='红岩峡谷'
+      const city=original?s>=6000:sample.zone==='暮色城镇'
+      const urban=s<820 || city
+      const downhill=original?s>=5000&&s<6000:sample.zone==='山坡长下坡'
+      if(sample.zone==='服务区与铁路桥'){
+        if(s===11700||s===13940)railway(b)
+        if(s===11600||s===13320||s===14600)station(b,s===13320?-1:1)
       }
-      if(s%40===0 && side===-1 && !canyon)utilityPole(b,road,s,side)
-      if(s%40===0 && side===1 && !city && s>360)utilityPole(b,road,s,side)
-      if (s%24===0 && city){
-        const d=side*(edge+1.3)
-        b.box(d,-.45,0,.16,8,.16,0x3c2c3b)
-        b.box(d-side*1.32,7.41,0,2.75,.13,.19,0x4b3a43)
-        b.box(d-side*2.48,7.26,0,1.1,.15,.54,0xffec9e)
-      }
-      if((s+side*12)%24===0 && (!urban || s>60)){
-        const d=side*(edge+5+random()*4)
-        if(city||s<750)palm(b,d,7+random()*5,random)
-        else if(!canyon)cactus(b,d,3+random()*3)
-      }
-      if(s%40===0&&city) town(b,side*(26+random()*13),random)
-      if(s%80===0&&city) town(b,side*(58+random()*19),random)
-      if(s%80===0&&s>100&&s<740)motel(b,side*(28+random()*22))
-      if ((s%24===0&&canyon) || (s%80===0&&!city)) {
-        const x=canyon?24+random()*10:60+random()*32
-        const height=canyon?20+random()*21:10+random()*19
-        mesa(b,side*x,canyon?9+random()*4:12+random()*25,height,random)
-      }
-      if (s%8===0&& detailed) {
-        const seed=randomSequence(s*2+side)
-        const d=side*(edge+1.95+seed()*8.04)
-        for(let j=0;j<3;j++){
-          const w=.32+seed()*.61
-          b.box(d+seed()*1.78,-.3,seed()*1.42,w,.48+.33*seed(),w,seed()>.5?0x784233:0x676136)
+      for (const side of [-1,1]) {
+        const edge=sample.width*.5+sample.shoulder
+        if(canyon||Math.abs(sample.curvature)>.0008||downhill||s>road.length-400||s<140){
+          rail(b,road,s,side)
+        } else if(s%12===0)post(b,side*edge,0xe8c689)
+        if (original && s%24===0 && Math.abs(sample.curvature)>.00245 && Math.sign(sample.curvature)!==side){
+          marker(b,road,s,side,side<0?2:3,2.2,1.32)
         }
+        if(s%40===0 && side===-1 && !canyon)utilityPole(b,road,s,side)
+        if(s%40===0 && side===1 && !city && s>360)utilityPole(b,road,s,side)
+        if (s%24===0 && city){
+          const d=side*(edge+1.3)
+          b.box(d,-.45,0,.16,8,.16,0x3c2c3b)
+          b.box(d-side*1.32,7.41,0,2.75,.13,.19,0x4b3a43)
+          b.box(d-side*2.48,7.26,0,1.1,.15,.54,0xffec9e)
+        }
+        if((s+side*12)%24===0 && (!urban || s>60)){
+          const d=side*(edge+5+random()*4)
+          if(city||s<750)palm(b,d,7+random()*5,random)
+          else if(!canyon)cactus(b,d,3+random()*3)
+        }
+        if(s%40===0&&city) town(b,side*(26+random()*13),random)
+        if(s%80===0&&city) town(b,side*(58+random()*19),random)
+        if(s%80===0&&s>100&&s<740)motel(b,side*(28+random()*22))
+        if ((s%24===0&&canyon) || (s%80===0&&!city)) {
+          const x=canyon?24+random()*10:60+random()*32
+          const height=canyon?20+random()*21:10+random()*19
+          mesa(b,side*x,canyon?9+random()*4:12+random()*25,height,random)
+        }
+        if (s%8===0&& detailed) {
+          const seed=randomSequence(s*2+side)
+          const d=side*(edge+1.95+seed()*8.04)
+          for(let j=0;j<3;j++){
+            const w=.32+seed()*.61
+            b.box(d+seed()*1.78,-.3,seed()*1.42,w,.48+.33*seed(),w,seed()>.5?0x784233:0x676136)
+          }
+        }
+      }
+      if(s===32){
+        motel(b,23)
+        palm(b,16.1,9,random);palm(b,28.5,10.3,random)
+        cactus(b,-14.96,5)
+      }
+      if(original){
+        if(s===60||s===440||s===1780||s===5640)marker(b,road,s,-1,7,5.1,3.3)
+        if(s===68||s===1120||s===2512||s===2880)marker(b,road,s,1,4,5.6,2.7)
+        if(s===5400||s===5892||s===6600||s===7200)marker(b,road,s,1,6,5,2.65)
+      }
+    }else{
+      decorate[theme](b,road,s,detailed,random)
+      b.at(sample)
+    }
+    if(!original){
+      if(s%24===0){
+        const turn=road.sample(s+80).curvature
+        if(Math.abs(turn)>.0022 || sample.tunnel && Math.abs(turn)>.00125){
+          const side=turn>0?-1:1, tile=side<0?2:3
+          if(sample.tunnel)b.panel(side*(sample.width/2+sample.shoulder+.5),1.8,0,1.55,.96,tile)
+          else marker(b,road,s,side,tile,2.2,1.32)
+        }
+      }
+      if(s===60)marker(b,road,s,-1,7,4.4,2.2)
+      if(s===88)marker(b,road,s,1,0,5.2,2.6)
+      if(!sample.tunnel&&road.landmarks?.some(m=>m.s>=s+100 && m.s<s+104)){
+        marker(b,road,s,1,s<road.length*.55?4:6,4,2)
       }
     }
     if(s>=0&&s%12===0&&s<48){
@@ -198,20 +269,13 @@ export function scenery(road:Road, start:number, end:number, detailed:boolean) {
         b.panel(x+.63*side,2.36,.062,1.24,2.38,1)
       }
     }
-    if(s===32){
-      motel(b,23)
-      palm(b,16.1,9,random);palm(b,28.5,10.3,random)
-      cactus(b,-14.96,5)
-    }
-    if(s===60||s===440||s===1780||s===5640)marker(b,road,s,-1,7,5.1,3.3)
-    if(s===68||s===1120||s===2512||s===2880)marker(b,road,s,1,4,5.6,2.7)
-    if(s===5400||s===5892||s===6600||s===7200)marker(b,road,s,1,6,5,2.65)
-    if(s===8000){
-      for(const side of [-1,1])b.box(side*9.22,-.62,0,.65,9.37,1.24,0xec482e)
-      b.box(0,6.1,0,19.13,2.64,1,0xd1362a)
+    if(s===road.length){
+      const post=original?9.22:sample.width/2+sample.shoulder+.35, w=(2*post+.44)/32
+      for(const side of [-1,1])b.box(side*post,-.62,0,.65,9.37,1.24,colors[theme])
+      b.box(0,6.1,0,post*2+.69,2.64,1,theme==='sunset'?0xd1362a:colors[theme])
       b.panel(0,5.67,.58,9.16,3.63,5)
       for(let i=-16;i<16;i++)for(let j=0;j<2;j++){
-        b.box((i+.5)*.59,4.98+j*.55,0,.59,.55,.84,(i+j)%2?0xffe3ba:0x352739)
+        b.box((i+.5)*w,4.98+j*.55,0,w,.55,.84,(i+j)%2?0xffe3ba:0x352739)
       }
     }
   }

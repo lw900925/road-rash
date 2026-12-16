@@ -36,7 +36,7 @@ const defaults=(seg:Segment)=>({
   sight:seg.sight??425,pressure:seg.pressure??1,weather:seg.weather??0
 })
 
-/** 装配时一次性检查，错误带上路段和实际里程。旧赛道也使用同一积分与采样。 */
+/** 装配时一次性检查，错误带上路段和实际里程。夕阳 8 公里保留原采样器。 */
 export function buildRoad(track:TrackId, course:Course, segments:readonly Segment[], firstBendEnd=640):Road {
   const length=courseLength(track,course)
   const landmarks:{s:number;zone:string}[]=[]
@@ -111,7 +111,8 @@ export function buildRoad(track:TrackId, course:Course, segments:readonly Segmen
       const u=Math.min(1,Math.max(0,t)), j=s>=length?length:i
       const f=(arr:Float64Array)=>blend(arr[i],arr[i+1],u)
       const h=f(angle),g=f(slope),k=f(bend),c=Math.cos(g),rightX=Math.cos(h),rightZ=Math.sin(h)
-      const b=t*t*.5,a=t-b
+      // 两端按端点切线外推，避免起点后方与终点远景把最后一米的坡度变化放大。
+      const b=u*u*.5+Math.max(0,t-1),a=t-b
       const id=section[j],seg=segments[id],traction=f(friction)
       return {s,zone:seg.zone,section:id,heading:h,slope:g,curvature:k,width:f(width),shoulder:f(shoulder),
         center:{x:x[i]+a*fx[i]+b*fx[i+1],y:y[i]+a*fy[i]+b*fy[i+1],z:z[i]+a*fz[i]+b*fz[i+1]},
@@ -131,13 +132,8 @@ export function buildRoad(track:TrackId, course:Course, segments:readonly Segmen
         }
         return true
       }
-      let chosen=0
-      for(let offset=0;offset<=1900&&!chosen;offset+=5){
-        if(safe(aim+offset))chosen=aim+offset
-        else if(safe(aim-offset))chosen=aim-offset
-      }
-      if(!chosen)throw new Error(track+' '+aim+' 米附近没有安全维修直路')
-      repairs.push({id:40000+fraction,s:chosen,d:(fraction===1?1:-1)*(width[chosen]/2-2.25)})
+      if(!safe(aim))throw new Error(track+' '+aim+' 米扳手必须位于安全直路')
+      repairs.push({id:40000+fraction,s:aim,d:(fraction===1?1:-1)*(width[aim]/2-2.25)})
     }
   }
   return road
