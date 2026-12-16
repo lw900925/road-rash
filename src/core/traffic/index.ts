@@ -1,68 +1,95 @@
 import { FIRST_BEND_END } from '../road'
 import { DT, type RaceState, type Road, type TrafficState } from '../types'
+import { hasRoute, LANE_FRACTION } from './route'
 
-// 远雾在约 465 米处遮住路面，车辆在更远处加入。本阶段社会车不变道，留出中央两车道。
-const VISIBLE = 480
-const LANE_FRACTION = .367
-const colors = [0xd9d5c3, 0x61a8a9, 0xe68d45, 0xb84d45, 0x48769b, 0xd7c489]
+export { createPasses } from './passes'
 
-function random(state:RaceState) {
-  const next = (Math.imul(state.random.traffic, 1664525) + 1013904223) >>> 0
-  state.random.traffic = next
-  return next / 4294967296
+// 车辆在远雾外入场。外侧行驶线随道路收放，保留中间的通行空间。
+const VISIBLE=480
+const colors=[0xd9d5c3,0x61a8a9,0xe68d45,0xb84d45,0x48769b,0xd7c489]
+const models={
+  sedan:{width:1.86,height:1.43,length:4.55,pace:23},
+  pickup:{width:2.04,height:1.78,length:5.1,pace:20},
+  truck:{width:2.46,height:3.35,length:8.4,pace:16}
+}
+const density={
+  casual:{space:260,truck:.12,cap:5},
+  standard:{space:165,truck:.24,cap:8},
+  challenge:{space:105,truck:.33,cap:10}
 }
 
-/** 在预计相遇前预留横移时间。外车道固定，整段中央的通行宽度都有下界。 */
-function canJoin(state:RaceState, road:Road, car:TrafficState) {
-  const p = state.riders[0]
-  if (p.recovery || p.protection > 0 || car.s > road.length - 70) return false
-  if (state.riders.some(r => r.finishTime === null && Math.abs(r.s-car.s) < 100)) return false
-  if (state.traffic.some(c => Math.abs(c.s-car.s) < 85)) return false
-  const approach = Math.max(36, p.speed) - car.speed
-  const meetIn = (car.s-p.s)/approach
-  const meetAt = car.s + car.speed*meetIn
-  if (meetAt < FIRST_BEND_END + 80 || meetAt > road.length - 100) return false
-  const lane = road.sample(car.s)
-  if (!lane.safe || Math.abs(lane.curvature) > .0035) return false
-  for (let s = meetAt-100; s <= meetAt+50; s+=15) {
-    const point = road.sample(s)
-    const middle = point.width*LANE_FRACTION - car.width/2
-    if (!point.safe || Math.abs(point.curvature) > .0038 || middle < 3) return false
-    // 即使从路肩起步，也须能在接触前横移到无社会车的走廊。
-    if (Math.abs(p.d) > middle - .75 + Math.max(0,meetIn-1)*2) return false
+function random(state:RaceState) {
+  const next=(Math.imul(state.random.traffic,1664525)+1013904223)>>>0
+  state.random.traffic=next
+  return next/4294967296
+}
+
+function canJoin(state:RaceState,road:Road,car:TrafficState) {
+  const p=state.riders[0]
+  if(car.s>road.length-70 || state.traffic.some(c=>Math.abs(c.s-car.s)<75)) return false
+  const lane=road.sample(car.s)
+  if(!lane.safe || Math.abs(lane.curvature)>.0035) return false
+  const bikes=[...state.riders,...state.police]
+  if(bikes.some(r=>!r.retired && r.finishTime===null && Math.abs(r.s-car.s)<Math.max(70,(r.speed-car.speed)*1.5))) return false
+
+  // 起步/减速时按恢复巡航后的位置预测。遇到坡顶、盲弯和高压追捕组合就延后生成。
+  const speed=Math.max(44,p.speed)
+  const meetIn=(car.s-p.s)/(speed-car.speed)
+  const meetAt=p.s+speed*meetIn
+  if(meetAt<FIRST_BEND_END+80 || meetAt>road.length-100) return false
+  const pressure=state.police.some(r=>r.duty==='pursuit' && Math.abs(r.s-p.s)<65)
+  for(let s=meetAt-105;s<=meetAt+60;s+=15) {
+    const point=road.sample(s)
+    if(!point.safe || Math.abs(point.curvature)>(pressure?.0025:.0038) ||
+       point.width*LANE_FRACTION-car.width/2<3) return false
   }
-  return true
+  return hasRoute(state,road,car,speed,meetIn+1)
+}
+
+/** 同向车辆靠近慢车时提前降速，避免车速差造成追尾或车身相穿。 */
+function advanceCars(state:RaceState,road:Road) {
+  for(const car of state.traffic) {
+    const sign=Math.sign(car.speed)
+    for(const front of state.traffic) {
+      const gap=sign*(front.s-car.s)-(car.length+front.length)/2
+      if(sign*front.speed<=0 || gap<0) continue
+      const closing=sign*(car.speed-front.speed)
+      if(closing>0 && gap<14+closing*2) {
+        car.speed-=sign*Math.min(closing,6*DT)
+      }
+    }
+  }
+  for(const car of state.traffic) {
+    car.s+=car.speed*DT
+    car.d=Math.sign(car.speed)*road.sample(car.s).width*LANE_FRACTION
+  }
+  state.traffic=state.traffic.filter(c=>c.s>state.riders[0].s-120 && c.s<road.length+VISIBLE)
 }
 
 export function createTraffic(road:Road) {
-  let id = 1000
-  let next = 0
+  let id=1000, next=0
   return (state:RaceState) => {
-    if (state.phase !== 'racing') return
-    const player = state.riders[0]
-    for (const car of state.traffic) {
-      car.s += car.speed * DT
-      car.d = Math.sign(car.speed) * road.sample(car.s).width * LANE_FRACTION
+    if(state.phase!=='racing') return
+    advanceCars(state,road)
+    const p=state.riders[0], profile=density[state.config.difficulty]
+    if(p.s<next || p.recovery || p.protection || state.traffic.length>=profile.cap) return
+    const roll=random(state)
+    const kind=roll<profile.truck ? 'truck' : roll<profile.truck+.30 ? 'pickup' : 'sedan'
+    const {width,length,height,pace}=models[kind]
+    const sign=id%2===0 ? 1 : -1
+    const speed=sign*(pace+(sign<0?3:0)+3*(random(state)-.5))
+    const s=p.s+VISIBLE+70
+    const car:TrafficState={
+      id,s,speed,d:sign*road.sample(s).width*LANE_FRACTION,h:0,yaw:0,
+      kind,width,length,height,color:colors[Math.floor(random(state)*colors.length)]
     }
-    state.traffic = state.traffic.filter(c => c.s > player.s-120 && c.s < road.length+VISIBLE)
-    if (player.s < next || state.traffic.length >= 8) return
-
-    // 同向车与对向车轮流进入。相同流向采用同一速度，避免慢车在视野外相互穿过。
-    const speed = id%2 === 0 ? 20 : -24
-    const s = player.s + VISIBLE + 70
-    const pickup = random(state) < .35
-    const car:TrafficState = {
-      id, s, speed, d:Math.sign(speed)*road.sample(s).width*LANE_FRACTION, h:0, yaw:0,
-      kind:pickup ? 'pickup':'sedan', width:pickup ? 2.04:1.86,
-      height:pickup ? 1.78:1.43, length:pickup ? 5.1:4.55,
-      color:colors[Math.floor(random(state)*colors.length)]
-    }
-    if (!canJoin(state, road, car)) {
-      next = player.s + 28
+    if(!canJoin(state,road,car)) {
+      next=p.s+28
       return
     }
     state.traffic.push(car)
     id++
-    next = player.s + 225 + 130*random(state)
+    const chasing=state.police.some(r=>r.duty==='pursuit' && Math.abs(r.s-p.s)<65)
+    next=p.s+profile.space+90*random(state)+(chasing?95:0)
   }
 }
