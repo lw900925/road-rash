@@ -128,6 +128,7 @@ export function synthesize(ctx:BaseAudioContext, cue:Cue) {
     case 'batHit':return impact(ctx,67,.33,.98,.6)
     case 'batonHit':return impact(ctx,226,.16,.88,1.04)
     case 'chainHit':return metallic(ctx,true)
+    case 'nitroPickup':return chime(ctx,[[0,522],[.045,784,.8],[.09,1318,.65]],13)
     case 'pickup':return chime(ctx,[[0,740],[.063,1109,.8]],14)
     case 'counter':return chime(ctx,[[0,659],[.06,988],[.115,1319,.7]],12)
     case 'counterMiss':return chime(ctx,[[0,392,.75],[.062,294,.55]],18)

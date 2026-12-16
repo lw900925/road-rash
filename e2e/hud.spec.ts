@@ -52,7 +52,7 @@ async function fixture(page: Page) {
         const s = initialRace(++id, configFor(42, 'challenge'))
         s.phase = 'finished'
         s.result = {raceId:id, reason, rank:reason === 'finish' ? 15 : null, time:243.05,
-          knockdowns:3, nearMisses:9, maxStars:2, hits:72, crashes:2, maxSpeed:71,
+          bestCombo:3, policeKnockdowns:1, knockdowns:3, nearMisses:9, maxStars:2, hits:72, crashes:2, maxSpeed:71,
           distance:reason === 'finish' ? 8000 : 7234, retirements:[{id:1, reason:'broken'}]}
         view(false)
         hud.update(s, mobile)

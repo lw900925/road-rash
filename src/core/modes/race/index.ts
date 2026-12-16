@@ -50,6 +50,7 @@ function end(s: RaceState, reason: Result['reason']) {
   s.result = Object.freeze({
     raceId: s.raceId, reason, rank: reason === 'finish' ? p.rank : null, time: s.time,
     distance: reason === 'finish' ? s.config.length : Math.max(0, Math.min(progress(p), s.config.length)),
+    bestCombo: p.bestCombo, policeKnockdowns: p.policeKnockdowns,
     knockdowns: p.knockdowns, nearMisses: p.nearMisses, maxStars: s.pursuit.maxStars,
     retirements: Object.freeze(retirements), hits: p.hits, crashes: p.crashes, maxSpeed: p.maxSpeed
   })
