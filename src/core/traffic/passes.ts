@@ -1,4 +1,4 @@
-import { BIKE } from '../../config/race'
+import { bikes } from '../../config/catalog'
 import { PLAYER, type Contact, type Emit, type RaceState, type RiderState, type Scheduled, type TrafficState } from '../types'
 
 type Passage = {
@@ -10,11 +10,12 @@ const eligible = (p:RiderState) => !p.recovery && !p.retired && !p.protection &&
 
 // 转向时机车在道路纵、横两轴的投影会变化，车尾分离时刻要用步初和步末各自的尺寸。
 function projection(p:RiderState, car:TrafficState) {
+  const bike=bikes[p.bike]
   const pc=Math.abs(Math.cos(p.yaw)), ps=Math.abs(Math.sin(p.yaw))
   const cc=Math.abs(Math.cos(car.yaw)), cs=Math.abs(Math.sin(car.yaw))
   return {
-    along:(pc*BIKE.length+ps*BIKE.width+cc*car.length+cs*car.width)/2,
-    across:(pc*BIKE.width+ps*BIKE.length+cc*car.width+cs*car.length)/2
+    along:(pc*bike.length+ps*bike.width+cc*car.length+cs*car.width)/2,
+    across:(pc*bike.width+ps*bike.length+cc*car.width+cs*car.length)/2
   }
 }
 
@@ -23,13 +24,13 @@ export function createPasses() {
   const passages = new Map<number,Passage>()
   return (s:RaceState, before:RiderState[], previousTraffic:TrafficState[], contacts:Contact[], emit:Emit):Scheduled[] => {
     const scheduled:Scheduled[]=[]
-    const p=s.riders[PLAYER], prev=before[PLAYER]
+    const p=s.riders[PLAYER], prev=before[PLAYER], bike=bikes[p.bike]
     for(const id of passages.keys()) if(!s.traffic.some(c=>c.id===id)) passages.delete(id)
     for(const car of s.traffic) {
       const old=previousTraffic.find(c=>c.id===car.id)
       if(!old) continue
       const from=old.s-prev.s, to=car.s-p.s
-      const radius=(car.length+car.width+BIKE.length+BIKE.width)/2
+      const radius=(car.length+car.width+bike.length+bike.width)/2
       if(Math.min(from,to)>radius || Math.max(from,to)<-radius) continue
       const start=projection(prev,old), end=projection(p,car)
       const front0=from-start.along, front1=to-end.along
@@ -59,7 +60,7 @@ export function createPasses() {
       if(from>0 && to<=0) {
         const t=from/(from-to)
         const dh=lerp(prev.h-old.h,p.h-car.h,t)
-        pass.crossed=lerp(prev.speed,p.speed,t)>=25 && dh<car.height && dh>-BIKE.height
+        pass.crossed=lerp(prev.speed,p.speed,t)>=25 && dh<car.height && dh>-bike.height
       }
       if(front1>0) {
         // 贴近后退回原车后方，本次未通过。下次接近须重新取得速度及净距资格。

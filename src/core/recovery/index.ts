@@ -1,4 +1,3 @@
-import { BIKE } from '../../config/race'
 import { bikes } from '../../config/catalog'
 import { breakBike } from '../modes/race'
 import {
@@ -14,17 +13,19 @@ type ReturnTrip = Recovery & Path
 
 // 用道路里程检查车辆未来占位，不在桥上下、弯道内外按世界直线距离归位。
 function blocked(s:RaceState, rider:RiderState, p:Pose, seconds:number) {
+  const bike=bikes[rider.bike]
   const occupied = (r:RiderState) => r!==rider && !r.retired && r.finishTime===null &&
-    Math.abs(r.s + r.speed*seconds - p.s) < BIKE.length+.65 && Math.abs(r.d-p.d)<BIKE.width+.3
+    Math.abs(r.s + r.speed*seconds - p.s) < (bike.length+bikes[r.bike].length)/2+.65 &&
+    Math.abs(r.d-p.d)<(bike.width+bikes[r.bike].width)/2+.3
   return s.traffic.some(t =>
-    Math.abs(t.s + t.speed*seconds - p.s) < (BIKE.length+t.length)/2+.65 &&
-    Math.abs(t.d-p.d) < (BIKE.width+t.width)/2+.3
+    Math.abs(t.s + t.speed*seconds - p.s) < (bike.length+t.length)/2+.65 &&
+    Math.abs(t.d-p.d) < (bike.width+t.width)/2+.3
   ) || s.riders.some(occupied) || s.police.some(occupied)
 }
 
-function laterals(road:Road, point:Pose) {
+function laterals(road:Road, point:Pose, rider:RiderState) {
   const lane=road.sample(point.s)
-  const edge=Math.max(0,lane.width/2 + lane.shoulder - BIKE.width/2 - .45)
+  const edge=Math.max(0,lane.width/2 + lane.shoulder - bikes[rider.bike].width/2 - .45)
   const side=point.d>=0 ? 1 : -1
   return [clamp(point.d,edge),side*edge,-side*edge,0,edge/2,-edge/2]
 }
@@ -35,7 +36,7 @@ function refuge(s:RaceState, rider:RiderState, road:Road, start:Pose):Pose {
   let last=start
   for (const back of [0,2,5,9,14]) {
     const point={...start, s:start.s-Math.min(back,Math.max(0,start.s)), h:0, speed:0, yaw:0}
-    for (const d of laterals(road,point)) {
+    for (const d of laterals(road,point,rider)) {
       const p={...point,d}
       if (back===0) last=p
       if (blocked(s,rider,p,0)) continue
@@ -67,7 +68,7 @@ function choosePath(s:RaceState,r:RiderState,road:Road,start:Pose):Path {
   const landing={...start,s:end,h:0,yaw:0,speed:0}
   const foot={...landing,s:start.s+.22*(end-start.s)}
   if (end-start.s>=4 && road.sample(start.s).safe && road.sample(end).safe && road.sample(foot.s).safe) {
-    for (const d of laterals(road,landing)) {
+    for (const d of laterals(road,landing,r)) {
       landing.d=d
       for (const bow of [d>=0 ? -.65:.65,1.65,-1.65]) {
         const path={landing,foot,bow,fallback:false}
@@ -94,7 +95,7 @@ export function crash(s:RaceState,r:RiderState,road:Road,emit:Emit,at:number) {
   if (r.durability<=0) return breakBike(s,r,at,emit)
   const start={s:Math.min(r.s,road.length-1.5),d:r.d,h:r.h,yaw:r.yaw,speed:r.speed}
   const lane=road.sample(start.s)
-  start.d=clamp(start.d,Math.max(0,lane.width/2+lane.shoulder-.65))
+  start.d=clamp(start.d,Math.max(0,lane.width/2+lane.shoulder-(bikes[r.bike].width/2+.27)))
   const trip:ReturnTrip={
     phase:'roll',elapsed:0,duration:ROLL,start,bike:{...start},person:{...start},
     ...choosePath(s,r,road,start)
@@ -124,7 +125,8 @@ export function advanceRecovery(s:RaceState,r:RiderState,road:Road,emit:Emit) {
     for (const [object,end] of [[bike,landing],[person,foot]]) {
       object.s=mix(start.s,end.s,u)
       const lane=road.sample(object.s)
-      object.d=clamp(mix(start.d,end.d,u),Math.max(0,lane.width/2+lane.shoulder-.65))
+      const clearance=object===bike ? bikes[r.bike].width/2+.27 : .65
+      object.d=clamp(mix(start.d,end.d,u),Math.max(0,lane.width/2+lane.shoulder-clearance))
       object.h=start.h*(1-u)
       object.speed=(1-t)*start.speed
       object.yaw=mix(start.yaw,end.yaw,u)
@@ -197,9 +199,11 @@ function severity(r:RiderState,c:Contact):Severity {
 }
 
 function impact(s:RaceState,r:RiderState,c:Contact,level:Severity,direction:number,road:Road,emit:Emit,beforeS?:number) {
+  // 相同接触等级下，耐撞高的车更难被推离原行驶线，转向失控也更短。
+  const instability=1-(bikes[r.bike].ratings[3]-75)*.009
   if (level==='light') {
     r.speed*=c.type==='rail' ? .985 : .96
-    r.skid=direction*(c.type==='rail' ? .75 : 1.25)
+    r.skid=direction*(c.type==='rail' ? .75 : 1.25)*instability
     return
   }
   r.stamina=Math.max(0,r.stamina-(level==='severe' ? 40:18))
@@ -211,8 +215,8 @@ function impact(s:RaceState,r:RiderState,c:Contact,level:Severity,direction:numb
   }
   if (level==='severe' || !r.stamina) return crash(s,r,road,emit,c.at)
   r.speed*=.74
-  r.skid=direction*3.8
-  r.stun=.72
+  r.skid=direction*3.8*instability
+  r.stun=.72*instability
   r.action=r.queued=null
   emit('skid',r.id,{at:c.at})
 }

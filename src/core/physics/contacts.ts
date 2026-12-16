@@ -1,9 +1,9 @@
-import { BIKE } from '../../config/race'
+import { bikes } from '../../config/catalog'
 import { DT, type Contact, type RiderState, type Road, type TrafficState } from '../types'
 
 type Body = RiderState | TrafficState
 const isRider = (v:Body):v is RiderState => 'stamina' in v
-const extents = (v:Body) => isRider(v) ? BIKE : v
+const extents = (v:Body) => isRider(v) ? bikes[v.bike] : v
 const unavailable = (v:Body) => isRider(v) && (v.recovery !== null || v.finishTime !== null || !!v.retired)
 const lerp = (a:number, b:number, at:number) => a + (b - a) * at
 
@@ -53,10 +53,11 @@ function boundaries(a:RiderState, end:Body, road:Road, out:Contact[], projectedD
     out.push({a:a.id,b:-1,type:'finish',at,side:'right',relativeSpeed:speed,normalSpeed:speed})
   }
   const from = road.sample(a.s), to = road.sample(end.s)
-  const limit = to.width/2 + to.shoulder - BIKE.width/2
+  const half = bikes[a.bike].width/2
+  const limit = to.width/2 + to.shoulder - half
   if (Math.abs(projectedD) < limit - 1e-8) return
   const side = projectedD < 0 ? 'left' : 'right'
-  const dist = from.width/2 + from.shoulder - BIKE.width/2 - (projectedD < 0 ? -a.d : a.d)
+  const dist = from.width/2 + from.shoulder - half - (projectedD < 0 ? -a.d : a.d)
   // 使用未截断的步末投影。若改用裁过的 d，本步内的所有首次撞栏都会被排在步尾。
   const overrun = Math.abs(projectedD) - limit
   const at = dist <= 0 ? 0 : Math.min(1, dist / Math.max(dist, dist + overrun))
