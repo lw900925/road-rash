@@ -26,7 +26,7 @@ export class Engine {
     return events
   }
   clearQueued(){
-    for(const r of this.state.riders)r.queued=null
+    for(const r of [...this.state.riders,...this.state.police])r.queued=null
   }
   abandon(){
     if(this.disposed||this.state.result)return

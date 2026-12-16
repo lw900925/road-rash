@@ -11,7 +11,7 @@ import { raceUpdate } from './core/simulate'
 import { configFor, initialRace } from './config/race'
 import { interpolate } from './app/interpolate'
 import { Metrics } from './app/metrics'
-import type { RaceEvent, Snapshot } from './core/types'
+import type { Difficulty, RaceEvent, Snapshot } from './core/types'
 
 const root=document.getElementById('app')!
 function fail(message:string){
@@ -51,10 +51,10 @@ function boot(){
     },
     mute(flag){muted=flag;audio?.setMuted(flag)}
   })
-  function sync(){
+  function sync(events:readonly RaceEvent[]=[]){
     const s=session?.current??ready
     controls.sync(session && s.phase==='ready'?'countdown':s.phase,!!session?.paused,!s.riders[0].recovery)
-    hud.update(s,controls.isMobile())
+    hud.update(s,controls.isMobile(),events)
   }
   function release(){
     controls.clear()
@@ -67,12 +67,12 @@ function boot(){
     reported=false
     redraw=true
   }
-  function start(){
+  function start(difficulty:Difficulty){
     if(controls.isMobile()&&controls.isPortrait())return
     if(session&&!session.current.result)return
     release()
     const seed=crypto.getRandomValues(new Uint32Array(1))[0]
-    session=new Session(new Engine(configFor(seed),raceUpdate(road)))
+    session=new Session(new Engine(configFor(seed,difficulty),raceUpdate(road)))
     metrics=new Metrics()
     log.length=0
     audio=createAudio()
@@ -83,12 +83,13 @@ function boot(){
     session.frame(now-1000/60,controls.read)
     const events=session.frame(now,controls.read)
     audio.update(session.current,events)
-    sync()
+    sync(events)
   }
   function home(){release();sync()}
   function pause(){
     if(!session||session.current.result||session.paused)return
     session.freeze()
+    metrics.clearInput()
     audio?.pause()
     controls.clear()
     last=undefined
@@ -103,11 +104,11 @@ function boot(){
     sync()
   }
   function report(s:Snapshot){
-    const data={seed:s.config.seed,version:s.config.version,result:s.result,
+    const data={seed:s.config.seed,version:s.config.version,difficulty:s.config.difficulty,result:s.result,audio:audio?.info(),
       ...metrics.report(),render:stage.info(),dropped:session?.droppedMs,caps:session?.cappedFrames}
     if(reports.length>=4)reports.shift()
     reports.push(data)
-    if(new URLSearchParams(location.search).has('metrics'))console.info('完赛帧耗时与接近机会',JSON.stringify(data))
+    if(new URLSearchParams(location.search).has('metrics'))console.info('比赛帧耗时与接近机会',JSON.stringify(data))
     reported=true
   }
   function frame(now:number){
@@ -120,14 +121,14 @@ function boot(){
         redraw=false
       }
     }else{
-      const events=session.frame(now,controls.read)
+      const events=session.frame(now,controls.read,s=>metrics.observe(s))
       if(session.paused){ticker=requestAnimationFrame(frame);return}
       const s=session.current
       if(events.some(e=>e.source===0&&(e.type==='crash'||e.type==='recover'))||s.result)controls.clear()
-      sync()
+      sync(events)
       stage.draw(interpolate(session.previous,s,session.alpha),events,dt)
       audio?.update(s,events)
-      if(s.phase==='racing' && dt>0)metrics.sample(s,dt*1000)
+      if(s.phase==='racing'||s.result)metrics.sample(s,dt*1000,events)
       if(import.meta.env.DEV && events.length){
         log.push(...events)
         if(log.length>200)log.splice(0,log.length-200)
@@ -167,7 +168,7 @@ function boot(){
   if(import.meta.env.DEV){
     // 回归测试只读观察，生产构建由 Vite 移除。
     Object.defineProperty(window,'__moto',{configurable:true,get:()=>structuredClone({
-      state:session?.current??ready,paused:!!session?.paused,events:log,render:stage.info(),reports,
+      state:session?.current??ready,paused:!!session?.paused,events:log,render:stage.info(),audio:audio?.info(),reports,
       ahead:road.sample((session?.current.riders[0].s??0)+7)
     })})
     import.meta.hot?.dispose(dispose)

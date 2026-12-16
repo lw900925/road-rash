@@ -41,7 +41,7 @@ it('真实道路、车队、车流、动作和事故全程回放，30/60/120 帧
     if(process.env.RACE_TRACE)console.info(fps,result,log,
       events.filter(e=>e.type==='crash'||e.type==='hit'||e.type==='warning').map(e=>[e.step,e.type,e.source,e.target]))
     expect(sim.current.phase).toBe('finished')
-    expect(sim.current.riders).toHaveLength(8)
+    expect(sim.current.riders).toHaveLength(21)
     expect(result?.distance).toBe(8000)
     expect(events.filter(e=>e.type==='finish'&&e.source===0)).toHaveLength(1)
     expect(events.filter(e=>e.type==='sprint')).toHaveLength(1)

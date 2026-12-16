@@ -4,7 +4,7 @@ import { DT, type Contact, type RiderState, type Road, type TrafficState } from 
 type Body = RiderState | TrafficState
 const isRider = (v:Body):v is RiderState => 'stamina' in v
 const extents = (v:Body) => isRider(v) ? BIKE : v
-const unavailable = (v:Body) => isRider(v) && (v.recovery !== null || v.finishTime !== null)
+const unavailable = (v:Body) => isRider(v) && (v.recovery !== null || v.finishTime !== null || !!v.retired)
 const lerp = (a:number, b:number, at:number) => a + (b - a) * at
 
 // 在两个车体的局部前向和侧向上分别求重叠时间区间，再和高度区间求交。
@@ -47,7 +47,7 @@ function sweep(a:Body, b:Body, endA:Body, endB:Body):Contact | null {
 }
 
 function boundaries(a:RiderState, end:Body, road:Road, out:Contact[], projectedD = end.d) {
-  if (a.s < road.length && end.s >= road.length) {
+  if (a.style !== 'police' && a.s < road.length && end.s >= road.length) {
     const at = (road.length - a.s) / (end.s - a.s)
     const speed = lerp(a.speed, end.speed, at)
     out.push({a:a.id,b:-1,type:'finish',at,side:'right',relativeSpeed:speed,normalSpeed:speed})

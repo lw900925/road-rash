@@ -28,7 +28,7 @@ export class Session {
     this.resetClock()
   }
   private resetClock(){this.last=null;this.lag=0;this.previous=this.current}
-  frame(now:number,read:ReadInput):RaceEvent[] {
+  frame(now:number,read:ReadInput,observe?:(s:Snapshot)=>void):RaceEvent[] {
     if(this.closed||this.paused||this.current.result) return []
     const delta=Math.max(0,now-(this.last??now))
     this.last=now
@@ -47,6 +47,7 @@ export class Session {
       events.push(...this.engine.advance(input))
       this.previous=this.current
       this.current=this.engine.snapshot()
+      observe?.(this.current)
     }
     return events
   }

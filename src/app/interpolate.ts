@@ -10,7 +10,12 @@ export function interpolate(prev:Snapshot,next:Snapshot,t:number):Snapshot{
   return {...next, time:mix(prev.time,next.time,t),
     riders:next.riders.map((b,i)=>{
       const a=prev.riders[i]
-      if(!a||a.id!==b.id||a.recovery||b.recovery||b.finishTime!==null||Math.abs(a.s-b.s)>3)return b
+      if(!a||a.id!==b.id||a.recovery||b.recovery||b.retired||b.finishTime!==null||Math.abs(a.s-b.s)>3)return b
+      return {...b,...pose(a,b,t),lean:mix(a.lean,b.lean,t),wheelDistance:mix(a.wheelDistance,b.wheelDistance,t)}
+    }),
+    police:next.police.map(b=>{
+      const a=prev.police.find(v=>v.id===b.id)
+      if(!a||a.recovery||b.recovery||Math.abs(a.s-b.s)>3)return b
       return {...b,...pose(a,b,t),lean:mix(a.lean,b.lean,t),wheelDistance:mix(a.wheelDistance,b.wheelDistance,t)}
     }),
     traffic:next.traffic.map(b=>{

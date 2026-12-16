@@ -24,3 +24,34 @@ it('性能数据分开记录冷启动，连续可互动只计一次',()=>{
   expect(m.report().sections[0].windows).toBe(1)
   expect(m.report().warmup.frames).toBe(4)
 })
+
+it('短暂的受击间隔不把同一段并排拆成两次，警摩不计入车队密度',()=>{
+  const m=new Metrics(),s=poseSample()
+  const [p,r]=s.riders
+  s.police.push({...r,id:101,style:'police',duty:'pursuit'})
+  for(let i=1;i<=90;i++){
+    s.time=i/60
+    r.hitCooldown=i>=12&&i<30?.25:0
+    p.targets.left=r.hitCooldown?null:r.id
+    p.targets.right=101
+    m.observe(s)
+  }
+  expect(m.report().sections[0]).toMatchObject({windows:1,meanNearby:2})
+  r.s+=6;s.time+=.1;p.targets.left=null;m.observe(s)
+  r.s-=6;s.time+=.1;p.targets.left=r.id;m.observe(s)
+  expect(m.report().sections[0].windows).toBe(2)
+})
+
+it('冲线后的滑行距离不计入领先差距或超车次数',()=>{
+  const m=new Metrics(),s=poseSample()
+  const [player,winner]=s.riders
+  player.s=7999.9
+  winner.s=8010
+  winner.finishTime=169
+  s.time=170
+  m.observe(s)
+  player.s=8000.6
+  player.finishTime=s.time+=1/60
+  m.observe(s)
+  expect(m.report().sections[2]).toMatchObject({leaderGap:0,passes:0})
+})

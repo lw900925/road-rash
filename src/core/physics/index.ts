@@ -63,7 +63,7 @@ function fly(r:RiderState, lane:RoadSample, next:RoadSample) {
  * 事故计时、接触后果和冲线判定由比赛规则处理。
  */
 export function drive(r:RiderState, input:InputFrame, road:Road):number {
-  if (r.recovery || r.finishTime !== null) return r.d
+  if (r.retired || r.recovery || r.finishTime !== null) return r.d
   const lane = road.sample(r.s)
   const shoulder = Math.abs(r.d) > lane.width / 2 || lane.surface === 'gravel'
   throttleAndBrakes(r, input, lane, shoulder)
