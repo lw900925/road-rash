@@ -29,8 +29,11 @@ export function createNotice() {
       flashUntil = s.time + .55
     }
     hits = p.hits
-    // 同一击可同时命中、反击和击倒。优先解释装备变化，惊险超车单独显示。
+    // 一击可以同时触发连击、反击和击倒。补给和惊险超车在仪表旁单独显示。
     let priority = 0
+    let comboHit: RaceEvent | undefined
+    const prefix = (e: RaceEvent) => comboHit && comboHit.actionId === e.actionId && comboHit.target === e.target
+      ? comboHit.combo + ' 连击 · ' : ''
     function show(message: string, level: number) {
       if (level < priority) return
       priority = level
@@ -40,18 +43,31 @@ export function createNotice() {
     consume(s.raceId, events, e => {
       if (e.source !== PLAYER) return
       switch (e.type) {
-        case 'counter':
-          show(e.success && e.item ? '反击成功 · 获得' + itemNames[e.item] : '反击命中 · 未夺取', 4)
+        case 'hit':
+          if (e.combo && e.combo >= 2) {
+            comboHit = e
+            show(e.combo + ' 连击', 2)
+          }
           break
+        case 'counter': {
+          const combo = prefix(e)
+          if (e.success && e.item) show((combo ? combo + '夺得' : '反击成功 · 获得') + itemNames[e.item], 5)
+          else show(combo + (e.item && !combo ? '反击命中 · 未夺取' : '反击命中'), 3)
+          break
+        }
         case 'pickup':
           if (e.item) show('获得' + itemNames[e.item], 3)
           break
-        case 'knockdown': show('击倒 ' + (s.riders[e.target!]?.name ?? '警摩'), 2); break
+        case 'knockdown': show(prefix(e) + '击倒 ' + (s.riders[e.target!]?.name ?? '警摩'), 4); break
         case 'stars': if (e.value) show('通缉 ' + e.value + ' 星', 1); break
         case 'escape': show('已摆脱追捕', 1); break
-        case 'nearMiss': {
+        case 'nearMiss':
+          pass = '惊险超车'
+          passUntil = s.time + 1.15
+          break
+        case 'nitroPickup': {
           const gain = Math.round((e.value ?? 0) * 10) / 10
-          pass = '惊险超车' + (gain > 0 ? '  氮气 +' + gain : '')
+          pass = gain > 0 ? '氮气 +' + gain : '氮气已满'
           passUntil = s.time + 1.15
           break
         }

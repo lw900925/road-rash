@@ -1,9 +1,10 @@
-import { PLAYER, type Difficulty, type RaceEvent, type Snapshot } from '../../core/types'
+import { PLAYER, type Difficulty, type RaceEvent, type Snapshot, type SteeringMode } from '../../core/types'
+import { incoming, pursuitStatus, raceTitle } from './summary'
 import { createNotice, itemNames } from './notice'
-import { arrow, badge, bars, bike, bolt, flag, heart, items, shield, siren, star, title } from './art'
+import { arrow, badge, bars, bike, bolt, flag, heart, items, keys, shield, siren, star, stick, title } from './art'
 import './race.css'
 
-type Hooks = { start: (difficulty: Difficulty) => void; home: () => void }
+type Hooks = { start: (difficulty: Difficulty, steering?: SteeringMode) => void; home: () => void }
 const difficulties = { casual: '休闲', standard: '标准', challenge: '挑战' }
 const reasons = { finish: '完赛', broken: '车辆损坏', arrested: '被捕', abandon: '放弃比赛' }
 
@@ -33,21 +34,25 @@ function content() {
           <span>${bike}烈焰街车</span>
           <span>${bars}<b data-label="grid"></b> 人竞速</span>
         </div>
-        <div class="sr-difficulty" role="group" aria-label="比赛难度">
+        <div class="sr-picker sr-difficulty" role="group" aria-label="比赛难度">
           ${Object.entries(difficulties).map(([value, name]) =>
             `<button type="button" data-difficulty="${value}">${name}</button>`).join('')}
+        </div>
+        <div class="sr-picker sr-steering" role="group" aria-label="转向方式">
+          <button type="button" data-steering="buttons">${keys}按键</button>
+          <button type="button" data-steering="stick">${stick}摇杆</button>
         </div>
         ${action('开始比赛')}
       </section>
       <div class="sr-tips">
         <div class="sr-keyboard">
-          <div><kbd>W</kbd>油门 <kbd>S</kbd>刹车 <kbd>A</kbd><kbd>D</kbd>转向 <kbd>空格</kbd>氮气</div>
-          <div><kbd>J</kbd>左攻 <kbd>K</kbd>右攻 <span>点按出拳或使用道具，按住连踢</span></div>
+          <div><kbd>W</kbd>油门 <kbd>S</kbd>刹车 <kbd>A</kbd><kbd>D</kbd>转向 <kbd>空格</kbd>氮气 / 加速</div>
+          <div><kbd>J</kbd>左攻 <kbd>K</kbd>右攻 <span>点按出招，按住连踢 · 拾取闪电补氮气</span></div>
         </div>
-        <div class="sr-touch">默认自动油门，左手用摇杆或箭头转向<br>右手点按出拳或使用道具，按住连踢</div>
+        <div class="sr-touch">自动给油，按氮气或加速脱离缠斗<br>点按出招，按住连踢 · 拾取闪电补氮气</div>
       </div>
       <section class="sr-result">
-        <h2>${flag} 夕阳公路 · <span data-label="mode"></span></h2>
+        <h2>${flag} 夕阳公路 · <span data-label="mode"></span><b class="sr-title" data-label="title"></b></h2>
         <div class="sr-result-rank">
           <span class="sr-place">第 <b data-label="place"></b> 名</span>
           <strong data-label="reason"></strong>
@@ -60,6 +65,8 @@ function content() {
           <span>最高时速 <b data-label="max"></b> km/h</span>
           <span>命中 <b data-label="hits"></b> 次</span>
           <span>击倒 <b data-label="knockdowns"></b> 次</span>
+          <span>最高连击 <b data-label="combo"></b> 次</span>
+          <span>击倒警摩 <b data-label="patrols"></b> 次</span>
           <span>惊险超车 <b data-label="passes"></b> 次</span>
           <span>摔车 <b data-label="crashes"></b> 次</span>
         </div>
@@ -137,8 +144,18 @@ export function createHud(root: HTMLElement, hooks: Hooks) {
   choices.forEach(button => button.addEventListener('click', () => {
     if (view.dataset.page === 'home') choose(button.dataset.difficulty as Difficulty)
   }, options))
+  let steering: SteeringMode = 'buttons'
+  const modes = view.querySelectorAll<HTMLButtonElement>('[data-steering]')
+  function steer(mode: SteeringMode) {
+    steering = mode
+    modes.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.steering === mode)))
+  }
+  steer(steering)
+  modes.forEach(button => button.addEventListener('click', () => {
+    if (view.dataset.page === 'home') steer(button.dataset.steering as SteeringMode)
+  }, options))
   const start = () => {
-    if (view.dataset.page === 'home' || view.dataset.page === 'result') hooks.start(selected)
+    if (view.dataset.page === 'home' || view.dataset.page === 'result') hooks.start(selected, steering)
   }
   view.querySelectorAll('.sr-primary').forEach(b => b.addEventListener('click', start, options))
   view.querySelector('.sr-back')!.addEventListener('click', hooks.home, options)
@@ -174,6 +191,7 @@ export function createHud(root: HTMLElement, hooks: Hooks) {
         const finished = r.reason === 'finish'
         view.classList.toggle('sr-failed', !finished)
         set('mode', difficulties[selected] + (finished ? ' · 完赛' : ' · 退赛'))
+        set('title', raceTitle(r))
         set('place', r.rank ?? '')
         set('reason', finished ? '' : reasons[r.reason])
         set('time', finished ? clock(r.time) : '')
@@ -182,6 +200,8 @@ export function createHud(root: HTMLElement, hooks: Hooks) {
         set('max', Math.round(r.maxSpeed * 3.6))
         set('max-stars', r.maxStars)
         set('hits', r.hits)
+        set('combo', r.bestCombo)
+        set('patrols', r.policeKnockdowns)
         set('knockdowns', r.knockdowns)
         set('passes', r.nearMisses)
         set('crashes', r.crashes)
@@ -223,11 +243,12 @@ export function createHud(root: HTMLElement, hooks: Hooks) {
       stars.setAttribute('aria-label', '通缉 ' + police.stars + ' 星')
       Array.from(stars.children).forEach((star, i) => star.classList.toggle('sr-lit', i < police.stars))
     }
-    pursuit.hidden = !police.direction
-    if (police.direction) {
-      pursuit.classList.toggle('sr-left', police.direction === 'left')
-      pursuit.classList.toggle('sr-right', police.direction === 'right')
-      set('police', police.direction === 'left' ? '左侧警摩' : '右侧警摩')
+    const status = pursuitStatus(s)
+    pursuit.hidden = !status
+    if (status) {
+      pursuit.classList.toggle('sr-left', status.side === 'left')
+      pursuit.classList.toggle('sr-right', status.side === 'right')
+      set('police', status.text)
     }
     arrest.hidden = !police.arrest
     if (police.arrest) {
@@ -243,16 +264,20 @@ export function createHud(root: HTMLElement, hooks: Hooks) {
 
     for (const side of ['left', 'right'] as const) {
       const left = side === 'left'
-      const warning = p.warning === side
+      const threat = incoming(s, side)
+      const warning = !!threat
       const available = p.targets[side] !== null
+      const matched = mobile && !warning && available && p.targets[side] === s.duel.target
       const show = s.phase === 'racing' && !p.recovery && (warning || available)
       const el = labels.get(side)!.parentElement!
       el.classList.toggle('sr-visible', show)
       el.classList.toggle('sr-warning', warning)
+      el.classList.toggle('sr-matched', matched)
       if (show) {
         const name = left ? '左' : '右'
         const key = left ? 'J' : 'K'
-        set(side, warning ? name + '侧来袭' : (mobile ? '' : key + '  ') + name + '攻')
+        const attack = (mobile ? '' : key + '  ') + name + '攻' + (matched ? ' · 跟速' : '')
+        set(side, warning ? name + '侧' + threat : attack)
       }
     }
     const notice = readNotice(s, remaining, events)

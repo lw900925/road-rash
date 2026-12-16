@@ -108,7 +108,7 @@
   background: #fff7e464;
 }
 .sr-spec svg { width: 1.27em; color: #ff9d6a; }
-.sr-difficulty {
+.sr-picker {
   display: flex;
   gap: .28em;
   width: fit-content;
@@ -116,7 +116,7 @@
   margin: 4.5% 0 6% .33em;
   font-size: clamp(14px, min(1.4vw, 2.5vh), 26px);
 }
-.sr-difficulty button {
+.sr-picker button {
   min-width: 5.1em;
   min-height: max(44px, 2.65em);
   color: var(--cream);
@@ -125,12 +125,24 @@
   background: #18121dd9;
   border: 1px solid #fff7e459;
 }
-.sr-difficulty button[aria-pressed=true] {
+.sr-picker button[aria-pressed=true] {
   color: #2d1821;
   background: var(--cream);
   box-shadow: inset 0 -.16em var(--accent);
 }
-.sr-difficulty button:focus-visible { outline-offset: 1px; }
+.sr-picker button:focus-visible { outline-offset: 1px; }
+.sr-steering { display: none; }
+.sr-mobile .sr-steering { display: flex; margin-top: 0; }
+.sr-mobile .sr-picker {
+  width: var(--choice-width);
+  margin-left: 5px;
+}
+.sr-mobile .sr-picker button { min-width: 0; flex: 1; }
+.sr-mobile .sr-difficulty { margin-bottom: 5px; }
+.sr-steering button { display: flex; align-items: center; justify-content: center; gap: .45em; }
+.sr-steering svg { width: 1.4em; transform: skewX(12deg); }
+.sr-mobile .sr-home { --choice-width: clamp(216px, min(34vw, 60vh), 420px); }
+.sr-mobile .sr-home .sr-primary { width: var(--choice-width); margin-left: 5px; }
 .sr-hud .sr-primary {
   position: relative;
   display: flex;
@@ -159,7 +171,7 @@
 .sr-primary svg { width: 1.15em; transform: skewX(12deg); }
 @media (hover: hover) {
   .sr-primary:hover { filter: brightness(1.18); translate: 0 -2px; }
-  .sr-difficulty button[aria-pressed=false]:hover { border-color: var(--cream); }
+  .sr-picker button[aria-pressed=false]:hover { border-color: var(--cream); }
   .sr-back:hover { color: #ff926b; }
 }
 .sr-hud .sr-primary:active { translate: 0 .15em; box-shadow: none; }
@@ -192,6 +204,9 @@
 .sr-keyboard kbd + kbd { margin-left: -.18em; }
 .sr-keyboard span { border-left: 1px solid #fff7e465; padding-left: .95em; }
 
+.sr-hud[data-page=result] .sr-menu {
+  background: linear-gradient(90deg, #120f1ee6, #1a111db8 33%, #1b101a30 75%);
+}
 .sr-result { top: 53%; width: max-content; min-width: min(36vw, 59vh); }
 .sr-result h2 {
   font-size: clamp(18px, min(2.1vw, 3.7vh), 38px);
@@ -201,6 +216,15 @@
   gap: .5em;
 }
 .sr-result h2 svg { width: 1.26em; color: var(--accent); }
+.sr-title {
+  margin-left: auto;
+  border-left: .23em solid var(--accent);
+  padding: .35em .65em;
+  color: #ffe2a4;
+  background: #271928de;
+  letter-spacing: .06em;
+  font-size: .72em;
+}
 .sr-result-rank {
   display: flex;
   align-items: baseline;
@@ -407,6 +431,8 @@
 .sr-indicator svg { width: 1.1em; color: var(--accent); }
 .sr-indicator.sr-left svg { transform: rotate(180deg); }
 .sr-indicator.sr-warning { background: #c22e0aea; }
+.sr-indicator.sr-matched { color: #ffe3ac; background: #582113ed; }
+.sr-matched svg { color: #ffa05e; }
 .sr-warning svg { color: var(--cream); }
 .sr-notice {
   position: absolute;
@@ -433,7 +459,9 @@
   .sr-brand { font-size: 12px; }
   .sr-home { width: min(49vw, 82vh); }
   .sr-spec { font-size: 12px; margin: 3.5% 0 0; }
-  .sr-difficulty { margin-block: 3.5% 4.5%; font-size: 13px; }
+  .sr-picker { margin-block: 3.5% 4.5%; font-size: 13px; }
+  .sr-mobile .sr-home { top: 47%; }
+  .sr-mobile .sr-steering { margin-bottom: 10px; }
   .sr-spec span + span::before { margin: 0 .3em 0 .76em; }
   .sr-hud .sr-primary { font-size: 17px; min-width: 10.2em; height: 44px; }
   .sr-english { font-size: 10px; }
@@ -462,6 +490,11 @@
     border-left: 2px solid var(--nitro);
   }
 }
+@media (max-height: 375px) {
+  .sr-mobile .sr-english { display: none; }
+  .sr-mobile .sr-headline { width: min(100%, 74vh); }
+  .sr-mobile .sr-difficulty, .sr-mobile .sr-spec { margin-top: 6px; }
+}
 @media (max-height: 335px) {
   .sr-brand { font-size: 10px; }
   .sr-english { display: none; }
@@ -469,6 +502,9 @@
   .sr-home { top: 46%; }
   .sr-summary { margin: .2em 0 .7em; padding: .4em 0; gap: .25em 1.2em; }
   .sr-result h2 { font-size: 15px; }
+  .sr-mobile .sr-headline { width: 70vh; }
+  .sr-mobile .sr-brand { top: max(2.5vh, env(safe-area-inset-top)); }
+  .sr-mobile .sr-tips { bottom: max(2.5vh, env(safe-area-inset-bottom)); }
   .sr-result-rank { font-size: 16px; }
   .sr-mobile .sr-touch { line-height: 1.4; }
   .sr-instrument { --pad: 9px; }
