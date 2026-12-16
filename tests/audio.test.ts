@@ -24,6 +24,7 @@ class AudioUnit {
   frequency=new Param()
   disconnected=false
   running=false
+  onended:(()=>void)|null=null
   connect(node:AudioUnit) {return node}
   disconnect(){this.disconnected=true}
   start(){this.running=true}
@@ -80,6 +81,12 @@ it('一次动作只发一次音，补算多步保持时序，他人冲线不播�
   expect(ctx.pans.at(-1)!.pan.value).toBeGreaterThan(0)
   sound.update(s,Array.from({length:30},(_,i)=>event('hit',i+4)))
   expect(ctx.sources.filter(x=>x.running)).toHaveLength(13)
+  expect(sound.info()).toEqual({short:10,peakShort:10,sirens:0,peakSirens:0})
+  const last=ctx.sources.at(-1)!
+  last.running=false
+  last.onended!()
+  expect(last.disconnected).toBe(true)
+  expect(sound.info()).toMatchObject({short:9,peakShort:10})
   const motor=ctx.sources[0]
   expect(motor.playbackRate.value).toBeCloseTo(.4)
   s.riders[0].rpm=6000
@@ -157,4 +164,132 @@ it('落空不产生火花，碰撞重复事件去重，冻结期间不推进，�
     expect(disposed).toHaveBeenCalledTimes(1)
     expect(scene.children).toHaveLength(0)
   }
+})
+
+it('按锁定的道具区分挥动和命中，持有道具长按仍为同一侧踢，来袭预警按玩家侧别播放',()=>{
+  vi.stubGlobal('AudioContext',FakeAudio)
+  const sound=createAudio(), s=poseSample()
+  sound.unlock()
+  const ctx=FakeAudio.instance
+  s.riders[0].item=null // 最后一次动作启动时已扣完次数
+  const batch:RaceEvent[]=[]
+  for(const item of ['bat','baton','chain'] as const) {
+    batch.push({...event('action',1,batch.length),kind:'short',item})
+    batch.push({...event('hit',1,batch.length),kind:'short',item,target:1})
+    batch.push({...event('action',1,batch.length),kind:'long',item})
+  }
+  batch.push({...event('warning',2),source:1,target:0})
+  sound.update(s,batch)
+  sound.update(s,batch)
+  const clips=ctx.sources.slice(3).map(source=>source.buffer!.getChannelData(0))
+  expect(clips).toHaveLength(10)
+  expect(new Set(clips.slice(0,9)).size).toBe(7)
+  expect(clips[2]).toBe(clips[5])
+  expect(clips[2]).toBe(clips[8])
+  expect(ctx.pans.at(-1)!.pan.value).toBeLessThan(0)
+  for(const data of clips) {
+    expect(data.every(Number.isFinite)).toBe(true)
+    expect(data.some(value=>Math.abs(value)>.08)).toBe(true)
+  }
+  sound.dispose()
+})
+
+it('补给、反击成功与失败、惊险通过、击倒和三种终局各有单独反馈，其他选手退赛不播报',()=>{
+  vi.stubGlobal('AudioContext',FakeAudio)
+  const sound=createAudio(), s=poseSample()
+  sound.unlock()
+  const ctx=FakeAudio.instance
+  const batch=[
+    event('pickup',1), {...event('counter',2),success:true}, {...event('counter',3),success:false},
+    event('nearMiss',4), {...event('knockdown',5),target:1},
+    {...event('broken',6),source:1}, {...event('knockdown',7),source:1,target:0},
+    event('broken',8),event('arrested',9),event('finish',10)
+  ]
+  sound.update(s,batch)
+  sound.update(s,batch)
+  expect(sound.info().short).toBe(8)
+  expect(new Set(ctx.sources.slice(3).map(n=>n.buffer)).size).toBe(8)
+  sound.dispose()
+})
+
+it('连续热度变化与增派警摩不叠加短音，升降星不同，降至零星只播脱离音',()=>{
+  vi.stubGlobal('AudioContext',FakeAudio)
+  const sound=createAudio(), s=poseSample()
+  sound.unlock()
+  const ctx=FakeAudio.instance
+  s.pursuit.stars=2
+  sound.update(s,[event('heat',1),{...event('stars',1,1),value:2},
+    {...event('chase',2),source:100,target:0},event('heat',3)])
+  expect(sound.info().short).toBe(1)
+  s.pursuit.stars=1
+  sound.update(s,[{...event('stars',4),value:1}])
+  expect(ctx.sources[3].buffer).not.toBe(ctx.sources[4].buffer)
+  s.pursuit.stars=0
+  const end=[{...event('stars',5),value:0},event('escape',5,1)]
+  sound.update(s,end)
+  sound.update(s,end)
+  expect(sound.info().short).toBe(3)
+  sound.setMuted(true)
+  s.pursuit.stars=3
+  sound.update(s,[{...event('stars',6),value:3}])
+  sound.setMuted(false)
+  s.pursuit.stars=2
+  sound.update(s,[{...event('stars',7),value:2}])
+  expect(sound.info().short).toBe(1)
+  expect(ctx.sources.at(-1)!.buffer).toBe(ctx.sources[4].buffer)
+  sound.dispose()
+})
+
+it('警笛最多两路，随警摩靠近、换侧和撤离衰减与转向，暂停和结算后无残留',()=>{
+  vi.stubGlobal('AudioContext',FakeAudio)
+  const sound=createAudio(), s=poseSample(), p=s.riders[0]
+  sound.unlock()
+  const ctx=FakeAudio.instance
+  const unit=(id:number,delta:number,offset:number)=>({...p,id,style:'police' as const,
+    duty:'pursuit' as const,s:p.s+delta,d:p.d+offset})
+  const a=unit(100,-72,-2), b=unit(101,28,2), c=unit(102,-200,-1)
+  s.police=[a,c]
+  sound.update(s,[])
+  expect(sound.info().sirens).toBe(1)
+  const far=ctx.gains[4].gain.value
+  expect(far).toBeGreaterThan(0)
+  expect(ctx.pans[0].pan.value).toBeLessThan(0)
+  a.s=p.s-4
+  a.d=p.d+2
+  sound.update(s,[])
+  expect(ctx.gains[4].gain.value).toBeGreaterThan(3*far)
+  expect(ctx.pans[0].pan.value).toBeGreaterThan(0)
+  s.police.push(b)
+  c.s=p.s-12
+  for(let i=0;i<90;i++) {
+    b.s=p.s+(i%2===0?3:22)
+    sound.update(s,[])
+  }
+  expect(ctx.sources).toHaveLength(5)
+  expect(sound.info()).toEqual({short:0,peakShort:0,sirens:2,peakSirens:2})
+  s.police[0].duty='leaving'
+  c.retired='broken'
+  sound.update(s,[])
+  expect(sound.info().sirens).toBe(1)
+  expect(ctx.sources[4].disconnected).toBe(true)
+  sound.pause()
+  expect(sound.info()).toMatchObject({sirens:0,peakSirens:2})
+  expect(ctx.sources[3].running).toBe(false)
+  sound.unlock()
+  sound.update(s,[])
+  expect(sound.info().sirens).toBe(1)
+  sound.setMuted(true)
+  sound.update(s,[event('nearMiss',5)])
+  expect(sound.info()).toMatchObject({sirens:0,short:0})
+  sound.setMuted(false)
+  sound.update(s,[event('nearMiss',5)])
+  expect(sound.info()).toMatchObject({sirens:1,short:0})
+  s.phase='finished'
+  sound.update(s,[event('arrested',6)])
+  expect(sound.info()).toMatchObject({sirens:0,short:1,peakSirens:2})
+  sound.dispose()
+  expect(ctx.sources.every(src=>!src.running&&src.disconnected)).toBe(true)
+  expect(ctx.pans.every(pan=>pan.disconnected)).toBe(true)
+  expect(ctx.gains.every(gain=>gain.disconnected)).toBe(true)
+  expect(sound.info()).toEqual({short:0,peakShort:0,sirens:0,peakSirens:0})
 })

@@ -1,5 +1,6 @@
 import { PLAYER, type RaceEvent, type Snapshot } from '../core/types'
 import { airLoop, motorLoop, synthesize } from './synthesis'
+import { createSirens } from './sirens'
 import { feedbackCursor } from './feedback'
 
 const MAX_SHORT = 10
@@ -27,6 +28,8 @@ function engineSound(ctx:AudioContext) {
   const wind=loop(air,'bandpass',.66)
   const tire=loop(air,'bandpass',1.5)
   tire.source.playbackRate.value=.84
+  const sirens=createSirens(ctx,master)
+  let peakShort=0
   const clips=new Map<Cue,AudioBuffer>()
   const playing=new Map<AudioBufferSourceNode,StereoPannerNode|undefined>()
   let lastGear=0
@@ -55,17 +58,30 @@ function engineSound(ctx:AudioContext) {
       source.connect(pan).connect(master)
     } else source.connect(master)
     playing.set(source,pan)
+    peakShort=Math.max(peakShort,playing.size)
     source.onended=()=>release(source)
     source.start()
   }
 
-  function event(e:RaceEvent) {
-    const side=(e.side==='left' ? -1 : e.side==='right' ? 1 : 0) * (e.source===PLAYER ? 1 : -1)
+  function event(e:RaceEvent, lastStars:number) {
+    // 预警已采用玩家视角，其他车手的命中方向需要左右翻转。
+    const local=e.source===PLAYER || e.type==='warning'
+    const side=(e.side==='left' ? -1 : e.side==='right' ? 1 : 0) * (local ? 1 : -1)
     switch(e.type) {
-      case 'abandon':case 'rise':case 'run':return
-      case 'finish':if(e.source===PLAYER) play('finish');return
+      case 'abandon':case 'rise':case 'run':case 'heat':case 'chase':return
+      case 'finish':case 'broken':case 'arrested':case 'knockdown':
+        if(e.source===PLAYER) play(e.type)
+        return
       case 'boost':if(!boosted) play('boost');boosted=true;return
-      case 'action':play(e.kind==='long'?'kick':'action',side);return
+      case 'action':play(e.kind==='long'?'kick':e.item?`${e.item}Action`:'action',side);return
+      case 'hit':play(e.item?`${e.item}Hit`:'hit',side);return
+      case 'counter':play(e.success?'counter':'counterMiss',side);return
+      case 'stars': {
+        const next=e.value??lastStars
+        // 降到零星时另有 escape 事件，热度变化本身不发声。
+        if(next>0 && next!==lastStars) play(next>lastStars?'starUp':'starDown')
+        return
+      }
       default:play(e.type,side)
     }
   }
@@ -80,6 +96,7 @@ function engineSound(ctx:AudioContext) {
       play('shift')
     }
     if (!reset && p.boosting && !boosted && active) play('boost')
+    sirens.update(s)
     lastGear=p.gear
     boosted=p.boosting
     const shifting=now<shiftUntil
@@ -112,6 +129,7 @@ function engineSound(ctx:AudioContext) {
     master.gain.cancelScheduledValues(ctx.currentTime)
     master.gain.value=0
     for(const source of playing.keys()) stop(source)
+    sirens.silence()
     reset=true
     shiftUntil=0
   }
@@ -126,7 +144,10 @@ function engineSound(ctx:AudioContext) {
     }
     master.disconnect()
   }
-  return {event,update,silence,dispose}
+  function info() {
+    return {short:playing.size,peakShort,...sirens.info()}
+  }
+  return {event,update,silence,dispose,info}
 }
 
 export function createAudio() {
@@ -134,6 +155,7 @@ export function createAudio() {
   let ctx:AudioContext|undefined
   let graph:ReturnType<typeof engineSound>|undefined
   let muted=false, paused=true, disposed=false
+  let lastStars=0
 
   function close() {
     graph?.dispose()
@@ -164,11 +186,16 @@ export function createAudio() {
   }
   return {
     unlock,
+    info:()=>graph?.info()??{short:0,peakShort:0,sirens:0,peakSirens:0},
     update(state:Snapshot,events:readonly RaceEvent[]) {
       if(disposed) return
       const audible=graph && !paused && !muted && ctx?.state==='running' ? graph : undefined
       // 包括静音、暂停和解锁失败期间的事件也要消费，恢复时不能补播。
-      consume(state.raceId,events,e=>audible?.event(e))
+      consume(state.raceId,events,e=>{
+        audible?.event(e,lastStars)
+        if(e.type==='stars') lastStars=e.value??lastStars
+      })
+      lastStars=state.pursuit.stars
       audible?.update(state)
     },
     pause(){

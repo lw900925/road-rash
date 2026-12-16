@@ -1,4 +1,4 @@
-import type { EventKind } from '../core/types'
+import type { EventKind, Item } from '../core/types'
 
 const TAU = 2 * Math.PI
 const tone = (hz:number, t:number) => Math.sin(TAU * hz * t)
@@ -38,7 +38,19 @@ export function airLoop(ctx:BaseAudioContext) {
   return samples(ctx, 1.5, noiseSource())
 }
 
-type Cue = Exclude<EventKind, 'abandon'|'rise'|'run'> | 'kick'|'shift'
+// 两个整周期音高在切换处交叉渐变，循环接缝不会产生脉冲。
+export function sirenLoop(ctx:BaseAudioContext) {
+  return samples(ctx,1,t=>{
+    const high=Math.max(0,Math.min(1,.5+8*tone(1,t)))
+    const lowTone=.64*tone(548,t)+.11*tone(1096,t)
+    const highTone=.56*tone(732,t)+.09*tone(1464,t)
+    return lowTone*(1-high)+highTone*high
+  })
+}
+
+// 单独区分动作和接触音色，未命中只能听到动作声。
+type Cue = Exclude<EventKind, 'abandon'|'rise'|'run'|'heat'|'chase'|'stars'> |
+  'kick'|'shift'|'counterMiss'|'starUp'|'starDown'|`${Item}Action`|`${Item}Hit`
 type Note = [number, number, number?] // 开始秒数、音高、相对力度
 function chime(ctx:BaseAudioContext, notes:Note[], decay:number) {
   return samples(ctx, notes[notes.length-1][0] + .6, t => {
@@ -75,6 +87,22 @@ function impact(ctx:BaseAudioContext, pitch:number, seconds:number, volume:numbe
   })
 }
 
+function metallic(ctx:BaseAudioContext, hit:boolean) {
+  const noise=noiseSource()
+  const pulses=[0,.032,.081]
+  return samples(ctx,hit ? .31 : .185,t=>{
+    // 不等间隔的几个短促亮音，尾部快速收住以免盖过下一次动作。
+    let sound=0
+    for (const start of pulses) {
+      const age=t-start
+      if(age<0) break
+      const envelope=Math.min(1,age*1400)*Math.exp(-age*(hit?28:48))
+      sound+=envelope*(.13*tone(1250,age)+.08*tone(1912,age)+.09*noise())
+    }
+    return hit ? sound+.5*tone(125,t)*Math.exp(-21*t) : sound
+  })
+}
+
 /** 每类短音首次触发才生成，之后各声源共用相同的只读波形。 */
 export function synthesize(ctx:BaseAudioContext, cue:Cue) {
   switch(cue) {
@@ -94,7 +122,22 @@ export function synthesize(ctx:BaseAudioContext, cue:Cue) {
     case 'land':return impact(ctx,78,.24,.46,.65)
     case 'mount':return impact(ctx,183,.12,.32,.7)
     case 'recover':return impact(ctx,105,.2,.35,.6)
-    default:return chime(ctx,[[0,550]],20)
+    case 'batAction':return rush(ctx,.19,.78,.15)
+    case 'batonAction':return rush(ctx,.13,.54,.46)
+    case 'chainAction':return metallic(ctx,false)
+    case 'batHit':return impact(ctx,67,.33,.98,.6)
+    case 'batonHit':return impact(ctx,226,.16,.88,1.04)
+    case 'chainHit':return metallic(ctx,true)
+    case 'pickup':return chime(ctx,[[0,740],[.063,1109,.8]],14)
+    case 'counter':return chime(ctx,[[0,659],[.06,988],[.115,1319,.7]],12)
+    case 'counterMiss':return chime(ctx,[[0,392,.75],[.062,294,.55]],18)
+    case 'knockdown':return chime(ctx,[[0,247],[.082,494,.82]],10)
+    case 'nearMiss':return rush(ctx,.24,.82,.54)
+    case 'starUp':return chime(ctx,[[0,440],[.085,659],[.17,880,.77]],14)
+    case 'starDown':return chime(ctx,[[0,659,.8],[.085,440,.65]],12)
+    case 'escape':return chime(ctx,[[0,494],[.094,622],[.19,740,.9]],8)
+    case 'broken':return chime(ctx,[[0,196],[.12,147],[.26,98]],6)
+    case 'arrested':return chime(ctx,[[0,548],[.14,732],[.28,366],[.41,183]],7)
     case 'shift':return impact(ctx,165,.075,.29,.78)
   }
 }
