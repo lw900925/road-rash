@@ -1,3 +1,5 @@
+import { isOriginal } from '../../config/catalog'
+import { bikeSpacing, readRoad } from '../rivals/roadcraft'
 import { neutral } from '../../config/race'
 import { PATROL_SPEED, steeringForCurve } from '../physics'
 import { PLAYER, type Emit, type InputFrame, type PoliceState, type RaceState, type RiderState, type Road } from '../types'
@@ -65,32 +67,36 @@ function act(s:RaceState,c:PoliceState,ai:Patrol,frame:InputFrame,emit:Emit) {
 function steer(s:RaceState,road:Road,c:PoliceState,frame:InputFrame,role:Role,joining:boolean){
   const p=s.riders[PLAYER], t=tactics[s.config.difficulty]
   const lane=road.sample(c.s+c.speed*.13)
+  const route=isOriginal(s.config) ? undefined : readRoad(road,c,lane,road.sample(c.s+c.speed*1.25))
+  const yieldSpace=route && route.pressure<.75
   const gap=p.s-c.s, leaving=c.duty==='leaving'
   const sign=Math.abs(gap)<15 ? (c.d<p.d?-1:1) : (c.id%2?1:-1)
   // 前车争位后稍收油，留出绕行距离。交手期间继续跟速，避免预警时突然换位。
   const fighting=s.duel.target===c.id || !!(c.telegraph || c.action) && c.attackTarget===PLAYER
   const slow=p.speed<10
-  const block=role==='front' && !slow && !fighting
-  const lag=!ready(p)?9:slow?2.8:block?-t.block-Math.sin(s.time*1.5):role==='rear' && !fighting?5.4:0
+  const block=role==='front' && !slow && !fighting && !yieldSpace
+  const lag=!ready(p)?9:slow?2.8:yieldSpace && !fighting?7+2*(c.id%3):block?-t.block-Math.sin(s.time*1.5):role==='rear' && !fighting?5.4:0
   const delta=gap-lag
   const closing=Math.min(t.closing,Math.sqrt(10*Math.max(0,delta)))
-  const limit=lane.width/2-.85
+  const limit=route?.edge??(lane.width/2-.85)
   const lateral=block && gap< -3 ? .45 : !ready(p) ? 2.6 : 1.5
   const desired=leaving ? sign*3.5 : clamp(p.d+sign*lateral,-limit,limit)
   let speed=leaving ? (p.speed<24?35:p.speed-15) :
     Math.min(p.speed,52.5)+clamp(delta*(slow || delta<0 ? 1.2 : .7),-22,closing)
   if(!leaving && (p.boosting || !joining && gap>SIGHT))speed=Math.min(speed,49)
+  if(route)speed=Math.min(speed,route.cap)
   const obstacles=[...s.riders,...s.police,...s.traffic]
   let target=c.d, best=Infinity
   for(const d of [desired,c.d,-3.8,-1.9,0,1.9,3.8]){
+    if(route && Math.abs(d)>limit)continue
     let cost=Math.abs(d-desired)+.15*Math.abs(d-c.d)
     for(const b of obstacles){
       if(b===c || ('finishTime' in b && (b.finishTime!==null || b.retired)))continue
       const ds=b.s-c.s, approach=c.speed-b.speed
       if(ds < -4 || ds>6+Math.max(0,approach)*1.7)continue
       // 出招时仍有真实碰撞，但来车不再否决攻击或强制中断预备。
-      if(fighting && 'width' in b)continue
-      const space='width' in b ? b.width/2+1 : b.recovery||b.protection ? 2.5:1.18
+      if(fighting && !yieldSpace && 'width' in b)continue
+      const space='width' in b ? b.width/2+1 : b.recovery||b.protection ? 2.5 : bikeSpacing(c,b)+.42
       if(Math.abs(ds)<4 && (b.d-c.d)*(b.d-d)<0)cost+=100
       if(Math.abs(b.d-d)<space)cost+=20+space-Math.abs(b.d-d)
     }
@@ -98,13 +104,14 @@ function steer(s:RaceState,road:Road,c:PoliceState,frame:InputFrame,role:Role,jo
   }
   for(const b of obstacles){
     if(b===c || b.s<=c.s || b.speed<0 || ('retired' in b && b.retired))continue
-    if(fighting && 'width' in b)continue
-    const half='width' in b ? b.width/2+.75 : 1.05
+    if(fighting && !yieldSpace && 'width' in b)continue
+    const half='width' in b ? b.width/2+.75 : bikeSpacing(c,b)+.29
     if(Math.abs(c.d-b.d)<half && b.s-c.s<4+Math.max(0,c.speed-b.speed)*.65)
       speed=Math.min(speed,b.speed-1)
   }
+  if(route)target=clamp(target,-limit,limit)
   const error=Math.max(0,speed)-c.speed
-  frame.steer=clamp(steeringForCurve(c.speed,lane.curvature)+(target-c.d)*.29-
+  frame.steer=clamp(steeringForCurve(c.speed,lane.curvature,c.bike,lane.grip)+(target-c.d)*.29-
     c.speed*Math.sin(c.yaw)*.06,-1,1)
   const cruise=(.9+.0012*c.speed*c.speed+9.81*Math.sin(lane.slope))/Math.max(1,11.3-7*c.speed/PATROL_SPEED)
   frame.throttle=clamp(cruise+error*.46,0,1)
@@ -113,7 +120,7 @@ function steer(s:RaceState,road:Road,c:PoliceState,frame:InputFrame,role:Role,jo
     frame.brake=Math.max(frame.brake,p.brake)
   if(!leaving && p.speed<1 && gap<2.8)frame.brake=1
   // 只消耗入场携带的储量。玩家正在冲刺时不跟开，已被甩出视野的车不再强追。
-  frame.nitro=!leaving && !p.boosting && ready(p) && p.speed>36 && (joining || gap<SIGHT) &&
+  frame.nitro=!leaving && (!route || route.boost) && !p.boosting && ready(p) && p.speed>36 && (joining || gap<SIGHT) &&
     delta>4 && error>.65 && c.nitro>0 && !frame.brake
 }
 

@@ -1,7 +1,8 @@
+import { isOriginal } from '../../config/catalog'
+import { contest } from '../rivals/roadcraft'
 import { rider } from '../../config/race'
 import { PATROL_SPEED } from '../physics'
 import { patrolFrame, ready, SIGHT, riding, rotationTime, side, type Patrol } from './patrol'
-import { FIRST_BEND_END } from '../road'
 import { DT, PLAYER, type Emit, type InputFrame, type PoliceState, type RaceState,
   type RiderState, type Road, type Scheduled } from '../types'
 
@@ -26,12 +27,15 @@ function stars(s:RaceState, at:number, emit:Emit) {
 // 在镜头后方匀速驶入。先给急弯、落地点、恢复路径和已经占位的车辆让路。
 function entry(s:RaceState,road:Road,id:number) {
   const p=s.riders[PLAYER], pos=p.s-REAR
-  if(pos<FIRST_BEND_END || !ready(p) || p.h>.2 || p.s>road.length-65) return
-  const lane=road.sample(pos)
-  if(!lane.safe || !road.sample(p.s).safe || Math.abs(lane.curvature)>.0035) return
+  if(pos<(road.firstBendEnd??640) || !ready(p) || p.h>.2 || p.s>road.length-65) return
+  const lane=road.sample(pos), current=road.sample(p.s)
+  if(!lane.safe || !current.safe || Math.abs(lane.curvature)>.0035) return
+  const adapt=!isOriginal(s.config)
+  if(adapt && Math.min(contest(lane),contest(current),contest(road.sample(p.s+Math.max(30,p.speed))))<.6)return
   const others=[...s.riders,...s.police]
   const sign=id%2?1:-1
   for(const d of [1.8*sign,-1.8*sign,0,3.4*sign,-3.4*sign,4.9*sign,-4.9*sign]){
+    if(adapt && Math.abs(d)>lane.width/2-.85)continue
     if(others.some(r=>Math.abs(r.s-pos)<15 && Math.abs(r.d-d)<(r.recovery?3:1.5))) continue
     if(s.traffic.some(c=>Math.abs(c.s-pos)<42 && Math.abs(c.d-d)<c.width/2+1)) continue
     const c:PoliceState={...rider(id),duty:'pursuit',style:'police',activeRival:false,

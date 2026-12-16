@@ -95,16 +95,16 @@ export function attack(s:RaceState,r:RiderState,ai:Pilot,frame:InputFrame,emit:E
   emit('warning',r.id,{side:target.d>r.d?'left':'right',target:target.id,item:r.item})
 }
 
-export function approach(s:RaceState,r:RiderState,ai:Pilot,rival:RiderState|undefined) {
+export function approach(s:RaceState,r:RiderState,ai:Pilot,rival:RiderState|undefined,pressure=1) {
   const p=s.riders[0], t=temper[r.personality], tuning=tactics[s.config.difficulty]
   const forced=r.attackTarget!==null?motorcycle(s,r.attackTarget):undefined
   if(forced)return forced
-  if(!vulnerable(r))return
+  if(!vulnerable(r) || pressure<=0)return
   if(vulnerable(p) && s.duel.target===r.id)return p
-  if(rival && Math.abs(rival.s-r.s)<30*t.retaliation && s.time>=ai.releaseUntil)return rival
+  if(rival && Math.abs(rival.s-r.s)<30*t.retaliation*pressure && s.time>=ai.releaseUntil)return rival
   if(!vulnerable(p) || s.time<ai.releaseUntil)return
   const reach=t.reach*tuning.reach*(1-t.priority*.35)
-  if(Math.abs(p.s-r.s)<=reach*(p.s<1000 ? .5 : 1.25))return p
+  if(Math.abs(p.s-r.s)<=reach*(p.s<s.config.length/8 ? .5 : 1.25)*pressure)return p
 }
 
 export function takesRisk(r:RiderState,other:RiderState) {

@@ -1,4 +1,4 @@
-import { BIKE } from '../../config/race'
+import { bikes as specs } from '../../config/catalog'
 import type { RaceState, Road, TrafficState } from '../types'
 
 export const LANE_FRACTION = .367
@@ -10,6 +10,7 @@ type Interval = [number,number]
  */
 export function hasRoute(state:RaceState,road:Road,car:TrafficState,speed:number,until:number) {
   const p=state.riders[0]
+  const player=specs[p.bike]
   const bikes=[...state.riders.slice(1),...state.police].filter(r=>!r.retired && r.finishTime===null)
   const traffic=[...state.traffic,car]
   let reach:Interval[]=[[p.d,p.d]]
@@ -17,15 +18,15 @@ export function hasRoute(state:RaceState,road:Road,car:TrafficState,speed:number
   for(let start=0;start<until;start+=dt) {
     const end=Math.min(until,start+dt)
     const a=road.sample(p.s+speed*start), b=road.sample(p.s+speed*end)
-    const edge=Math.min(a.width,b.width)/2-BIKE.width/2-.15
+    const edge=Math.min(a.width,b.width)/2-player.width/2-.15
     const blocked:Interval[]=[]
     for(const v of traffic) {
       const gap=v.s-p.s, dv=v.speed-speed
-      const margin=(v.length+BIKE.length)/2+1
+      const margin=(v.length+player.length)/2+1
       if(Math.min(gap+dv*start,gap+dv*end)>margin || Math.max(gap+dv*start,gap+dv*end)<-margin) continue
       const d0=Math.sign(v.speed)*a.width*LANE_FRACTION
       const d1=Math.sign(v.speed)*b.width*LANE_FRACTION
-      const buffer=(v.width+BIKE.width)/2+.28
+      const buffer=(v.width+player.width)/2+.28
       blocked.push([Math.min(d0,d1)-buffer,Math.max(d0,d1)+buffer])
     }
     for(const r of bikes) {
@@ -37,16 +38,16 @@ export function hasRoute(state:RaceState,road:Road,car:TrafficState,speed:number
         continue
       }
       const gap=r.s-p.s, dv=r.speed-speed
-      const margin=BIKE.length+.6
+      const margin=(player.length+specs[r.bike].length)/2+.6
       if(Math.min(gap+dv*start,gap+dv*end)>margin || Math.max(gap+dv*start,gap+dv*end)<-margin) continue
       const offset=Math.max(-1,Math.min(1,r.speed*Math.sin(r.yaw)*Math.min(end,.5)))
-      const buffer=BIKE.width+(r.style==='police'?.42:.2)
+      const buffer=(player.width+specs[r.bike].width)/2+(r.style==='police'?.42:.2)
       blocked.push([r.d+Math.min(0,offset)-buffer,r.d+Math.max(0,offset)+buffer])
     }
     blocked.sort((x,y)=>x[0]-y[0])
     const next:Interval[]=[]
     // 留出反应时间，在弯道里收紧每秒可用的横移距离。
-    const shift=Math.max(0,end-Math.max(.4,start))*(Math.abs(b.curvature)>.0025?1.6:2.8)
+    const shift=Math.min(a.grip??1,b.grip??1)*Math.max(0,end-Math.max(.4,start))*(Math.abs(b.curvature)>.0025?1.6:2.8)
     function open(lo:number,hi:number) {
       if(hi<=lo) return
       for(const [left,right] of reach) {
