@@ -28,7 +28,8 @@ export const sampleUpdate:RaceUpdate=(s,input,emit)=>{
   if(s.step===100){p.recovery=null;emit('recover',0)}
   if(s.step===120){
     s.phase='finished'
-    s.result={raceId:s.raceId,reason:'finish',rank:2,time:s.time,distance:p.s,hits:1,crashes:1,maxSpeed:p.speed}
+    s.result={raceId:s.raceId,reason:'finish',rank:2,time:s.time,distance:p.s,
+      knockdowns:0,nearMisses:0,maxStars:0,retirements:[],hits:1,crashes:1,maxSpeed:p.speed}
     emit('finish',0)
   }
 }

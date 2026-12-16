@@ -2,9 +2,14 @@
 export const DT = 1 / 60
 export const PLAYER = 0
 export type Side = 'left' | 'right'
+export type Difficulty = 'casual' | 'standard' | 'challenge'
+export type Style = 'player' | 'race' | 'aggressive' | 'defensive' | 'technical' | 'leader' | 'police'
+export type Item = 'bat' | 'baton' | 'chain'
+export type Severity = 'light' | 'medium' | 'severe'
+export type Retirement = 'broken' | 'arrested'
 export type Phase = 'ready' | 'countdown' | 'racing' | 'finished' | 'abandoned'
 export interface RaceConfig {
-  version: string; mode:'race'; track:'sunset'; bike:'flame'; difficulty:'standard'
+  version: string; mode:'race'; track:'sunset'; bike:'flame'; difficulty:Difficulty; chase:boolean; transferChance:number
   seed:number; length:number; rivals:number
 }
 export interface Vec { x:number; y:number; z:number }
@@ -29,14 +34,17 @@ export interface Pose {
 }
 export interface RiderAction {
   id:number; side:Side; kind:'short'|'long'; elapsed:number; duration:number
-  phase:'windup'|'active'|'return'; hit:boolean
+  item?:Item|null; phase:'windup'|'active'|'return'; hit:boolean
 }
 export interface Recovery {
   phase:'roll'|'rise'|'run'|'mount'
   elapsed:number; duration:number; person:Pose; start:Pose; bike:Pose
 }
 export interface RiderState extends Pose {
-  id:number; name:string; color:number; activeRival:boolean
+  id:number; name:string; color:number; activeRival:boolean; style:Style
+  item:Item|null; uses:number; knockdowns:number; nearMisses:number; retired:Retirement|null
+  /** 主动车手的出招方向与玩家收到的来袭提示分别保存。 */
+  telegraph:Side|null; lastHit:{source:number; time:number; actionId:number}|null
   vy:number; lean:number; wheelDistance:number; steer:number; throttle:number; brake:number
   gear:number; rpm:number; nitro:number; boosting:boolean
   stamina:number; durability:number; protection:number; stun:number; skid:number
@@ -44,22 +52,40 @@ export interface RiderState extends Pose {
   hitCooldown:number; warning:Side|null; targets:Record<Side,number|null>
   rank:number; finishTime:number|null; hits:number; crashes:number; maxSpeed:number
 }
+export interface PoliceState extends RiderState { duty:'pursuit'|'leaving' }
+export interface Supply { id:number; item:Item; s:number; d:number }
+export interface Pursuit {
+  stars:number; maxStars:number; arrest:number; speeding:number; unseen:number
+  /** arrest 为 0～1 的比例，其他时长按秒计。 */
+  direction:Side|null
+}
 export interface TrafficState extends Pose {
-  id:number; kind:'sedan'|'pickup'; width:number; length:number; height:number; color:number
+  id:number; kind:'sedan'|'pickup'|'truck'; width:number; length:number; height:number; color:number
 }
 export interface Result {
-  raceId:number; reason:'finish'|'abandon'; rank:number|null; time:number; distance:number
+  raceId:number; reason:'finish'|'abandon'|Retirement; rank:number|null; time:number; distance:number
   hits:number; crashes:number; maxSpeed:number
+  knockdowns:number; nearMisses:number; maxStars:number
+  retirements:ReadonlyArray<{id:number; reason:Retirement}>
 }
 export interface RaceState {
   raceId:number; config:Readonly<RaceConfig>; phase:Phase; step:number; time:number; countdown:number
   /** 玩家始终为 riders[0]，其他选手按编号排列，不按名次调整数组顺序 */
   riders:RiderState[]; traffic:TrafficState[]; result:Result|null
-  random:{rivals:number;traffic:number;road:number}; heat:number; score:number; sprintStarted?:boolean
+  police:PoliceState[]; pursuit:Pursuit; supplies:Supply[]
+  random:{rivals:number;traffic:number;road:number;supplies:number;transfer:number}; heat:number; score:number; sprintStarted?:boolean
 }
-export type EventKind = 'countdown'|'start'|'boost'|'action'|'hit'|'miss'|'contact'|'skid'|'crash'|'rise'|'run'|'mount'|'recover'|'finish'|'abandon'|'sprint'|'warning'|'land'
+export function motorcycle(s:RaceState,id:number):RiderState|undefined {
+  return s.riders[id] ?? s.police.find(v=>v.id===id)
+}
+export interface Scheduled { at:number; priority?:number; run:()=>void }
+export type EventKind = 'pickup'|'counter'|'knockdown'|'nearMiss'|'heat'|'stars'|'chase'|'escape'|'broken'|'arrested'|
+  'countdown'|'start'|'boost'|'action'|'hit'|'miss'|'contact'|'skid'|'crash'|'rise'|'run'|'mount'|'recover'|'finish'|'abandon'|'sprint'|'warning'|'land'
 export interface RaceEvent {
   raceId:number; step:number; seq:number; type:EventKind; source:number
+  item?:Item|null; success?:boolean; severity?:Severity; object?:Contact['type']
+  /** 反馈使用发生时的道路坐标，避免补帧后火星跟随车身漂移。 */
+  point?:{s:number;d:number;h:number}
   target?:number; side?:Side; kind?:ActionIntent['kind']; actionId?:number; value?:number
   /** 步内发生时刻，0 到 1 的比例 */
   at:number

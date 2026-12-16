@@ -1,6 +1,6 @@
 import { chrome, coal, graphite, ivory, Parts, rubber, signs, steel, visor } from './shapes'
 
-export function automobile(kind:'sedan'|'pickup',paint:number){
+export function automobile(kind:'sedan'|'pickup'|'truck',paint:number){
   const p=new Parts()
   const truck=kind==='pickup'
   const bumper=truck?.52:.426,roof=truck?1.767:1.426

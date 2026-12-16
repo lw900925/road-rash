@@ -94,6 +94,7 @@ export function synthesize(ctx:BaseAudioContext, cue:Cue) {
     case 'land':return impact(ctx,78,.24,.46,.65)
     case 'mount':return impact(ctx,183,.12,.32,.7)
     case 'recover':return impact(ctx,105,.2,.35,.6)
+    default:return chime(ctx,[[0,550]],20)
     case 'shift':return impact(ctx,165,.075,.29,.78)
   }
 }

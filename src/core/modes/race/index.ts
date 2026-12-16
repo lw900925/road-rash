@@ -43,6 +43,7 @@ function end(s: RaceState, finish: boolean) {
     raceId: s.raceId, reason: finish ? 'finish' : 'abandon',
     rank: finish ? p.rank : null, time: s.time,
     distance: finish ? s.config.length : Math.max(0, Math.min(progress(p), s.config.length)),
+    knockdowns:p.knockdowns,nearMisses:p.nearMisses,maxStars:s.pursuit.maxStars,retirements:[],
     hits: p.hits, crashes: p.crashes, maxSpeed: p.maxSpeed
   })
 }
