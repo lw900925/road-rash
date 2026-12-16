@@ -1,3 +1,4 @@
+import { roster } from './roster'
 import type { BikeGeometry, RaceConfig, RiderState, RaceState, InputFrame, Difficulty } from '../core/types'
 
 export const BIKE:Readonly<BikeGeometry> = {
@@ -6,19 +7,21 @@ export const BIKE:Readonly<BikeGeometry> = {
 }
 export const configFor = (seed:number, difficulty:Difficulty='standard', chase=true):Readonly<RaceConfig> => Object.freeze({
   seed, version:'2.0', mode:'race', track:'sunset', length:8000,
-  bike:'flame', difficulty, chase, transferChance:.5, rivals:20
+  bike:'flame', difficulty, chase, transferChance:.5, rivals:roster.length
 })
 export function neutral(step=0):InputFrame {
   return {step,steer:0, throttle:0, brake:0, nitro:false,actions:[]}
 }
-export function rider(id:number):RiderState {
-  const rank = [6,1,2,3,4,5,7,8][id] ?? id+1
+export function rider(id:number, startRank=14):RiderState {
+  const driver=id>0 && id<=roster.length ? roster[id-1] : undefined
+  const style=id===0?'player':driver?.style??'police'
+  const rank=style==='police' ? 0 : id===0 ? startRank : id<startRank ? id : id+1
   return {
-    id,rank, name:['你','北辰','金雀','云雀','青岚','赤霞','风帆','白夜'][id] ?? '车手'+id,
-    color:[0xff4524,0x4bb9ff,0xffbd19,0x8e64ed,0x19c8ad,0xed2661,0x86ca32,0xf2eee0][id] ?? 0x268acf,
-    activeRival:id===4||id===6,style:!id?'player':id===4||id===6?'aggressive':'race',
+    id,rank, name:id===0?'你':driver?.name??'警摩',
+    color:id===0?0xff4524:driver?.color??0x268acf,
+    activeRival:style==='aggressive',style,
     retired:null,telegraph:null,item:null,uses:0,knockdowns:0,nearMisses:0,lastHit:null,
-    s:(6-rank)*2.8, d:rank%2 ? -1.55:1.55, h:0, yaw:0, speed:0, vy:0,
+    s:rank?(startRank-rank)*2.8:0, d:rank?[4.5,-4.5,1.55,-1.55][rank%4]:0, h:0, yaw:0, speed:0, vy:0,
     lean:0, wheelDistance:0,steer:0,throttle:0,brake:0,gear:1,rpm:1200,nitro:50,boosting:false,
     stamina:100,durability:100,protection:0,stun:0,skid:0,action:null,queued:null,recovery:null,
     hitCooldown:0,warning:null,targets:{left:null,right:null},finishTime:null,hits:0,crashes:0,maxSpeed:0
@@ -27,7 +30,7 @@ export function rider(id:number):RiderState {
 export function initialRace(raceId:number, config:Readonly<RaceConfig>):RaceState {
   return {raceId,config,phase:'ready',step:0,time:0,countdown:3,traffic:[],heat:0,score:0,
     police:[],supplies:[],pursuit:{stars:0,maxStars:0,arrest:0,speeding:0,unseen:0,direction:null},
-    riders:Array.from({length:config.rivals+1},(_,i)=>rider(i)),result:null,
+    riders:Array.from({length:config.rivals+1},(_,i)=>rider(i,Math.min(config.rivals+1,14))),result:null,
     random:{rivals:config.seed^0x6b1d,traffic:config.seed^0xee97,road:config.seed,
       supplies:config.seed^0x5cc7,transfer:config.seed^0x91fc}}
 }
