@@ -2,36 +2,59 @@ import {
   DataTexture, Group, LinearFilter, Mesh, MeshBasicMaterial, MeshPhongMaterial,
   PlaneGeometry, Scene, type Object3D, type Material, type BufferGeometry,
 } from 'three'
-import { BIKE } from '../../config/race'
+import { bikes } from '../../config/catalog'
+import { mounts } from './bike-fit'
 import type { Pose, Road, Snapshot, TrafficState, RaceEvent } from '../../core/types'
 import { feedbackCursor } from '../../audio/feedback'
 import { createSupplies, equipment } from './gear'
 import { createNitroMarkers } from './nitro'
 import { makePatrol } from './patrol'
-import { makeBike } from './bike'
+import { makeBike, settleBike } from './bike'
 import { ease, makeRider } from './rider'
-import { coal, graphite, group, ivory, mesh, Parts, rubber, steel } from './shapes'
+import { coal, graphite, group, ivory, mesh, Parts, rubber, signs, steel } from './shapes'
 import { automobile } from './traffic'
 
 type Rider=Snapshot['riders'][number]
 
 /** 远处保留车轮、姿态、骑行服与灯光轮廓，所有形状合为一次绘制。 */
-function distantBike(color:number){
+function distantBike({color,bike}:Rider){
   const p=new Parts()
-  for(const z of [-BIKE.wheelbase/2,BIKE.wheelbase/2]){
-    p.rod(rubber,[-.093,BIKE.radius,z],[.093,BIKE.radius,z],BIKE.radius,BIKE.radius,12)
-    p.rod(steel,[0,.702,z*.42],[0,.33,z],.081)
+  const a=mounts[bike], {axle,radius:r,bend,tail:[tw,ty,tz],saddle:[,y,z]}=a
+  for(const side of signs){
+    const w=side<0?a.frontWidth:a.rearWidth
+    p.rod(rubber,[-w,r,side*axle],[w,r,side*axle],r,r,12)
+    p.rod(steel,[0,y-.081,side*axle*.42],[0,r,side*axle],.064)
   }
-  p.loft(graphite,[[-.54,.741,.118,.155],[-.145,.56,.18,.292],[.286,.604,.159,.182],[.77,.826,.11,.07]])
-  p.loft(color,[[-.506,.798,.171,.099],[-.242,.845,.196,.149],[.18,.721,.164,.074],[.814,.875,.126,.052]])
-  p.box(0xff250d,[0,.846,.819],[.231,.048,.021],1.8)
-  p.rod(color,[0,.883,.196],[0,1.265,-.102],.168,.224)
-  p.oval(ivory,[0,1.402,-.241],[.158,.175,.174],8)
-  p.oval(color,[0,1.386,-.242],[.165,.103,.189],8)
-  for(const s of [-1,1]){
-    p.rod(coal,[s*.169,.364,.136],[s*.228,.705,-.122],.068,.092)
-    p.rod(graphite,[s*.213,.681,-.115],[s*.09,.914,.221],.093,.098)
-    p.rod(color,[s*.177,1.214,-.107],[s*.343,1.01,-.413],.091,.057)
+  const tank=bike==='storm'?.845:y+.055
+  p.loft(graphite,[[-.54,tank-.098,.118,.145],[-.145,y-.234,.18,.263],[.287,y-.176,.159,.153],[tz,ty-.04,tw,.054]])
+  p.loft(color,[[-.506,tank-.06,.151,.099],[-.242,tank,.191,.123],[z,y-.062,.142,.062],[tz,ty,tw,.052]])
+  p.box(0xff250d,[0,ty,tz+.009],[tw*2,.047,.022],2)
+  if(bike==='storm'){
+    p.rod(steel,[.21,.278,.181],[.244,.307,1.031],.07)
+    p.rod(ivory,[0,.851,-.63],[0,.851,-.82],.138)
+  }else if(bike==='shadow'){
+    p.loft(color,[[-.896,.828,.123,.065],[-.41,.629,.238,.311],[.186,.316,.115,.077]])
+  }else if(bike==='eagle'){
+    p.box(color,[0,.921,-axle],[.206,.07,.706])
+    p.box(ivory,[0,1.048,-axle],[.271,.267,.117])
+    p.rod(steel,[.154,.654,.236],[.2,.819,.842],.075)
+  }else if(bike==='aurora'){
+    p.box(graphite,[0,1.049,-.63],[.351,.398,.106])
+    for(const side of signs){
+      p.box(graphite,[side*.248,.675,.669],[.21,.35,.426])
+      p.box(color,[side*.248,.743,.89],[.187,.083,.025])
+    }
+  }
+  // 用同一俯身角计算头盔和肩膀，避免前后景切换时重机和仿赛的姿态跳变。
+  const top=y+.095, c=Math.cos(bend+.125), s=Math.sin(bend+.125)
+  p.rod(color,[0,top,z],[0,top+.443*c,z-.443*s],.168,.224)
+  p.oval(ivory,[0,top+.66*c,z-.66*s-.05],[.158,.175,.174],8)
+  p.oval(color,[0,top+.647*c,z-.66*s-.051],[.165,.103,.189],8)
+  for(const side of signs){
+    const [x,gy,gz]=a.grip(side)
+    p.rod(coal,a.footpeg(side),[side*.228,y-.106,-.122],.068,.092)
+    p.rod(graphite,[side*.213,y-.106,-.115],[side*.09,top,z],.093,.098)
+    p.rod(color,[side*.177,top+.42*c,z-.42*s],[x,gy,gz-axle],.091,.057)
   }
   return p
 }
@@ -89,14 +112,14 @@ export function createActors(scene:Scene,road:Road,light=false){
 
   function buildRider(r:Rider){
     const parent=group(root,'车手-'+r.id)
-    const hero=r.id===0
+    const hero=r.id===0, dimensions=bikes[r.bike], fit=mounts[r.bike]
     const paint=new MeshPhongMaterial({vertexColors:true,shininess:36,specular:0x414454})
     const frame=group(parent,'机车'), human=group(parent,'骑手')
     const tilt=group(frame,'压弯')
     // 发车时仅创建镜头附近的完整模型。第一次驶近后保留骨架，反复超车无需重新上传几何。
     let bike:ReturnType<typeof makeBike>|undefined, animate:ReturnType<typeof makeRider>|undefined
-    const distant=hero?null:mesh(frame,'远景',distantBike(r.color),shader)
-    const ground=shadow(parent,1.38,3.31)
+    const distant=hero?null:mesh(frame,'远景',distantBike(r),shader)
+    const ground=shadow(parent,dimensions.width*1.82,dimensions.length*1.56)
     const foot=shadow(parent,.924,1.387)
     const patrol=r.style==='police'?makePatrol(frame,paint,ground,map):null
     function update(current:Rider, distance:number,state:Snapshot){
@@ -115,7 +138,8 @@ export function createActors(scene:Scene,road:Road,light=false){
       // 车辆侧倒时将车体抬起少许，确保把手与护盖最终落在路面。
       const fall=rec?rec.phase==='roll'?progress:rec.phase==='mount'?1-ease(progress*2):1:0
       const lean=rec?fall*1.276:current.lean
-      frame.position.y+=.266*fall+.046*Math.abs(Math.sin(lean))
+      const turn=-current.steer*.34
+      settleBike(frame,fit,hero,lean,turn,fall)
       tilt.rotation.z=-lean
       tilt.visible=human.visible=!far
       foot.visible=false
@@ -125,11 +149,11 @@ export function createActors(scene:Scene,road:Road,light=false){
       }
       patrol?.(state.time,lean,'duty' in current && current.duty==='pursuit'&&!rec,!far&&vehicle.h<.1)
       if(far)return
-      bike??=makeBike(tilt,paint,r.color,hero)
+      bike??=makeBike(tilt,paint,r.color,hero,r.bike)
       animate??=makeRider(human,paint,r.color,r.id,hero,gear,light)
-      const spin=-current.wheelDistance/BIKE.radius
+      const spin=-current.wheelDistance/dimensions.radius
       bike.front.rotation.x=bike.rear.rotation.x=spin
-      bike.rack.rotation.y=-current.steer*.34
+      bike.rack.rotation.y=turn
       bike.lamp.color.setScalar(current.brake>.03?5:.87)
       paint.emissive.setHex(0x4ceaff).multiplyScalar(current.protection>0?.09+.06*Math.sin(10*current.protection):0)
 
@@ -149,7 +173,7 @@ export function createActors(scene:Scene,road:Road,light=false){
       }
       animate(current,bike.rack,state.time,hits.has(r.id),state.raceId)
     }
-    return {parent,color:r.color,update}
+    return {parent,color:r.color,bike:r.bike,update}
   }
 
   function buildTraffic(car:Readonly<TrafficState>){
@@ -178,7 +202,7 @@ export function createActors(scene:Scene,road:Road,light=false){
     const vehicles=state.police.length?[...state.riders,...state.police]:state.riders
     for(const r of vehicles){
       let entry=riders.get(r.id)
-      if(!entry||entry.color!==r.color){
+      if(!entry||entry.color!==r.color||entry.bike!==r.bike){
         if(entry)remove(entry.parent)
         entry=buildRider(r)
         riders.set(r.id,entry)

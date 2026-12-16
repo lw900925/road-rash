@@ -2,7 +2,7 @@ import { Group, Material, Mesh, Vector3 } from 'three'
 import type { Snapshot } from '../../core/types'
 import { colors, tips, type Equipment } from './gear'
 import { makeRibbon } from '../effects/ribbon'
-import { footpeg, grip, saddle } from './bike'
+import { mounts } from './bike-fit'
 import { group, mesh, signs, v } from './shapes'
 import { boot, glove, helmet, jacket, sleeve, trousers } from './suit'
 
@@ -61,6 +61,7 @@ export function makeRider(root:Group, material:Material, color:number, id:number
   let heldAt=-Infinity, heldAction:number|undefined, race=-1
   const frozen=bones.map(b=>({p:b.position.clone(),q:b.quaternion.clone(),s:b.scale.clone()}))
   function pose(r:Rider,rack:Group,time:number,hit:boolean,raceId:number){
+    const {saddle,grip,footpeg,bend:rest}=mounts[r.bike]
     const recovery=r.recovery
     const t=recovery?ease(recovery.elapsed/Math.max(.001,recovery.duration)):0
     const roll=recovery?.phase==='roll', rise=recovery?.phase==='rise'
@@ -80,7 +81,7 @@ export function makeRider(root:Group, material:Material, color:number, id:number
     if(item){
       model.name='随身-'+item
       model.geometry=gear[item]
-      model.position.set(-.215,.68,.385)
+      model.position.set(-.215,saddle[1]-.124,saddle[2]+.179)
       model.rotation.set(1.16,0,.082)
     }
     const progress=action?Math.min(1,action.elapsed/Math.max(action.duration,.001)):0
@@ -90,7 +91,7 @@ export function makeRider(root:Group, material:Material, color:number, id:number
     const kick=action?.kind==='long'?reach:0
     const weight=Math.min(1,Math.max(-1,r.lean))*Number(!recovery)
     const recoil=Math.min(1,Math.max(r.stun, r.hitCooldown)*3)
-    const bend=.58+Math.min(1,r.speed/68)*.18+(r.boosting?.1:0)-.21*reach-.24*recoil
+    const bend=rest+Math.min(1,r.speed/68)*.18+(r.boosting?.1:0)-.21*reach-.24*recoil
     // 一轮步态由实际跑动路程驱动，暂停或原地踏步时不会滑动。
     const stride=recovery?Math.hypot(recovery.person.s-recovery.start.s,recovery.person.d-recovery.start.d)*2*Math.PI/2.62:0
     const swing=Math.sin(stride)*walk

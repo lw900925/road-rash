@@ -1,29 +1,44 @@
 import { Group, Material, MeshBasicMaterial } from 'three'
-import { BIKE } from '../../config/race'
+import type { BikeId } from '../../core/types'
+import { mounts, type Mounts } from './bike-fit'
+import { bodywork } from './bike-shells'
 import { chrome, coal, gold, graphite, group, ivory, mesh, Parts, rubber, signs, steel, type XYZ } from './shapes'
 
-const axle=BIKE.wheelbase/2
-const r=BIKE.radius
-export const saddle:XYZ = [0,.804,.206]
-export const headstock:XYZ = [0,0,-axle]
-export const grip=(s:number):XYZ=>[s*(BIKE.width/2-.047),1.015,axle-.4]
-export const footpeg=(s:number):XYZ=>[s*.221,.344,.138]
+// 旧的挂点导出继续代表烈焰街车，其他车型从同名配置读取。
+export const {saddle,headstock,grip,footpeg}=mounts.flame
+const {axle,radius:r}=mounts.flame
 
-function wheel(front:boolean, full:boolean, paint:number){
+function tread(p:Parts,width:number,r:number,rows:number){
+  const arc=(i:number,x:number,d:number):XYZ=>[x*width,Math.cos(i*2*Math.PI/rows)*d*r,Math.sin(i*2*Math.PI/rows)*d*r]
+  // 胎块的顶面是实际滚动半径，胎肩错开半块，避免尖角在地面以下闪动。
+  for(let i=0;i<rows;i++)for(const side of [-1,0,1]){
+    const mid=i+(side?.5:0), low=side*.62-.256,high=side*.62+.256
+    const ring=(height:number)=>[
+      arc(mid-.28,low,height),arc(mid+.28,low,height),arc(mid+.28,high,height),arc(mid-.28,high,height)]
+    const cap=ring(side?.968:1),base=ring(.87)
+    p.face(0x2c2d34,cap)
+    for(let j=0;j<4;j++)p.face(rubber,[base[j],base[(j+1)%4],cap[(j+1)%4],cap[j]])
+  }
+}
+
+function wheel(front:boolean,full:boolean,paint:number,m:Mounts){
   const p=new Parts()
-  const w=front?.069:.107, n=full?44:20
+  const w=front?m.frontWidth:m.rearWidth, n=full?44:20, r=m.radius
+  const offRoad=m.id==='eagle'||m.id==='aurora'
+  const outer=offRoad&&full?r*.936:r
   // 轮胎截面、轮辋和单向轮辐，正后方可见切过胎面的排水纹。
-  p.wheelShell(0x20212b,[[-w*.8,r*.63],[-w,r*.74],[-w,r*.85],[-w*.77,r*.947],
-    [-w*.42,r*.993],[0,r],[w*.42,r*.993],[w*.77,r*.947],[w,r*.85],[w,r*.74],[w*.8,r*.63]],n)
+  p.wheelShell(0x20212b,[[-w*.8,r*.63],[-w,r*.74],[-w,r*.85],[-w*.77,outer*.947],
+    [-w*.42,outer*.993],[0,outer],[w*.42,outer*.993],[w*.77,outer*.947],[w,r*.85],[w,r*.74],[w*.8,r*.63]],n)
+  if(offRoad&&full)tread(p,w,r,m.id==='eagle'?22:16)
   p.wheelShell(graphite,[[-w*.87,r*.56],[-w*.87,r*.68],[w*.87,r*.68],[w*.87,r*.56],[-w*.87,r*.56]],n)
   for(const s of signs){
     const x=s*w*.88
     p.wheelShell(paint,[[x,r*(s>0?.648:.67)],[x,r*(s>0?.67:.648)]],n)
-    if(!full)continue
+    if(!full||offRoad)continue
     for(let i=0;i<24;i++){
       const a=(i+(s>0?.5:0))*Math.PI/12
       const cut=(x:number,radius:number,j:number):XYZ=>[x*s*w, r*radius*Math.cos(a+j),r*radius*Math.sin(a+j)]
-      const path=[[.075,1.004,0],[.42,.997,.071],[.78,.951,.105],[.94,.888,.167]]
+      const path=[[.075,1,0],[.42,.997,.071],[.78,.951,.105],[.94,.888,.167]]
       for(let j=1;j<path.length;j++){
         const [x1,r1,o1]=path[j-1], [x2,r2,o2]=path[j]
         const points=[cut(x1,r1,o1),cut(x1,r1,o1+.028),cut(x2,r2,o2+.028),cut(x2,r2,o2)]
@@ -31,13 +46,17 @@ function wheel(front:boolean, full:boolean, paint:number){
       }
     }
   }
-  for(let i=0;i<6;i++){
-    const a=i*Math.PI/3
-    p.rod(steel,[0,.035*Math.cos(a),.035*Math.sin(a)],[0,.21*Math.cos(a+.26),.21*Math.sin(a+.26)],.028,.018,5)
+  const wire=m.id==='eagle'||m.id==='storm'
+  const count=wire&&full?28:m.id==='shadow'?5:6
+  for(let i=0;i<count;i++){
+    const a=i*2*Math.PI/count, b=a+(wire&&i%2?-.28:.26)
+    const width=wire&&full?.006:m.id==='aurora'?.043:.028
+    p.rod(steel,[wire?(i%2?1:-1)*w*.68:0,.035*Math.cos(a),.035*Math.sin(a)],
+      [0,r*.64*Math.cos(b),r*.64*Math.sin(b)],width,width*.64,5)
   }
   p.rod(graphite,[-w,0,0],[w,0,0],.055,.055,12)
   if(full){
-    const x=front?.055:.092
+    const x=w*.82
     p.rod(steel,[x,0,0],[x+.009,0,0],front?.154:.125,front?.154:.125,24)
     for(let i=0;i<12;i++){
       const a=i*Math.PI/6,dr=front?.133:.1
@@ -45,6 +64,24 @@ function wheel(front:boolean, full:boolean, paint:number){
     }
   }
   return p
+}
+
+/**
+ * 两轮的胎宽和朝向不同。沿路面法向投影胎冠、胎肩和胎侧，取最低点，
+ * 再用两轮所需抬升量的差计算车身俯仰。保留轴距和手脚的局部挂点。
+ */
+export function settleBike(frame:Group,m:Mounts,full:boolean,lean:number,turn:number,fall:number) {
+  const chunky=full&&(m.id==='eagle'||m.id==='aurora')
+  const sin=Math.abs(Math.sin(lean)), center=m.radius*Math.cos(lean)
+  function lift(width:number,axis:number) {
+    const w=width*axis, v=m.radius*Math.sqrt(Math.max(0,1-axis*axis))
+    const height=chunky?Math.max(.256*w+v,.876*w+.968*v,w+.85*v)
+      :Math.max(v,.42*w+.993*v,.77*w+.947*v,w+.85*v)
+    return height-center
+  }
+  const rear=lift(m.rearWidth,sin), front=lift(m.frontWidth,sin*Math.cos(turn))
+  frame.translateY(.266*fall+(rear+front)/2)
+  frame.rotateX(Math.asin((front-rear)/(m.axle*2)))
 }
 
 function fairing(paint:number, full:boolean){
@@ -139,20 +176,26 @@ function forks(paint:number,full:boolean){
   return p
 }
 
-export function makeBike(root:Group, material:Material, paint:number,full:boolean){
-  mesh(root,'车架',fairing(paint,full),material)
-  const rack=group(root,'转向架',headstock)
-  mesh(rack,'前叉',forks(paint,full),material)
-  const front=mesh(rack,'前轮',wheel(true,full,paint),material)
-  front.position.set(0,r,0)
-  const rear=mesh(root,'后轮',wheel(false,full,paint),material)
-  rear.position.set(0,r,axle)
-  const bars=new Parts()
+function street(paint:number,full:boolean){
+  const lamp=new Parts()
   for(const s of signs) {
-    bars.rod(0xff2109,[s*.014,.832,.839],[s*.127,.858,.839],.014,.015,6)
-    bars.rod(0xff240c,[s*.022,.853,.839],[s*.117,.875,.839],.006,.007,6)
+    lamp.rod(0xff2109,[s*.014,.832,.839],[s*.127,.858,.839],.014,.015,6)
+    lamp.rod(0xff240c,[s*.022,.853,.839],[s*.117,.875,.839],.006,.007,6)
   }
+  return {frame:fairing(paint,full),forks:forks(paint,full),lamp}
+}
+
+export function makeBike(root:Group, material:Material, paint:number,full:boolean,bikeId:BikeId='flame'){
+  const anchors=mounts[bikeId]
+  const shape=bikeId==='flame'?street(paint,full):bodywork(anchors,paint,full)
+  mesh(root,'车架',shape.frame,material)
+  const rack=group(root,'转向架',anchors.headstock)
+  mesh(rack,'前叉',shape.forks,material)
+  const front=mesh(rack,'前轮',wheel(true,full,paint,anchors),material)
+  front.position.set(0,anchors.radius,0)
+  const rear=mesh(root,'后轮',wheel(false,full,paint,anchors),material)
+  rear.position.set(0,anchors.radius,anchors.axle)
   const lamp=new MeshBasicMaterial({vertexColors:true,toneMapped:false})
-  mesh(root,'后灯',bars,lamp)
-  return {front,rear,lamp,rack}
+  mesh(root,'后灯',shape.lamp,lamp)
+  return {front,rear,lamp,rack,anchors}
 }
