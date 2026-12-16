@@ -1,0 +1,7140 @@
+{
+  "date": "2026-12-16",
+  "revision": "4a2d658",
+  "version": "2.0",
+  "trackLength": 8000,
+  "units": {
+    "distance": "m",
+    "speed": "m/s",
+    "time": "s",
+    "draw": "ms",
+    "inputToDrawMs": "ms",
+    "dropped": "ms",
+    "behindWinner": "s",
+    "leaderGap": "m"
+  },
+  "runtime": {
+    "model": "Mac16,10",
+    "os": "macOS 26.2",
+    "node": "24.14.0",
+    "npm": "11.9.0",
+    "chrome": "159.0.8154.60",
+    "webkit": "27.2",
+    "playwright": "1.66.0",
+    "physicalPhone": false
+  },
+  "comparison": [
+    {
+      "seed": 469352875,
+      "difficulty": "standard",
+      "strategy": "recover",
+      "chase": true,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 8,
+        "time": 175.1375,
+        "distance": 8000,
+        "knockdowns": 4,
+        "nearMisses": 0,
+        "maxStars": 1,
+        "retirements": [],
+        "hits": 35,
+        "crashes": 1,
+        "maxSpeed": 71
+      },
+      "bestRank": 6,
+      "maxLead": 0,
+      "maxDeficit": 659.1405,
+      "behindWinner": 11.1092,
+      "peakPolice": 1,
+      "peakTraffic": 5,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "action": 35,
+        "hit": 35,
+        "contact": 1,
+        "heat": 7,
+        "crash": 1,
+        "rise": 1,
+        "run": 1,
+        "mount": 1,
+        "recover": 1,
+        "pickup": 4,
+        "land": 1,
+        "knockdown": 4,
+        "stars": 2,
+        "chase": 1,
+        "sprint": 1,
+        "escape": 1,
+        "boost": 3,
+        "finish": 1
+      },
+      "items": [
+        "bat",
+        "chain"
+      ],
+      "longestTarget": 0.85,
+      "sections": [
+        {
+          "meanNearby": 9.3764,
+          "seconds": 56.5,
+          "windows": 11,
+          "longestAlone": 7.9833,
+          "longestQuiet": 15.3167,
+          "secondsPerWindow": 5.1364,
+          "meanDuration": 0.2242,
+          "meanRelativeSpeed": 3.8763,
+          "passes": 15,
+          "leaderGap": 435.6809,
+          "recovery": 3.5333
+        },
+        {
+          "meanNearby": 3.5718,
+          "seconds": 67.45,
+          "windows": 6,
+          "longestAlone": 0,
+          "longestQuiet": 21.75,
+          "secondsPerWindow": 11.2417,
+          "meanDuration": 0.1611,
+          "meanRelativeSpeed": 4.2341,
+          "passes": 6,
+          "leaderGap": 565.6142,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 3.3422,
+          "seconds": 47.6542,
+          "windows": 6,
+          "longestAlone": 0,
+          "longestQuiet": 29.4167,
+          "secondsPerWindow": 7.9424,
+          "meanDuration": 0.2028,
+          "meanRelativeSpeed": 2.976,
+          "passes": 2,
+          "leaderGap": 0,
+          "recovery": 0
+        }
+      ]
+    },
+    {
+      "seed": 4219,
+      "difficulty": "standard",
+      "strategy": "recover",
+      "chase": true,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 8,
+        "time": 175.2208,
+        "distance": 8000,
+        "knockdowns": 2,
+        "nearMisses": 0,
+        "maxStars": 1,
+        "retirements": [],
+        "hits": 33,
+        "crashes": 1,
+        "maxSpeed": 71
+      },
+      "bestRank": 6,
+      "maxLead": 0,
+      "maxDeficit": 643.6291,
+      "behindWinner": 10.8242,
+      "peakPolice": 1,
+      "peakTraffic": 5,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "action": 34,
+        "hit": 33,
+        "contact": 2,
+        "heat": 5,
+        "crash": 1,
+        "rise": 1,
+        "run": 1,
+        "mount": 1,
+        "recover": 1,
+        "pickup": 4,
+        "land": 1,
+        "knockdown": 2,
+        "sprint": 1,
+        "stars": 1,
+        "chase": 1,
+        "boost": 3,
+        "miss": 1,
+        "finish": 1
+      },
+      "items": [
+        "baton",
+        "chain",
+        "bat"
+      ],
+      "longestTarget": 0.6667,
+      "sections": [
+        {
+          "meanNearby": 9.792,
+          "seconds": 56.5667,
+          "windows": 13,
+          "longestAlone": 4.8167,
+          "longestQuiet": 13.5,
+          "secondsPerWindow": 4.3513,
+          "meanDuration": 0.1859,
+          "meanRelativeSpeed": 3.6026,
+          "passes": 14,
+          "leaderGap": 432.8153,
+          "recovery": 3.5333
+        },
+        {
+          "meanNearby": 3.4188,
+          "seconds": 67.45,
+          "windows": 9,
+          "longestAlone": 0,
+          "longestQuiet": 29.2833,
+          "secondsPerWindow": 7.4944,
+          "meanDuration": 0.1315,
+          "meanRelativeSpeed": 4.2512,
+          "passes": 8,
+          "leaderGap": 550.6533,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 3.9554,
+          "seconds": 47.6708,
+          "windows": 7,
+          "longestAlone": 0.4333,
+          "longestQuiet": 13.9333,
+          "secondsPerWindow": 6.8101,
+          "meanDuration": 0.2024,
+          "meanRelativeSpeed": 3.6386,
+          "passes": 6,
+          "leaderGap": 0,
+          "recovery": 0
+        }
+      ]
+    },
+    {
+      "seed": 621,
+      "difficulty": "standard",
+      "strategy": "recover",
+      "chase": true,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 9,
+        "time": 175.8887,
+        "distance": 8000,
+        "knockdowns": 2,
+        "nearMisses": 0,
+        "maxStars": 1,
+        "retirements": [],
+        "hits": 33,
+        "crashes": 1,
+        "maxSpeed": 71
+      },
+      "bestRank": 8,
+      "maxLead": 0,
+      "maxDeficit": 683.0832,
+      "behindWinner": 11.6788,
+      "peakPolice": 1,
+      "peakTraffic": 5,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "action": 36,
+        "hit": 33,
+        "contact": 3,
+        "skid": 1,
+        "miss": 3,
+        "heat": 5,
+        "crash": 1,
+        "rise": 1,
+        "run": 1,
+        "mount": 1,
+        "recover": 1,
+        "pickup": 6,
+        "land": 1,
+        "knockdown": 2,
+        "warning": 1,
+        "counter": 1,
+        "stars": 1,
+        "chase": 1,
+        "sprint": 1,
+        "boost": 1,
+        "finish": 1
+      },
+      "items": [
+        "baton",
+        "chain",
+        "bat"
+      ],
+      "longestTarget": 0.3667,
+      "sections": [
+        {
+          "meanNearby": 9.3307,
+          "seconds": 57.15,
+          "windows": 12,
+          "longestAlone": 12.1667,
+          "longestQuiet": 18.6,
+          "secondsPerWindow": 4.7625,
+          "meanDuration": 0.1639,
+          "meanRelativeSpeed": 4.1717,
+          "passes": 14,
+          "leaderGap": 466.3189,
+          "recovery": 3.5333
+        },
+        {
+          "meanNearby": 3.0588,
+          "seconds": 67.4667,
+          "windows": 8,
+          "longestAlone": 0,
+          "longestQuiet": 17.7167,
+          "secondsPerWindow": 8.4333,
+          "meanDuration": 0.2104,
+          "meanRelativeSpeed": 3.9006,
+          "passes": 7,
+          "leaderGap": 590.7682,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 2.8538,
+          "seconds": 47.7387,
+          "windows": 5,
+          "longestAlone": 0.7833,
+          "longestQuiet": 16.0333,
+          "secondsPerWindow": 9.5477,
+          "meanDuration": 0.2367,
+          "meanRelativeSpeed": 2.4738,
+          "passes": 3,
+          "leaderGap": 0,
+          "recovery": 0
+        }
+      ]
+    },
+    {
+      "seed": 12345,
+      "difficulty": "standard",
+      "strategy": "recover",
+      "chase": true,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 8,
+        "time": 175.188,
+        "distance": 8000,
+        "knockdowns": 2,
+        "nearMisses": 0,
+        "maxStars": 1,
+        "retirements": [],
+        "hits": 33,
+        "crashes": 1,
+        "maxSpeed": 71
+      },
+      "bestRank": 6,
+      "maxLead": 0,
+      "maxDeficit": 659.07,
+      "behindWinner": 11.1605,
+      "peakPolice": 1,
+      "peakTraffic": 5,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "action": 35,
+        "hit": 33,
+        "miss": 2,
+        "contact": 1,
+        "heat": 5,
+        "crash": 1,
+        "rise": 1,
+        "run": 1,
+        "mount": 1,
+        "recover": 1,
+        "pickup": 7,
+        "land": 1,
+        "warning": 1,
+        "counter": 1,
+        "knockdown": 2,
+        "sprint": 1,
+        "stars": 1,
+        "chase": 1,
+        "boost": 2,
+        "finish": 1
+      },
+      "items": [
+        "chain",
+        "baton"
+      ],
+      "longestTarget": 0.8,
+      "sections": [
+        {
+          "meanNearby": 9.4792,
+          "seconds": 56.4833,
+          "windows": 11,
+          "longestAlone": 8.2,
+          "longestQuiet": 15.4833,
+          "secondsPerWindow": 5.1348,
+          "meanDuration": 0.2591,
+          "meanRelativeSpeed": 3.6308,
+          "passes": 15,
+          "leaderGap": 427.3565,
+          "recovery": 3.5333
+        },
+        {
+          "meanNearby": 3.6403,
+          "seconds": 67.4667,
+          "windows": 7,
+          "longestAlone": 0,
+          "longestQuiet": 24.4167,
+          "secondsPerWindow": 9.6381,
+          "meanDuration": 0.2357,
+          "meanRelativeSpeed": 3.5083,
+          "passes": 6,
+          "leaderGap": 564.1107,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 3.6515,
+          "seconds": 47.7046,
+          "windows": 5,
+          "longestAlone": 0,
+          "longestQuiet": 32.3167,
+          "secondsPerWindow": 9.5409,
+          "meanDuration": 0.34,
+          "meanRelativeSpeed": 1.0122,
+          "passes": 4,
+          "leaderGap": 0,
+          "recovery": 0
+        }
+      ]
+    },
+    {
+      "seed": 42,
+      "difficulty": "standard",
+      "strategy": "recover",
+      "chase": true,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 8,
+        "time": 175.2646,
+        "distance": 8000,
+        "knockdowns": 4,
+        "nearMisses": 0,
+        "maxStars": 1,
+        "retirements": [],
+        "hits": 38,
+        "crashes": 1,
+        "maxSpeed": 71
+      },
+      "bestRank": 6,
+      "maxLead": 0,
+      "maxDeficit": 665.0812,
+      "behindWinner": 11.3215,
+      "peakPolice": 1,
+      "peakTraffic": 5,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "action": 39,
+        "hit": 38,
+        "contact": 2,
+        "warning": 1,
+        "knockdown": 4,
+        "heat": 7,
+        "crash": 1,
+        "rise": 1,
+        "run": 1,
+        "mount": 1,
+        "recover": 1,
+        "stars": 2,
+        "chase": 1,
+        "pickup": 6,
+        "escape": 1,
+        "land": 1,
+        "sprint": 1,
+        "boost": 1,
+        "miss": 1,
+        "finish": 1
+      },
+      "items": [
+        "bat",
+        "chain",
+        "baton"
+      ],
+      "longestTarget": 1.7333,
+      "sections": [
+        {
+          "meanNearby": 9.6306,
+          "seconds": 56.5333,
+          "windows": 13,
+          "longestAlone": 0.8333,
+          "longestQuiet": 9.6833,
+          "secondsPerWindow": 4.3487,
+          "meanDuration": 0.4667,
+          "meanRelativeSpeed": 2.0761,
+          "passes": 17,
+          "leaderGap": 438.0053,
+          "recovery": 3.5333
+        },
+        {
+          "meanNearby": 4.2848,
+          "seconds": 67.4667,
+          "windows": 8,
+          "longestAlone": 0,
+          "longestQuiet": 17.7667,
+          "secondsPerWindow": 8.4333,
+          "meanDuration": 0.1854,
+          "meanRelativeSpeed": 4.5827,
+          "passes": 8,
+          "leaderGap": 572.1408,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 5.0393,
+          "seconds": 47.7313,
+          "windows": 5,
+          "longestAlone": 0.2813,
+          "longestQuiet": 22.85,
+          "secondsPerWindow": 9.5463,
+          "meanDuration": 0.2233,
+          "meanRelativeSpeed": 4.9911,
+          "passes": 5,
+          "leaderGap": 0,
+          "recovery": 0
+        }
+      ]
+    },
+    {
+      "seed": 98431,
+      "difficulty": "standard",
+      "strategy": "recover",
+      "chase": true,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 8,
+        "time": 175.1959,
+        "distance": 8000,
+        "knockdowns": 3,
+        "nearMisses": 0,
+        "maxStars": 1,
+        "retirements": [],
+        "hits": 29,
+        "crashes": 1,
+        "maxSpeed": 71
+      },
+      "bestRank": 6,
+      "maxLead": 0,
+      "maxDeficit": 664.3462,
+      "behindWinner": 11.2894,
+      "peakPolice": 1,
+      "peakTraffic": 6,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "action": 30,
+        "hit": 29,
+        "contact": 1,
+        "heat": 6,
+        "crash": 1,
+        "rise": 1,
+        "run": 1,
+        "mount": 1,
+        "recover": 1,
+        "pickup": 4,
+        "land": 1,
+        "knockdown": 3,
+        "stars": 2,
+        "chase": 1,
+        "escape": 1,
+        "sprint": 1,
+        "boost": 2,
+        "miss": 1,
+        "finish": 1
+      },
+      "items": [
+        "bat",
+        "chain"
+      ],
+      "longestTarget": 0.5,
+      "sections": [
+        {
+          "meanNearby": 9.383,
+          "seconds": 56.4833,
+          "windows": 10,
+          "longestAlone": 8.1167,
+          "longestQuiet": 15.2,
+          "secondsPerWindow": 5.6483,
+          "meanDuration": 0.1717,
+          "meanRelativeSpeed": 3.8737,
+          "passes": 13,
+          "leaderGap": 433.2128,
+          "recovery": 3.5333
+        },
+        {
+          "meanNearby": 3.6873,
+          "seconds": 67.4667,
+          "windows": 7,
+          "longestAlone": 0,
+          "longestQuiet": 24.6167,
+          "secondsPerWindow": 9.6381,
+          "meanDuration": 0.1714,
+          "meanRelativeSpeed": 3.9181,
+          "passes": 6,
+          "leaderGap": 571.1201,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 3.0347,
+          "seconds": 47.7125,
+          "windows": 5,
+          "longestAlone": 0,
+          "longestQuiet": 35.9333,
+          "secondsPerWindow": 9.5425,
+          "meanDuration": 0.2367,
+          "meanRelativeSpeed": 4.1692,
+          "passes": 3,
+          "leaderGap": 0,
+          "recovery": 0
+        }
+      ]
+    },
+    {
+      "seed": 77221,
+      "difficulty": "standard",
+      "strategy": "recover",
+      "chase": true,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 8,
+        "time": 175.261,
+        "distance": 8000,
+        "knockdowns": 4,
+        "nearMisses": 0,
+        "maxStars": 2,
+        "retirements": [],
+        "hits": 37,
+        "crashes": 1,
+        "maxSpeed": 71
+      },
+      "bestRank": 6,
+      "maxLead": 0,
+      "maxDeficit": 647.143,
+      "behindWinner": 10.9682,
+      "peakPolice": 2,
+      "peakTraffic": 5,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "action": 39,
+        "hit": 38,
+        "warning": 2,
+        "knockdown": 4,
+        "heat": 7,
+        "contact": 1,
+        "crash": 1,
+        "rise": 1,
+        "run": 1,
+        "mount": 1,
+        "recover": 1,
+        "counter": 1,
+        "stars": 2,
+        "chase": 2,
+        "pickup": 7,
+        "land": 1,
+        "miss": 2,
+        "sprint": 1,
+        "boost": 1,
+        "finish": 1
+      },
+      "items": [
+        "bat",
+        "baton",
+        "chain"
+      ],
+      "longestTarget": 1.15,
+      "sections": [
+        {
+          "meanNearby": 9.9124,
+          "seconds": 56.5167,
+          "windows": 12,
+          "longestAlone": 0,
+          "longestQuiet": 11.4833,
+          "secondsPerWindow": 4.7097,
+          "meanDuration": 0.25,
+          "meanRelativeSpeed": 3.3791,
+          "passes": 13,
+          "leaderGap": 434.4227,
+          "recovery": 3.5333
+        },
+        {
+          "meanNearby": 3.4363,
+          "seconds": 67.4667,
+          "windows": 10,
+          "longestAlone": 0,
+          "longestQuiet": 25.75,
+          "secondsPerWindow": 6.7467,
+          "meanDuration": 0.1533,
+          "meanRelativeSpeed": 3.192,
+          "passes": 7,
+          "leaderGap": 554.3579,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 3.7623,
+          "seconds": 47.7443,
+          "windows": 4,
+          "longestAlone": 0,
+          "longestQuiet": 23.311,
+          "secondsPerWindow": 11.9361,
+          "meanDuration": 0.25,
+          "meanRelativeSpeed": 2.028,
+          "passes": 4,
+          "leaderGap": 0,
+          "recovery": 0
+        }
+      ]
+    },
+    {
+      "seed": 90210,
+      "difficulty": "standard",
+      "strategy": "recover",
+      "chase": true,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 8,
+        "time": 175.1374,
+        "distance": 8000,
+        "knockdowns": 2,
+        "nearMisses": 0,
+        "maxStars": 1,
+        "retirements": [],
+        "hits": 26,
+        "crashes": 1,
+        "maxSpeed": 71
+      },
+      "bestRank": 7,
+      "maxLead": 0,
+      "maxDeficit": 657.116,
+      "behindWinner": 11.0703,
+      "peakPolice": 1,
+      "peakTraffic": 6,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "action": 27,
+        "hit": 26,
+        "contact": 2,
+        "miss": 1,
+        "heat": 5,
+        "crash": 1,
+        "rise": 1,
+        "run": 1,
+        "mount": 1,
+        "recover": 1,
+        "pickup": 4,
+        "land": 1,
+        "knockdown": 2,
+        "sprint": 1,
+        "stars": 1,
+        "chase": 1,
+        "boost": 3,
+        "finish": 1
+      },
+      "items": [
+        "bat",
+        "chain"
+      ],
+      "longestTarget": 0.2833,
+      "sections": [
+        {
+          "meanNearby": 9.1991,
+          "seconds": 56.5,
+          "windows": 10,
+          "longestAlone": 10.0333,
+          "longestQuiet": 16.2167,
+          "secondsPerWindow": 5.65,
+          "meanDuration": 0.16,
+          "meanRelativeSpeed": 4.1407,
+          "passes": 13,
+          "leaderGap": 435.5243,
+          "recovery": 3.5333
+        },
+        {
+          "meanNearby": 3.6542,
+          "seconds": 67.4667,
+          "windows": 6,
+          "longestAlone": 0,
+          "longestQuiet": 20.6167,
+          "secondsPerWindow": 11.2444,
+          "meanDuration": 0.1889,
+          "meanRelativeSpeed": 4.6452,
+          "passes": 6,
+          "leaderGap": 564.0023,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 3.7696,
+          "seconds": 47.6374,
+          "windows": 7,
+          "longestAlone": 0.0167,
+          "longestQuiet": 24.4333,
+          "secondsPerWindow": 6.8053,
+          "meanDuration": 0.1643,
+          "meanRelativeSpeed": 3.8491,
+          "passes": 4,
+          "leaderGap": 0,
+          "recovery": 0
+        }
+      ]
+    },
+    {
+      "seed": 469352875,
+      "difficulty": "standard",
+      "strategy": "duel",
+      "chase": true,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 4,
+        "time": 169.2361,
+        "distance": 8000,
+        "knockdowns": 6,
+        "nearMisses": 0,
+        "maxStars": 3,
+        "retirements": [],
+        "hits": 36,
+        "crashes": 0,
+        "maxSpeed": 71
+      },
+      "bestRank": 4,
+      "maxLead": 0,
+      "maxDeficit": 352.3879,
+      "behindWinner": 5.2138,
+      "peakPolice": 3,
+      "peakTraffic": 5,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "action": 37,
+        "hit": 36,
+        "pickup": 7,
+        "knockdown": 6,
+        "heat": 8,
+        "miss": 1,
+        "stars": 3,
+        "chase": 3,
+        "land": 1,
+        "sprint": 1,
+        "boost": 1,
+        "finish": 1
+      },
+      "items": [
+        "chain",
+        "bat",
+        "baton"
+      ],
+      "longestTarget": 0.85,
+      "sections": [
+        {
+          "meanNearby": 12.9581,
+          "seconds": 54.0333,
+          "windows": 10,
+          "longestAlone": 0,
+          "longestQuiet": 17.7167,
+          "secondsPerWindow": 5.4033,
+          "meanDuration": 0.3217,
+          "meanRelativeSpeed": 2.4153,
+          "passes": 11,
+          "leaderGap": 136.8174,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 4.0543,
+          "seconds": 67.4667,
+          "windows": 8,
+          "longestAlone": 0,
+          "longestQuiet": 13.2667,
+          "secondsPerWindow": 8.4333,
+          "meanDuration": 0.1958,
+          "meanRelativeSpeed": 2.1621,
+          "passes": 3,
+          "leaderGap": 267.1196,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 2.2778,
+          "seconds": 47.7361,
+          "windows": 3,
+          "longestAlone": 6.8527,
+          "longestQuiet": 16.7194,
+          "secondsPerWindow": 15.912,
+          "meanDuration": 0.3333,
+          "meanRelativeSpeed": 0.7509,
+          "passes": 1,
+          "leaderGap": 0,
+          "recovery": 0
+        }
+      ]
+    },
+    {
+      "seed": 4219,
+      "difficulty": "standard",
+      "strategy": "duel",
+      "chase": true,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 3,
+        "time": 169.2118,
+        "distance": 8000,
+        "knockdowns": 5,
+        "nearMisses": 0,
+        "maxStars": 2,
+        "retirements": [],
+        "hits": 39,
+        "crashes": 0,
+        "maxSpeed": 71
+      },
+      "bestRank": 3,
+      "maxLead": 0,
+      "maxDeficit": 341.1681,
+      "behindWinner": 4.8152,
+      "peakPolice": 2,
+      "peakTraffic": 5,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "action": 39,
+        "hit": 39,
+        "contact": 1,
+        "pickup": 6,
+        "knockdown": 5,
+        "heat": 7,
+        "stars": 2,
+        "chase": 2,
+        "land": 1,
+        "warning": 1,
+        "sprint": 1,
+        "boost": 1,
+        "finish": 1
+      },
+      "items": [
+        "chain",
+        "baton"
+      ],
+      "longestTarget": 0.35,
+      "sections": [
+        {
+          "meanNearby": 13.0475,
+          "seconds": 54.0667,
+          "windows": 14,
+          "longestAlone": 0,
+          "longestQuiet": 10.3333,
+          "secondsPerWindow": 3.8619,
+          "meanDuration": 0.2369,
+          "meanRelativeSpeed": 2.3269,
+          "passes": 11,
+          "leaderGap": 128.9086,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 4.2419,
+          "seconds": 67.45,
+          "windows": 6,
+          "longestAlone": 0,
+          "longestQuiet": 18.0333,
+          "secondsPerWindow": 11.2417,
+          "meanDuration": 0.1639,
+          "meanRelativeSpeed": 1.5654,
+          "passes": 4,
+          "leaderGap": 256.9257,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 3.0039,
+          "seconds": 47.6951,
+          "windows": 4,
+          "longestAlone": 0,
+          "longestQuiet": 22.9833,
+          "secondsPerWindow": 11.9238,
+          "meanDuration": 0.1833,
+          "meanRelativeSpeed": 2.6679,
+          "passes": 3,
+          "leaderGap": 0,
+          "recovery": 0
+        }
+      ]
+    },
+    {
+      "seed": 621,
+      "difficulty": "standard",
+      "strategy": "duel",
+      "chase": true,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 4,
+        "time": 169.8906,
+        "distance": 8000,
+        "knockdowns": 2,
+        "nearMisses": 0,
+        "maxStars": 1,
+        "retirements": [],
+        "hits": 33,
+        "crashes": 0,
+        "maxSpeed": 71
+      },
+      "bestRank": 4,
+      "maxLead": 0,
+      "maxDeficit": 377.698,
+      "behindWinner": 5.683,
+      "peakPolice": 1,
+      "peakTraffic": 5,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "action": 38,
+        "hit": 33,
+        "contact": 2,
+        "skid": 1,
+        "miss": 5,
+        "warning": 3,
+        "counter": 3,
+        "pickup": 7,
+        "knockdown": 2,
+        "heat": 4,
+        "land": 1,
+        "sprint": 1,
+        "boost": 1,
+        "stars": 1,
+        "chase": 1,
+        "finish": 1
+      },
+      "items": [
+        "bat",
+        "baton",
+        "chain"
+      ],
+      "longestTarget": 0.3667,
+      "sections": [
+        {
+          "meanNearby": 14.2294,
+          "seconds": 54.7,
+          "windows": 15,
+          "longestAlone": 0,
+          "longestQuiet": 9.3667,
+          "secondsPerWindow": 3.6467,
+          "meanDuration": 0.1833,
+          "meanRelativeSpeed": 3.0576,
+          "passes": 15,
+          "leaderGap": 165.3948,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 5.148,
+          "seconds": 67.45,
+          "windows": 5,
+          "longestAlone": 0,
+          "longestQuiet": 36.9,
+          "secondsPerWindow": 13.49,
+          "meanDuration": 0.14,
+          "meanRelativeSpeed": 1.8635,
+          "passes": 3,
+          "leaderGap": 292.7582,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 3.5998,
+          "seconds": 47.7406,
+          "windows": 10,
+          "longestAlone": 0,
+          "longestQuiet": 15.3406,
+          "secondsPerWindow": 4.7741,
+          "meanDuration": 0.1617,
+          "meanRelativeSpeed": 1.1135,
+          "passes": 6,
+          "leaderGap": 0,
+          "recovery": 0
+        }
+      ]
+    },
+    {
+      "seed": 12345,
+      "difficulty": "standard",
+      "strategy": "duel",
+      "chase": true,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 4,
+        "time": 169.2,
+        "distance": 8000,
+        "knockdowns": 6,
+        "nearMisses": 0,
+        "maxStars": 3,
+        "retirements": [],
+        "hits": 41,
+        "crashes": 0,
+        "maxSpeed": 71
+      },
+      "bestRank": 4,
+      "maxLead": 0,
+      "maxDeficit": 357.8705,
+      "behindWinner": 5.161,
+      "peakPolice": 3,
+      "peakTraffic": 5,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "action": 42,
+        "hit": 41,
+        "miss": 1,
+        "warning": 1,
+        "pickup": 11,
+        "knockdown": 6,
+        "heat": 8,
+        "stars": 3,
+        "chase": 3,
+        "land": 1,
+        "sprint": 1,
+        "boost": 1,
+        "finish": 1
+      },
+      "items": [
+        "baton",
+        "chain",
+        "bat"
+      ],
+      "longestTarget": 1.45,
+      "sections": [
+        {
+          "meanNearby": 13.0524,
+          "seconds": 54.0333,
+          "windows": 12,
+          "longestAlone": 0,
+          "longestQuiet": 9.9833,
+          "secondsPerWindow": 4.5028,
+          "meanDuration": 0.4181,
+          "meanRelativeSpeed": 1.9144,
+          "passes": 11,
+          "leaderGap": 132.0934,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 4.3273,
+          "seconds": 67.4667,
+          "windows": 9,
+          "longestAlone": 0,
+          "longestQuiet": 32.5333,
+          "secondsPerWindow": 7.4963,
+          "meanDuration": 0.2944,
+          "meanRelativeSpeed": 1.6179,
+          "passes": 4,
+          "leaderGap": 268.282,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 2.5,
+          "seconds": 47.7,
+          "windows": 4,
+          "longestAlone": 7.45,
+          "longestQuiet": 22.5833,
+          "secondsPerWindow": 11.925,
+          "meanDuration": 0.225,
+          "meanRelativeSpeed": 2.4295,
+          "passes": 2,
+          "leaderGap": 0,
+          "recovery": 0
+        }
+      ]
+    }
+  ],
+  "special": [
+    {
+      "seed": 4219,
+      "difficulty": "standard",
+      "strategy": "sprint",
+      "chase": true,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 1,
+        "time": 159.3529,
+        "distance": 8000,
+        "knockdowns": 0,
+        "nearMisses": 0,
+        "maxStars": 3,
+        "retirements": [],
+        "hits": 0,
+        "crashes": 0,
+        "maxSpeed": 69.9524
+      },
+      "bestRank": 1,
+      "maxLead": 88.2074,
+      "maxDeficit": 38.5172,
+      "behindWinner": 0,
+      "peakPolice": 3,
+      "peakTraffic": 4,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "contact": 1,
+        "heat": 20,
+        "pickup": 11,
+        "warning": 1,
+        "stars": 3,
+        "chase": 3,
+        "land": 1,
+        "sprint": 1,
+        "boost": 1,
+        "finish": 1
+      },
+      "items": [
+        "chain",
+        "baton",
+        "bat"
+      ],
+      "longestTarget": 14.4667,
+      "sections": [
+        {
+          "meanNearby": 11.3411,
+          "seconds": 51.0667,
+          "windows": 8,
+          "longestAlone": 0,
+          "longestQuiet": 10.5667,
+          "secondsPerWindow": 6.3833,
+          "meanDuration": 1.1812,
+          "meanRelativeSpeed": 2.2465,
+          "passes": 13,
+          "leaderGap": -7.0755,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 2.2157,
+          "seconds": 62.5,
+          "windows": 0,
+          "longestAlone": 1.35,
+          "longestQuiet": 62.5,
+          "secondsPerWindow": null,
+          "meanDuration": 0,
+          "meanRelativeSpeed": 0,
+          "passes": 0,
+          "leaderGap": -46.0171,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 0,
+          "seconds": 45.7862,
+          "windows": 0,
+          "longestAlone": 45.7862,
+          "longestQuiet": 45.7862,
+          "secondsPerWindow": null,
+          "meanDuration": 0,
+          "meanRelativeSpeed": 0,
+          "passes": 0,
+          "leaderGap": -84.1079,
+          "recovery": 0
+        }
+      ]
+    },
+    {
+      "seed": 4219,
+      "difficulty": "standard",
+      "strategy": "stop",
+      "chase": true,
+      "result": {
+        "raceId": 1,
+        "reason": "arrested",
+        "rank": null,
+        "time": 59.7226,
+        "distance": 2204.3451,
+        "knockdowns": 0,
+        "nearMisses": 0,
+        "maxStars": 1,
+        "retirements": [
+          {
+            "id": 0,
+            "reason": "arrested"
+          }
+        ],
+        "hits": 0,
+        "crashes": 0,
+        "maxSpeed": 51.673
+      },
+      "bestRank": 1,
+      "maxLead": 5.3168,
+      "maxDeficit": 572.9251,
+      "behindWinner": null,
+      "peakPolice": 2,
+      "peakTraffic": 4,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "contact": 2,
+        "heat": 6,
+        "pickup": 2,
+        "warning": 1,
+        "stars": 1,
+        "chase": 2,
+        "skid": 1,
+        "arrested": 1
+      },
+      "items": [
+        "chain",
+        "baton"
+      ],
+      "longestTarget": 3.5667,
+      "sections": [
+        {
+          "meanNearby": 10.236,
+          "seconds": 59.7226,
+          "windows": 10,
+          "longestAlone": 0,
+          "longestQuiet": 11.2559,
+          "secondsPerWindow": 5.9723,
+          "meanDuration": 0.985,
+          "meanRelativeSpeed": 2.7016,
+          "passes": 13,
+          "leaderGap": 572.9251,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 0,
+          "seconds": 0,
+          "windows": 0,
+          "longestAlone": 0,
+          "longestQuiet": 0,
+          "secondsPerWindow": null,
+          "meanDuration": 0,
+          "meanRelativeSpeed": 0,
+          "passes": 0,
+          "leaderGap": 0,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 0,
+          "seconds": 0,
+          "windows": 0,
+          "longestAlone": 0,
+          "longestQuiet": 0,
+          "secondsPerWindow": null,
+          "meanDuration": 0,
+          "meanRelativeSpeed": 0,
+          "passes": 0,
+          "leaderGap": 0,
+          "recovery": 0
+        }
+      ]
+    },
+    {
+      "seed": 4219,
+      "difficulty": "standard",
+      "strategy": "damage",
+      "chase": true,
+      "result": {
+        "raceId": 1,
+        "reason": "broken",
+        "rank": null,
+        "time": 62.0484,
+        "distance": 1945.3135,
+        "knockdowns": 0,
+        "nearMisses": 0,
+        "maxStars": 1,
+        "retirements": [
+          {
+            "id": 0,
+            "reason": "broken"
+          }
+        ],
+        "hits": 0,
+        "crashes": 3,
+        "maxSpeed": 47.5954
+      },
+      "bestRank": 6,
+      "maxLead": -35.7507,
+      "maxDeficit": 984.8709,
+      "behindWinner": null,
+      "peakPolice": 0,
+      "peakTraffic": 4,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "contact": 5,
+        "heat": 4,
+        "crash": 3,
+        "rise": 3,
+        "run": 3,
+        "mount": 3,
+        "recover": 3,
+        "stars": 1,
+        "broken": 1
+      },
+      "items": [],
+      "longestTarget": 1.8667,
+      "sections": [
+        {
+          "meanNearby": 7.2924,
+          "seconds": 51.4484,
+          "windows": 3,
+          "longestAlone": 13.3167,
+          "longestQuiet": 13.3167,
+          "secondsPerWindow": 17.1495,
+          "meanDuration": 0.8889,
+          "meanRelativeSpeed": 3.4232,
+          "passes": 8,
+          "leaderGap": 984.8709,
+          "recovery": 10.6
+        },
+        {
+          "meanNearby": 0,
+          "seconds": 0,
+          "windows": 0,
+          "longestAlone": 0,
+          "longestQuiet": 0,
+          "secondsPerWindow": null,
+          "meanDuration": 0,
+          "meanRelativeSpeed": 0,
+          "passes": 0,
+          "leaderGap": 0,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 0,
+          "seconds": 0,
+          "windows": 0,
+          "longestAlone": 0,
+          "longestQuiet": 0,
+          "secondsPerWindow": null,
+          "meanDuration": 0,
+          "meanRelativeSpeed": 0,
+          "passes": 0,
+          "leaderGap": 0,
+          "recovery": 0
+        }
+      ]
+    },
+    {
+      "seed": 4219,
+      "difficulty": "standard",
+      "strategy": "pass",
+      "chase": true,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 15,
+        "time": 181.9215,
+        "distance": 8000,
+        "knockdowns": 0,
+        "nearMisses": 8,
+        "maxStars": 0,
+        "retirements": [],
+        "hits": 0,
+        "crashes": 2,
+        "maxSpeed": 71
+      },
+      "bestRank": 6,
+      "maxLead": 0,
+      "maxDeficit": 937.126,
+      "behindWinner": 17.5249,
+      "peakPolice": 0,
+      "peakTraffic": 4,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "contact": 11,
+        "nearMiss": 8,
+        "warning": 3,
+        "hit": 3,
+        "pickup": 5,
+        "heat": 2,
+        "crash": 2,
+        "rise": 2,
+        "run": 2,
+        "mount": 2,
+        "recover": 2,
+        "land": 1,
+        "knockdown": 1,
+        "sprint": 1,
+        "boost": 1,
+        "finish": 1
+      },
+      "items": [
+        "bat",
+        "chain",
+        "baton"
+      ],
+      "longestTarget": 4.7833,
+      "sections": [
+        {
+          "meanNearby": 13.1588,
+          "seconds": 56.5833,
+          "windows": 17,
+          "longestAlone": 0,
+          "longestQuiet": 9.7667,
+          "secondsPerWindow": 3.3284,
+          "meanDuration": 1.048,
+          "meanRelativeSpeed": 1.5635,
+          "passes": 12,
+          "leaderGap": 440.0892,
+          "recovery": 3.65
+        },
+        {
+          "meanNearby": 1.9651,
+          "seconds": 67.7833,
+          "windows": 5,
+          "longestAlone": 1.7667,
+          "longestQuiet": 28.8833,
+          "secondsPerWindow": 13.5567,
+          "meanDuration": 1.27,
+          "meanRelativeSpeed": 1.3451,
+          "passes": 4,
+          "leaderGap": 573.6225,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 2.892,
+          "seconds": 50.4215,
+          "windows": 7,
+          "longestAlone": 6.0715,
+          "longestQuiet": 14.7,
+          "secondsPerWindow": 7.2031,
+          "meanDuration": 1.8595,
+          "meanRelativeSpeed": 1.0812,
+          "passes": 5,
+          "leaderGap": 0,
+          "recovery": 3.4833
+        }
+      ]
+    }
+  ],
+  "difficultyMatrix": [
+    {
+      "seed": 469352875,
+      "difficulty": "casual",
+      "strategy": "cruise",
+      "chase": true,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 3,
+        "time": 170.0501,
+        "distance": 8000,
+        "knockdowns": 0,
+        "nearMisses": 0,
+        "maxStars": 0,
+        "retirements": [],
+        "hits": 0,
+        "crashes": 0,
+        "maxSpeed": 69.7508
+      },
+      "bestRank": 3,
+      "maxLead": 0,
+      "maxDeficit": 224.0303,
+      "behindWinner": 3.4053,
+      "peakPolice": 0,
+      "peakTraffic": 4,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "warning": 2,
+        "hit": 1,
+        "pickup": 7,
+        "land": 1,
+        "sprint": 1,
+        "boost": 1,
+        "heat": 2,
+        "finish": 1
+      },
+      "items": [
+        "chain",
+        "bat",
+        "baton"
+      ],
+      "longestTarget": 4.1,
+      "sections": [
+        {
+          "meanNearby": 12.9599,
+          "seconds": 54.0667,
+          "windows": 10,
+          "longestAlone": 0,
+          "longestQuiet": 9.1,
+          "secondsPerWindow": 5.4067,
+          "meanDuration": 1.5883,
+          "meanRelativeSpeed": 1.4894,
+          "passes": 13,
+          "leaderGap": 102.3876,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 4.9647,
+          "seconds": 67.45,
+          "windows": 8,
+          "longestAlone": 0,
+          "longestQuiet": 29.4833,
+          "secondsPerWindow": 8.4312,
+          "meanDuration": 1.5104,
+          "meanRelativeSpeed": 1.5963,
+          "passes": 6,
+          "leaderGap": 172.1614,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 3.488,
+          "seconds": 48.5334,
+          "windows": 1,
+          "longestAlone": 0,
+          "longestQuiet": 41.95,
+          "secondsPerWindow": 48.5334,
+          "meanDuration": 0.55,
+          "meanRelativeSpeed": 5.5701,
+          "passes": 2,
+          "leaderGap": 0,
+          "recovery": 0
+        }
+      ]
+    },
+    {
+      "seed": 4219,
+      "difficulty": "casual",
+      "strategy": "cruise",
+      "chase": true,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 3,
+        "time": 170.0523,
+        "distance": 8000,
+        "knockdowns": 0,
+        "nearMisses": 0,
+        "maxStars": 0,
+        "retirements": [],
+        "hits": 0,
+        "crashes": 0,
+        "maxSpeed": 69.7512
+      },
+      "bestRank": 3,
+      "maxLead": 0,
+      "maxDeficit": 209.895,
+      "behindWinner": 3.0126,
+      "peakPolice": 0,
+      "peakTraffic": 4,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "pickup": 10,
+        "warning": 1,
+        "hit": 1,
+        "land": 1,
+        "sprint": 1,
+        "boost": 1,
+        "heat": 2,
+        "finish": 1
+      },
+      "items": [
+        "chain",
+        "baton",
+        "bat"
+      ],
+      "longestTarget": 4.3667,
+      "sections": [
+        {
+          "meanNearby": 13.1391,
+          "seconds": 54.05,
+          "windows": 12,
+          "longestAlone": 0,
+          "longestQuiet": 9.3,
+          "secondsPerWindow": 4.5042,
+          "meanDuration": 1.3111,
+          "meanRelativeSpeed": 1.8401,
+          "passes": 14,
+          "leaderGap": 93.6135,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 4.9708,
+          "seconds": 67.4667,
+          "windows": 5,
+          "longestAlone": 0,
+          "longestQuiet": 26.7333,
+          "secondsPerWindow": 13.4933,
+          "meanDuration": 2.04,
+          "meanRelativeSpeed": 1.4472,
+          "passes": 5,
+          "leaderGap": 162.6359,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 3.2516,
+          "seconds": 48.5356,
+          "windows": 1,
+          "longestAlone": 0,
+          "longestQuiet": 43.1333,
+          "secondsPerWindow": 48.5356,
+          "meanDuration": 0.95,
+          "meanRelativeSpeed": 3.1817,
+          "passes": 2,
+          "leaderGap": 0,
+          "recovery": 0
+        }
+      ]
+    },
+    {
+      "seed": 469352875,
+      "difficulty": "casual",
+      "strategy": "duel",
+      "chase": true,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 3,
+        "time": 169.197,
+        "distance": 8000,
+        "knockdowns": 2,
+        "nearMisses": 0,
+        "maxStars": 1,
+        "retirements": [],
+        "hits": 21,
+        "crashes": 0,
+        "maxSpeed": 71
+      },
+      "bestRank": 3,
+      "maxLead": 0,
+      "maxDeficit": 223.1407,
+      "behindWinner": 2.5522,
+      "peakPolice": 1,
+      "peakTraffic": 4,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "action": 21,
+        "hit": 21,
+        "pickup": 6,
+        "knockdown": 2,
+        "heat": 4,
+        "land": 1,
+        "sprint": 1,
+        "boost": 1,
+        "stars": 1,
+        "chase": 1,
+        "finish": 1
+      },
+      "items": [
+        "chain",
+        "bat",
+        "baton"
+      ],
+      "longestTarget": 1.3,
+      "sections": [
+        {
+          "meanNearby": 12.9673,
+          "seconds": 54.0333,
+          "windows": 9,
+          "longestAlone": 0,
+          "longestQuiet": 23.2,
+          "secondsPerWindow": 6.0037,
+          "meanDuration": 0.4019,
+          "meanRelativeSpeed": 1.6058,
+          "passes": 10,
+          "leaderGap": 101.2455,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 2.8827,
+          "seconds": 67.4667,
+          "windows": 2,
+          "longestAlone": 0,
+          "longestQuiet": 37.15,
+          "secondsPerWindow": 33.7333,
+          "meanDuration": 0.2083,
+          "meanRelativeSpeed": 2.6584,
+          "passes": 1,
+          "leaderGap": 171.1315,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 1.5759,
+          "seconds": 47.697,
+          "windows": 1,
+          "longestAlone": 4.047,
+          "longestQuiet": 41.1,
+          "secondsPerWindow": 47.697,
+          "meanDuration": 0.1167,
+          "meanRelativeSpeed": 22.1599,
+          "passes": 1,
+          "leaderGap": 0,
+          "recovery": 0
+        }
+      ]
+    },
+    {
+      "seed": 4219,
+      "difficulty": "casual",
+      "strategy": "duel",
+      "chase": true,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 3,
+        "time": 169.2274,
+        "distance": 8000,
+        "knockdowns": 5,
+        "nearMisses": 0,
+        "maxStars": 3,
+        "retirements": [],
+        "hits": 29,
+        "crashes": 0,
+        "maxSpeed": 71
+      },
+      "bestRank": 3,
+      "maxLead": 0,
+      "maxDeficit": 208.1647,
+      "behindWinner": 2.188,
+      "peakPolice": 3,
+      "peakTraffic": 4,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "action": 30,
+        "hit": 29,
+        "miss": 1,
+        "knockdown": 5,
+        "heat": 7,
+        "pickup": 11,
+        "stars": 3,
+        "chase": 3,
+        "land": 1,
+        "sprint": 1,
+        "boost": 1,
+        "finish": 1
+      },
+      "items": [
+        "chain",
+        "baton",
+        "bat"
+      ],
+      "longestTarget": 0.9167,
+      "sections": [
+        {
+          "meanNearby": 11.789,
+          "seconds": 54.0333,
+          "windows": 14,
+          "longestAlone": 0,
+          "longestQuiet": 9.5,
+          "secondsPerWindow": 3.8595,
+          "meanDuration": 0.2786,
+          "meanRelativeSpeed": 1.7507,
+          "passes": 12,
+          "leaderGap": 93.3099,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 1.8893,
+          "seconds": 67.4667,
+          "windows": 1,
+          "longestAlone": 26.35,
+          "longestQuiet": 37.05,
+          "secondsPerWindow": 67.4667,
+          "meanDuration": 0.15,
+          "meanRelativeSpeed": 1.2056,
+          "passes": 2,
+          "leaderGap": 161.4441,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 0.9711,
+          "seconds": 47.7274,
+          "windows": 0,
+          "longestAlone": 15.2667,
+          "longestQuiet": 47.7274,
+          "secondsPerWindow": null,
+          "meanDuration": 0,
+          "meanRelativeSpeed": 0,
+          "passes": 0,
+          "leaderGap": 0,
+          "recovery": 0
+        }
+      ]
+    },
+    {
+      "seed": 469352875,
+      "difficulty": "casual",
+      "strategy": "sprint",
+      "chase": true,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 1,
+        "time": 159.2255,
+        "distance": 8000,
+        "knockdowns": 0,
+        "nearMisses": 0,
+        "maxStars": 3,
+        "retirements": [],
+        "hits": 0,
+        "crashes": 0,
+        "maxSpeed": 69.9523
+      },
+      "bestRank": 1,
+      "maxLead": 152.8314,
+      "maxDeficit": 36.4029,
+      "behindWinner": 0,
+      "peakPolice": 3,
+      "peakTraffic": 4,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "heat": 20,
+        "pickup": 9,
+        "stars": 3,
+        "chase": 3,
+        "land": 1,
+        "sprint": 1,
+        "boost": 1,
+        "finish": 1
+      },
+      "items": [
+        "chain",
+        "bat",
+        "baton"
+      ],
+      "longestTarget": 13.85,
+      "sections": [
+        {
+          "meanNearby": 9.909,
+          "seconds": 50.9333,
+          "windows": 7,
+          "longestAlone": 0,
+          "longestQuiet": 20.1667,
+          "secondsPerWindow": 7.2762,
+          "meanDuration": 1.05,
+          "meanRelativeSpeed": 2.5231,
+          "passes": 13,
+          "leaderGap": -18.5595,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 0.8371,
+          "seconds": 62.5,
+          "windows": 0,
+          "longestAlone": 30.4333,
+          "longestQuiet": 62.5,
+          "secondsPerWindow": null,
+          "meanDuration": 0,
+          "meanRelativeSpeed": 0,
+          "passes": 0,
+          "leaderGap": -80.8879,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 0,
+          "seconds": 45.7922,
+          "windows": 0,
+          "longestAlone": 45.7922,
+          "longestQuiet": 45.7922,
+          "secondsPerWindow": null,
+          "meanDuration": 0,
+          "meanRelativeSpeed": 0,
+          "passes": 0,
+          "leaderGap": -152.4516,
+          "recovery": 0
+        }
+      ]
+    },
+    {
+      "seed": 4219,
+      "difficulty": "casual",
+      "strategy": "sprint",
+      "chase": true,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 1,
+        "time": 159.2255,
+        "distance": 8000,
+        "knockdowns": 0,
+        "nearMisses": 0,
+        "maxStars": 3,
+        "retirements": [],
+        "hits": 0,
+        "crashes": 0,
+        "maxSpeed": 69.9523
+      },
+      "bestRank": 1,
+      "maxLead": 149.2245,
+      "maxDeficit": 36.4005,
+      "behindWinner": 0,
+      "peakPolice": 3,
+      "peakTraffic": 4,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "heat": 20,
+        "pickup": 11,
+        "stars": 3,
+        "chase": 3,
+        "land": 1,
+        "sprint": 1,
+        "boost": 1,
+        "finish": 1
+      },
+      "items": [
+        "chain",
+        "baton",
+        "bat"
+      ],
+      "longestTarget": 0.9833,
+      "sections": [
+        {
+          "meanNearby": 9.9823,
+          "seconds": 50.9333,
+          "windows": 9,
+          "longestAlone": 0,
+          "longestQuiet": 21.9833,
+          "secondsPerWindow": 5.6593,
+          "meanDuration": 0.5481,
+          "meanRelativeSpeed": 4.9391,
+          "passes": 13,
+          "leaderGap": -20.4147,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 0.7307,
+          "seconds": 62.5,
+          "windows": 0,
+          "longestAlone": 36.0333,
+          "longestQuiet": 62.5,
+          "secondsPerWindow": null,
+          "meanDuration": 0,
+          "meanRelativeSpeed": 0,
+          "passes": 0,
+          "leaderGap": -84.9436,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 0,
+          "seconds": 45.7922,
+          "windows": 0,
+          "longestAlone": 45.7922,
+          "longestQuiet": 45.7922,
+          "secondsPerWindow": null,
+          "meanDuration": 0,
+          "meanRelativeSpeed": 0,
+          "passes": 0,
+          "leaderGap": -148.1428,
+          "recovery": 0
+        }
+      ]
+    },
+    {
+      "seed": 469352875,
+      "difficulty": "casual",
+      "strategy": "recover",
+      "chase": true,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 5,
+        "time": 175.2057,
+        "distance": 8000,
+        "knockdowns": 2,
+        "nearMisses": 0,
+        "maxStars": 1,
+        "retirements": [],
+        "hits": 27,
+        "crashes": 1,
+        "maxSpeed": 71
+      },
+      "bestRank": 5,
+      "maxLead": 0,
+      "maxDeficit": 528.3162,
+      "behindWinner": 8.5615,
+      "peakPolice": 1,
+      "peakTraffic": 4,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "action": 30,
+        "hit": 27,
+        "contact": 1,
+        "heat": 5,
+        "crash": 1,
+        "rise": 1,
+        "run": 1,
+        "mount": 1,
+        "recover": 1,
+        "miss": 3,
+        "pickup": 5,
+        "land": 1,
+        "knockdown": 2,
+        "sprint": 1,
+        "stars": 1,
+        "chase": 1,
+        "boost": 1,
+        "finish": 1
+      },
+      "items": [
+        "chain",
+        "bat",
+        "baton"
+      ],
+      "longestTarget": 1.3,
+      "sections": [
+        {
+          "meanNearby": 10.2816,
+          "seconds": 56.5167,
+          "windows": 11,
+          "longestAlone": 0,
+          "longestQuiet": 11.4,
+          "secondsPerWindow": 5.1379,
+          "meanDuration": 0.2727,
+          "meanRelativeSpeed": 2.6404,
+          "passes": 14,
+          "leaderGap": 395.6637,
+          "recovery": 3.5333
+        },
+        {
+          "meanNearby": 3.147,
+          "seconds": 67.4667,
+          "windows": 8,
+          "longestAlone": 0,
+          "longestQuiet": 19.2667,
+          "secondsPerWindow": 8.4333,
+          "meanDuration": 0.175,
+          "meanRelativeSpeed": 4.3337,
+          "passes": 8,
+          "leaderGap": 466.233,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 2.6708,
+          "seconds": 47.6891,
+          "windows": 4,
+          "longestAlone": 6.5057,
+          "longestQuiet": 22.35,
+          "secondsPerWindow": 11.9223,
+          "meanDuration": 0.1792,
+          "meanRelativeSpeed": 6.9023,
+          "passes": 4,
+          "leaderGap": 0,
+          "recovery": 0
+        }
+      ]
+    },
+    {
+      "seed": 4219,
+      "difficulty": "casual",
+      "strategy": "recover",
+      "chase": true,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 4,
+        "time": 175.8163,
+        "distance": 8000,
+        "knockdowns": 3,
+        "nearMisses": 0,
+        "maxStars": 1,
+        "retirements": [],
+        "hits": 35,
+        "crashes": 1,
+        "maxSpeed": 71
+      },
+      "bestRank": 4,
+      "maxLead": 0,
+      "maxDeficit": 540.2804,
+      "behindWinner": 8.7769,
+      "peakPolice": 1,
+      "peakTraffic": 4,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "action": 37,
+        "hit": 35,
+        "miss": 2,
+        "knockdown": 3,
+        "heat": 6,
+        "pickup": 4,
+        "contact": 3,
+        "crash": 1,
+        "rise": 1,
+        "run": 1,
+        "mount": 1,
+        "recover": 1,
+        "skid": 1,
+        "land": 1,
+        "stars": 2,
+        "chase": 1,
+        "escape": 1,
+        "sprint": 1,
+        "boost": 1,
+        "finish": 1
+      },
+      "items": [
+        "chain",
+        "bat",
+        "baton"
+      ],
+      "longestTarget": 0.9167,
+      "sections": [
+        {
+          "meanNearby": 10.2317,
+          "seconds": 56.55,
+          "windows": 15,
+          "longestAlone": 0,
+          "longestQuiet": 9.5,
+          "secondsPerWindow": 3.77,
+          "meanDuration": 0.2189,
+          "meanRelativeSpeed": 3.1755,
+          "passes": 15,
+          "leaderGap": 393.8808,
+          "recovery": 3.5333
+        },
+        {
+          "meanNearby": 3.6252,
+          "seconds": 68.0833,
+          "windows": 9,
+          "longestAlone": 0,
+          "longestQuiet": 21.1667,
+          "secondsPerWindow": 7.5648,
+          "meanDuration": 0.15,
+          "meanRelativeSpeed": 4.1648,
+          "passes": 9,
+          "leaderGap": 480.1539,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 2.2081,
+          "seconds": 47.6496,
+          "windows": 4,
+          "longestAlone": 4.6163,
+          "longestQuiet": 37.1333,
+          "secondsPerWindow": 11.9124,
+          "meanDuration": 0.1292,
+          "meanRelativeSpeed": 15.9689,
+          "passes": 5,
+          "leaderGap": 0,
+          "recovery": 0
+        }
+      ]
+    },
+    {
+      "seed": 469352875,
+      "difficulty": "casual",
+      "strategy": "cruise",
+      "chase": false,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 4,
+        "time": 170.0289,
+        "distance": 8000,
+        "knockdowns": 0,
+        "nearMisses": 0,
+        "maxStars": 0,
+        "retirements": [],
+        "hits": 0,
+        "crashes": 0,
+        "maxSpeed": 69.7484
+      },
+      "bestRank": 4,
+      "maxLead": 0,
+      "maxDeficit": 371.6157,
+      "behindWinner": 6.3447,
+      "peakPolice": 0,
+      "peakTraffic": 4,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "pickup": 7,
+        "land": 1,
+        "sprint": 1,
+        "boost": 1,
+        "heat": 2,
+        "finish": 1
+      },
+      "items": [
+        "chain",
+        "bat",
+        "baton"
+      ],
+      "longestTarget": 3.3833,
+      "sections": [
+        {
+          "meanNearby": 10.9133,
+          "seconds": 54.0333,
+          "windows": 8,
+          "longestAlone": 0,
+          "longestQuiet": 20.1833,
+          "secondsPerWindow": 6.7542,
+          "meanDuration": 1.2833,
+          "meanRelativeSpeed": 1.9372,
+          "passes": 9,
+          "leaderGap": 145.0839,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 2.7468,
+          "seconds": 67.4667,
+          "windows": 2,
+          "longestAlone": 0,
+          "longestQuiet": 41.6333,
+          "secondsPerWindow": 33.7333,
+          "meanDuration": 2.2,
+          "meanRelativeSpeed": 0.9324,
+          "passes": 3,
+          "leaderGap": 282.3575,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 1.5141,
+          "seconds": 48.5289,
+          "windows": 1,
+          "longestAlone": 0,
+          "longestQuiet": 38.8456,
+          "secondsPerWindow": 48.5289,
+          "meanDuration": 0.95,
+          "meanRelativeSpeed": 3.1971,
+          "passes": 1,
+          "leaderGap": 0,
+          "recovery": 0
+        }
+      ]
+    },
+    {
+      "seed": 4219,
+      "difficulty": "casual",
+      "strategy": "cruise",
+      "chase": false,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 4,
+        "time": 170.0289,
+        "distance": 8000,
+        "knockdowns": 0,
+        "nearMisses": 0,
+        "maxStars": 0,
+        "retirements": [],
+        "hits": 0,
+        "crashes": 0,
+        "maxSpeed": 69.7484
+      },
+      "bestRank": 4,
+      "maxLead": 0,
+      "maxDeficit": 362.4383,
+      "behindWinner": 5.9903,
+      "peakPolice": 0,
+      "peakTraffic": 4,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "pickup": 6,
+        "land": 1,
+        "sprint": 1,
+        "boost": 1,
+        "heat": 2,
+        "finish": 1
+      },
+      "items": [
+        "chain",
+        "baton",
+        "bat"
+      ],
+      "longestTarget": 2.1,
+      "sections": [
+        {
+          "meanNearby": 10.5685,
+          "seconds": 54.0333,
+          "windows": 12,
+          "longestAlone": 0,
+          "longestQuiet": 11.0833,
+          "secondsPerWindow": 4.5028,
+          "meanDuration": 1.0167,
+          "meanRelativeSpeed": 2.497,
+          "passes": 11,
+          "leaderGap": 135.7759,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 3.0077,
+          "seconds": 67.4667,
+          "windows": 2,
+          "longestAlone": 0,
+          "longestQuiet": 42.0667,
+          "secondsPerWindow": 33.7333,
+          "meanDuration": 1.1833,
+          "meanRelativeSpeed": 2.491,
+          "passes": 3,
+          "leaderGap": 272.3777,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 1.3221,
+          "seconds": 48.5289,
+          "windows": 2,
+          "longestAlone": 4.8167,
+          "longestQuiet": 34.6333,
+          "secondsPerWindow": 24.2645,
+          "meanDuration": 1.0167,
+          "meanRelativeSpeed": 2.6501,
+          "passes": 1,
+          "leaderGap": 0,
+          "recovery": 0
+        }
+      ]
+    },
+    {
+      "seed": 469352875,
+      "difficulty": "casual",
+      "strategy": "duel",
+      "chase": false,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 4,
+        "time": 169.3566,
+        "distance": 8000,
+        "knockdowns": 1,
+        "nearMisses": 0,
+        "maxStars": 0,
+        "retirements": [],
+        "hits": 14,
+        "crashes": 0,
+        "maxSpeed": 71
+      },
+      "bestRank": 4,
+      "maxLead": 0,
+      "maxDeficit": 371.4291,
+      "behindWinner": 5.6723,
+      "peakPolice": 0,
+      "peakTraffic": 4,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "action": 15,
+        "hit": 14,
+        "pickup": 7,
+        "miss": 1,
+        "land": 1,
+        "knockdown": 1,
+        "heat": 3,
+        "sprint": 1,
+        "boost": 1,
+        "finish": 1
+      },
+      "items": [
+        "chain",
+        "bat",
+        "baton"
+      ],
+      "longestTarget": 0.4667,
+      "sections": [
+        {
+          "meanNearby": 10.4553,
+          "seconds": 54.0333,
+          "windows": 7,
+          "longestAlone": 0,
+          "longestQuiet": 31.1667,
+          "secondsPerWindow": 7.719,
+          "meanDuration": 0.1952,
+          "meanRelativeSpeed": 4.8511,
+          "passes": 9,
+          "leaderGap": 145.0858,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 2.0279,
+          "seconds": 67.4667,
+          "windows": 2,
+          "longestAlone": 0,
+          "longestQuiet": 41.6333,
+          "secondsPerWindow": 33.7333,
+          "meanDuration": 0.25,
+          "meanRelativeSpeed": 3.126,
+          "passes": 2,
+          "leaderGap": 282.354,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 0.7143,
+          "seconds": 47.8566,
+          "windows": 1,
+          "longestAlone": 24.2566,
+          "longestQuiet": 24.2566,
+          "secondsPerWindow": 47.8566,
+          "meanDuration": 0.6333,
+          "meanRelativeSpeed": 1.2777,
+          "passes": 0,
+          "leaderGap": 0,
+          "recovery": 0
+        }
+      ]
+    },
+    {
+      "seed": 4219,
+      "difficulty": "casual",
+      "strategy": "duel",
+      "chase": false,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 3,
+        "time": 169.2424,
+        "distance": 8000,
+        "knockdowns": 1,
+        "nearMisses": 0,
+        "maxStars": 0,
+        "retirements": [],
+        "hits": 20,
+        "crashes": 0,
+        "maxSpeed": 71
+      },
+      "bestRank": 3,
+      "maxLead": 0,
+      "maxDeficit": 362.4554,
+      "behindWinner": 5.2038,
+      "peakPolice": 0,
+      "peakTraffic": 4,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "action": 20,
+        "hit": 20,
+        "pickup": 8,
+        "knockdown": 1,
+        "heat": 3,
+        "land": 1,
+        "sprint": 1,
+        "boost": 1,
+        "finish": 1
+      },
+      "items": [
+        "chain",
+        "baton",
+        "bat"
+      ],
+      "longestTarget": 0.1833,
+      "sections": [
+        {
+          "meanNearby": 10.4528,
+          "seconds": 54.0333,
+          "windows": 10,
+          "longestAlone": 0,
+          "longestQuiet": 14.1667,
+          "secondsPerWindow": 5.4033,
+          "meanDuration": 0.2317,
+          "meanRelativeSpeed": 2.8331,
+          "passes": 9,
+          "leaderGap": 135.7987,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 2.4185,
+          "seconds": 67.4667,
+          "windows": 3,
+          "longestAlone": 0,
+          "longestQuiet": 41.3667,
+          "secondsPerWindow": 22.4889,
+          "meanDuration": 0.2167,
+          "meanRelativeSpeed": 2.6633,
+          "passes": 3,
+          "leaderGap": 272.3989,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 1.1559,
+          "seconds": 47.7424,
+          "windows": 0,
+          "longestAlone": 4.8757,
+          "longestQuiet": 47.7424,
+          "secondsPerWindow": null,
+          "meanDuration": 0,
+          "meanRelativeSpeed": 0,
+          "passes": 1,
+          "leaderGap": 0,
+          "recovery": 0
+        }
+      ]
+    },
+    {
+      "seed": 469352875,
+      "difficulty": "casual",
+      "strategy": "sprint",
+      "chase": false,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 1,
+        "time": 159.2255,
+        "distance": 8000,
+        "knockdowns": 0,
+        "nearMisses": 0,
+        "maxStars": 3,
+        "retirements": [],
+        "hits": 0,
+        "crashes": 0,
+        "maxSpeed": 69.9523
+      },
+      "bestRank": 1,
+      "maxLead": 227.5051,
+      "maxDeficit": 36.4029,
+      "behindWinner": 0,
+      "peakPolice": 3,
+      "peakTraffic": 4,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "heat": 20,
+        "pickup": 9,
+        "stars": 3,
+        "chase": 3,
+        "land": 1,
+        "sprint": 1,
+        "boost": 1,
+        "finish": 1
+      },
+      "items": [
+        "chain",
+        "bat",
+        "baton"
+      ],
+      "longestTarget": 2.8833,
+      "sections": [
+        {
+          "meanNearby": 9.4051,
+          "seconds": 50.9333,
+          "windows": 8,
+          "longestAlone": 0,
+          "longestQuiet": 17.8833,
+          "secondsPerWindow": 6.3667,
+          "meanDuration": 1.2271,
+          "meanRelativeSpeed": 2.0883,
+          "passes": 13,
+          "leaderGap": -12.1599,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 0.3491,
+          "seconds": 62.5,
+          "windows": 0,
+          "longestAlone": 40.6833,
+          "longestQuiet": 62.5,
+          "secondsPerWindow": null,
+          "meanDuration": 0,
+          "meanRelativeSpeed": 0,
+          "passes": 0,
+          "leaderGap": -121.7793,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 0,
+          "seconds": 45.7922,
+          "windows": 0,
+          "longestAlone": 45.7922,
+          "longestQuiet": 45.7922,
+          "secondsPerWindow": null,
+          "meanDuration": 0,
+          "meanRelativeSpeed": 0,
+          "passes": 0,
+          "leaderGap": -227.1056,
+          "recovery": 0
+        }
+      ]
+    },
+    {
+      "seed": 4219,
+      "difficulty": "casual",
+      "strategy": "sprint",
+      "chase": false,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 1,
+        "time": 160.2423,
+        "distance": 8000,
+        "knockdowns": 0,
+        "nearMisses": 0,
+        "maxStars": 3,
+        "retirements": [],
+        "hits": 0,
+        "crashes": 0,
+        "maxSpeed": 69.952
+      },
+      "bestRank": 1,
+      "maxLead": 186.7302,
+      "maxDeficit": 78.0874,
+      "behindWinner": 0,
+      "peakPolice": 3,
+      "peakTraffic": 4,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "contact": 2,
+        "skid": 1,
+        "heat": 20,
+        "pickup": 11,
+        "stars": 3,
+        "chase": 3,
+        "land": 1,
+        "sprint": 1,
+        "boost": 1,
+        "finish": 1
+      },
+      "items": [
+        "chain",
+        "baton",
+        "bat"
+      ],
+      "longestTarget": 9.5333,
+      "sections": [
+        {
+          "meanNearby": 10.3959,
+          "seconds": 51.95,
+          "windows": 9,
+          "longestAlone": 0,
+          "longestQuiet": 9.7833,
+          "secondsPerWindow": 5.7722,
+          "meanDuration": 0.6315,
+          "meanRelativeSpeed": 4.3668,
+          "passes": 14,
+          "leaderGap": 33.8874,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 1.1195,
+          "seconds": 62.5,
+          "windows": 1,
+          "longestAlone": 23.2,
+          "longestQuiet": 40.25,
+          "secondsPerWindow": 62.5,
+          "meanDuration": 1.0333,
+          "meanRelativeSpeed": 1.5578,
+          "passes": 1,
+          "leaderGap": -86.331,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 0,
+          "seconds": 45.7923,
+          "windows": 0,
+          "longestAlone": 45.7923,
+          "longestQuiet": 45.7923,
+          "secondsPerWindow": null,
+          "meanDuration": 0,
+          "meanRelativeSpeed": 0,
+          "passes": 0,
+          "leaderGap": -186.3771,
+          "recovery": 0
+        }
+      ]
+    },
+    {
+      "seed": 469352875,
+      "difficulty": "casual",
+      "strategy": "recover",
+      "chase": false,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 7,
+        "time": 175.2025,
+        "distance": 8000,
+        "knockdowns": 1,
+        "nearMisses": 0,
+        "maxStars": 1,
+        "retirements": [],
+        "hits": 22,
+        "crashes": 1,
+        "maxSpeed": 71
+      },
+      "bestRank": 6,
+      "maxLead": 0,
+      "maxDeficit": 677.7615,
+      "behindWinner": 11.5182,
+      "peakPolice": 1,
+      "peakTraffic": 4,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "action": 22,
+        "hit": 22,
+        "contact": 1,
+        "heat": 4,
+        "crash": 1,
+        "rise": 1,
+        "run": 1,
+        "mount": 1,
+        "recover": 1,
+        "pickup": 5,
+        "land": 1,
+        "knockdown": 1,
+        "sprint": 1,
+        "boost": 2,
+        "stars": 1,
+        "chase": 1,
+        "finish": 1
+      },
+      "items": [
+        "bat",
+        "chain"
+      ],
+      "longestTarget": 0.4667,
+      "sections": [
+        {
+          "meanNearby": 9.4462,
+          "seconds": 56.5167,
+          "windows": 9,
+          "longestAlone": 0,
+          "longestQuiet": 10.65,
+          "secondsPerWindow": 6.2796,
+          "meanDuration": 0.1778,
+          "meanRelativeSpeed": 4.9933,
+          "passes": 12,
+          "leaderGap": 446.2684,
+          "recovery": 3.5333
+        },
+        {
+          "meanNearby": 2.836,
+          "seconds": 67.4667,
+          "windows": 8,
+          "longestAlone": 0,
+          "longestQuiet": 16.9667,
+          "secondsPerWindow": 8.4333,
+          "meanDuration": 0.1562,
+          "meanRelativeSpeed": 4.8597,
+          "passes": 8,
+          "leaderGap": 583.5356,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 0.8117,
+          "seconds": 47.6858,
+          "windows": 3,
+          "longestAlone": 23.7833,
+          "longestQuiet": 35.2667,
+          "secondsPerWindow": 15.8953,
+          "meanDuration": 0.2056,
+          "meanRelativeSpeed": 4.6281,
+          "passes": 2,
+          "leaderGap": 0,
+          "recovery": 0
+        }
+      ]
+    },
+    {
+      "seed": 4219,
+      "difficulty": "casual",
+      "strategy": "recover",
+      "chase": false,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 7,
+        "time": 175.0805,
+        "distance": 8000,
+        "knockdowns": 0,
+        "nearMisses": 0,
+        "maxStars": 0,
+        "retirements": [],
+        "hits": 27,
+        "crashes": 1,
+        "maxSpeed": 71
+      },
+      "bestRank": 5,
+      "maxLead": 0,
+      "maxDeficit": 659.1469,
+      "behindWinner": 11.0407,
+      "peakPolice": 0,
+      "peakTraffic": 4,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "action": 27,
+        "hit": 27,
+        "pickup": 6,
+        "contact": 1,
+        "heat": 3,
+        "crash": 1,
+        "rise": 1,
+        "run": 1,
+        "mount": 1,
+        "recover": 1,
+        "land": 1,
+        "sprint": 1,
+        "boost": 3,
+        "finish": 1
+      },
+      "items": [
+        "chain",
+        "baton",
+        "bat"
+      ],
+      "longestTarget": 0.1833,
+      "sections": [
+        {
+          "meanNearby": 9.712,
+          "seconds": 56.4833,
+          "windows": 11,
+          "longestAlone": 0,
+          "longestQuiet": 9.7333,
+          "secondsPerWindow": 5.1348,
+          "meanDuration": 0.1621,
+          "meanRelativeSpeed": 5.4005,
+          "passes": 12,
+          "leaderGap": 438.0583,
+          "recovery": 3.5333
+        },
+        {
+          "meanNearby": 2.8471,
+          "seconds": 67.4667,
+          "windows": 8,
+          "longestAlone": 0,
+          "longestQuiet": 13.4,
+          "secondsPerWindow": 8.4333,
+          "meanDuration": 0.1625,
+          "meanRelativeSpeed": 4.1918,
+          "passes": 8,
+          "leaderGap": 564.995,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 1.5637,
+          "seconds": 47.5972,
+          "windows": 4,
+          "longestAlone": 0,
+          "longestQuiet": 22.3833,
+          "secondsPerWindow": 11.8993,
+          "meanDuration": 0.1125,
+          "meanRelativeSpeed": 6.3615,
+          "passes": 4,
+          "leaderGap": 0,
+          "recovery": 0
+        }
+      ]
+    },
+    {
+      "seed": 469352875,
+      "difficulty": "standard",
+      "strategy": "cruise",
+      "chase": true,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 11,
+        "time": 175.7826,
+        "distance": 8000,
+        "knockdowns": 0,
+        "nearMisses": 0,
+        "maxStars": 0,
+        "retirements": [],
+        "hits": 0,
+        "crashes": 1,
+        "maxSpeed": 69.7664
+      },
+      "bestRank": 5,
+      "maxLead": 0,
+      "maxDeficit": 647.5073,
+      "behindWinner": 11.7603,
+      "peakPolice": 0,
+      "peakTraffic": 5,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "warning": 6,
+        "hit": 5,
+        "pickup": 5,
+        "land": 1,
+        "crash": 1,
+        "knockdown": 1,
+        "rise": 1,
+        "run": 1,
+        "mount": 1,
+        "recover": 1,
+        "sprint": 1,
+        "boost": 1,
+        "heat": 2,
+        "finish": 1
+      },
+      "items": [
+        "bat",
+        "chain"
+      ],
+      "longestTarget": 7.4333,
+      "sections": [
+        {
+          "meanNearby": 13.5961,
+          "seconds": 54.1,
+          "windows": 11,
+          "longestAlone": 0,
+          "longestQuiet": 9.7333,
+          "secondsPerWindow": 4.9182,
+          "meanDuration": 2.6864,
+          "meanRelativeSpeed": 1.1007,
+          "passes": 16,
+          "leaderGap": 140.1917,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 5.9084,
+          "seconds": 67.4833,
+          "windows": 8,
+          "longestAlone": 0,
+          "longestQuiet": 25.5333,
+          "secondsPerWindow": 8.4354,
+          "meanDuration": 2.0729,
+          "meanRelativeSpeed": 1.2458,
+          "passes": 9,
+          "leaderGap": 271.2256,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 1.0614,
+          "seconds": 50.6992,
+          "windows": 6,
+          "longestAlone": 35.3167,
+          "longestQuiet": 40.1333,
+          "secondsPerWindow": 8.4499,
+          "meanDuration": 0.4582,
+          "meanRelativeSpeed": 4.3853,
+          "passes": 4,
+          "leaderGap": 0,
+          "recovery": 3.5
+        }
+      ]
+    },
+    {
+      "seed": 4219,
+      "difficulty": "standard",
+      "strategy": "cruise",
+      "chase": true,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 14,
+        "time": 176.1935,
+        "distance": 8000,
+        "knockdowns": 0,
+        "nearMisses": 0,
+        "maxStars": 0,
+        "retirements": [],
+        "hits": 0,
+        "crashes": 1,
+        "maxSpeed": 69.7627
+      },
+      "bestRank": 5,
+      "maxLead": 0,
+      "maxDeficit": 649.3369,
+      "behindWinner": 11.7968,
+      "peakPolice": 0,
+      "peakTraffic": 5,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "contact": 1,
+        "warning": 6,
+        "hit": 4,
+        "pickup": 7,
+        "land": 1,
+        "crash": 1,
+        "knockdown": 1,
+        "rise": 1,
+        "run": 1,
+        "mount": 1,
+        "recover": 1,
+        "sprint": 1,
+        "boost": 1,
+        "heat": 2,
+        "finish": 1
+      },
+      "items": [
+        "baton",
+        "chain"
+      ],
+      "longestTarget": 5.6333,
+      "sections": [
+        {
+          "meanNearby": 13.8534,
+          "seconds": 54.1,
+          "windows": 12,
+          "longestAlone": 0,
+          "longestQuiet": 9.7667,
+          "secondsPerWindow": 4.5083,
+          "meanDuration": 1.7028,
+          "meanRelativeSpeed": 1.6459,
+          "passes": 14,
+          "leaderGap": 130.624,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 5.8432,
+          "seconds": 67.6,
+          "windows": 16,
+          "longestAlone": 0,
+          "longestQuiet": 20.7167,
+          "secondsPerWindow": 4.225,
+          "meanDuration": 1.5229,
+          "meanRelativeSpeed": 1.4754,
+          "passes": 9,
+          "leaderGap": 265.5329,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 1.3801,
+          "seconds": 50.9935,
+          "windows": 5,
+          "longestAlone": 31.0333,
+          "longestQuiet": 34.9,
+          "secondsPerWindow": 10.1987,
+          "meanDuration": 1.37,
+          "meanRelativeSpeed": 1.6951,
+          "passes": 2,
+          "leaderGap": 0,
+          "recovery": 3.5
+        }
+      ]
+    },
+    {
+      "seed": 469352875,
+      "difficulty": "standard",
+      "strategy": "duel",
+      "chase": true,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 4,
+        "time": 169.2361,
+        "distance": 8000,
+        "knockdowns": 6,
+        "nearMisses": 0,
+        "maxStars": 3,
+        "retirements": [],
+        "hits": 36,
+        "crashes": 0,
+        "maxSpeed": 71
+      },
+      "bestRank": 4,
+      "maxLead": 0,
+      "maxDeficit": 352.3879,
+      "behindWinner": 5.2138,
+      "peakPolice": 3,
+      "peakTraffic": 5,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "action": 37,
+        "hit": 36,
+        "pickup": 7,
+        "knockdown": 6,
+        "heat": 8,
+        "miss": 1,
+        "stars": 3,
+        "chase": 3,
+        "land": 1,
+        "sprint": 1,
+        "boost": 1,
+        "finish": 1
+      },
+      "items": [
+        "chain",
+        "bat",
+        "baton"
+      ],
+      "longestTarget": 0.85,
+      "sections": [
+        {
+          "meanNearby": 12.9581,
+          "seconds": 54.0333,
+          "windows": 10,
+          "longestAlone": 0,
+          "longestQuiet": 17.7167,
+          "secondsPerWindow": 5.4033,
+          "meanDuration": 0.3217,
+          "meanRelativeSpeed": 2.4153,
+          "passes": 11,
+          "leaderGap": 136.8174,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 4.0543,
+          "seconds": 67.4667,
+          "windows": 8,
+          "longestAlone": 0,
+          "longestQuiet": 13.2667,
+          "secondsPerWindow": 8.4333,
+          "meanDuration": 0.1958,
+          "meanRelativeSpeed": 2.1621,
+          "passes": 3,
+          "leaderGap": 267.1196,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 2.2778,
+          "seconds": 47.7361,
+          "windows": 3,
+          "longestAlone": 6.8527,
+          "longestQuiet": 16.7194,
+          "secondsPerWindow": 15.912,
+          "meanDuration": 0.3333,
+          "meanRelativeSpeed": 0.7509,
+          "passes": 1,
+          "leaderGap": 0,
+          "recovery": 0
+        }
+      ]
+    },
+    {
+      "seed": 4219,
+      "difficulty": "standard",
+      "strategy": "duel",
+      "chase": true,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 3,
+        "time": 169.2118,
+        "distance": 8000,
+        "knockdowns": 5,
+        "nearMisses": 0,
+        "maxStars": 2,
+        "retirements": [],
+        "hits": 39,
+        "crashes": 0,
+        "maxSpeed": 71
+      },
+      "bestRank": 3,
+      "maxLead": 0,
+      "maxDeficit": 341.1681,
+      "behindWinner": 4.8152,
+      "peakPolice": 2,
+      "peakTraffic": 5,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "action": 39,
+        "hit": 39,
+        "contact": 1,
+        "pickup": 6,
+        "knockdown": 5,
+        "heat": 7,
+        "stars": 2,
+        "chase": 2,
+        "land": 1,
+        "warning": 1,
+        "sprint": 1,
+        "boost": 1,
+        "finish": 1
+      },
+      "items": [
+        "chain",
+        "baton"
+      ],
+      "longestTarget": 0.35,
+      "sections": [
+        {
+          "meanNearby": 13.0475,
+          "seconds": 54.0667,
+          "windows": 14,
+          "longestAlone": 0,
+          "longestQuiet": 10.3333,
+          "secondsPerWindow": 3.8619,
+          "meanDuration": 0.2369,
+          "meanRelativeSpeed": 2.3269,
+          "passes": 11,
+          "leaderGap": 128.9086,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 4.2419,
+          "seconds": 67.45,
+          "windows": 6,
+          "longestAlone": 0,
+          "longestQuiet": 18.0333,
+          "secondsPerWindow": 11.2417,
+          "meanDuration": 0.1639,
+          "meanRelativeSpeed": 1.5654,
+          "passes": 4,
+          "leaderGap": 256.9257,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 3.0039,
+          "seconds": 47.6951,
+          "windows": 4,
+          "longestAlone": 0,
+          "longestQuiet": 22.9833,
+          "secondsPerWindow": 11.9238,
+          "meanDuration": 0.1833,
+          "meanRelativeSpeed": 2.6679,
+          "passes": 3,
+          "leaderGap": 0,
+          "recovery": 0
+        }
+      ]
+    },
+    {
+      "seed": 469352875,
+      "difficulty": "standard",
+      "strategy": "sprint",
+      "chase": true,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 1,
+        "time": 159.2255,
+        "distance": 8000,
+        "knockdowns": 0,
+        "nearMisses": 0,
+        "maxStars": 3,
+        "retirements": [],
+        "hits": 0,
+        "crashes": 0,
+        "maxSpeed": 69.9523
+      },
+      "bestRank": 1,
+      "maxLead": 82.2071,
+      "maxDeficit": 36.4029,
+      "behindWinner": 0,
+      "peakPolice": 3,
+      "peakTraffic": 5,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "heat": 20,
+        "pickup": 9,
+        "stars": 3,
+        "chase": 3,
+        "land": 1,
+        "sprint": 1,
+        "boost": 1,
+        "finish": 1
+      },
+      "items": [
+        "chain",
+        "bat",
+        "baton"
+      ],
+      "longestTarget": 2.9167,
+      "sections": [
+        {
+          "meanNearby": 11.072,
+          "seconds": 50.9333,
+          "windows": 7,
+          "longestAlone": 0,
+          "longestQuiet": 12.75,
+          "secondsPerWindow": 7.2762,
+          "meanDuration": 1.4786,
+          "meanRelativeSpeed": 1.6163,
+          "passes": 13,
+          "leaderGap": -7.2479,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 2.3544,
+          "seconds": 62.5,
+          "windows": 0,
+          "longestAlone": 0,
+          "longestQuiet": 62.5,
+          "secondsPerWindow": null,
+          "meanDuration": 0,
+          "meanRelativeSpeed": 0,
+          "passes": 0,
+          "leaderGap": -36.8623,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 0.8881,
+          "seconds": 45.7922,
+          "windows": 0,
+          "longestAlone": 10.2422,
+          "longestQuiet": 45.7922,
+          "secondsPerWindow": null,
+          "meanDuration": 0,
+          "meanRelativeSpeed": 0,
+          "passes": 0,
+          "leaderGap": -81.8289,
+          "recovery": 0
+        }
+      ]
+    },
+    {
+      "seed": 4219,
+      "difficulty": "standard",
+      "strategy": "sprint",
+      "chase": true,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 1,
+        "time": 159.3529,
+        "distance": 8000,
+        "knockdowns": 0,
+        "nearMisses": 0,
+        "maxStars": 3,
+        "retirements": [],
+        "hits": 0,
+        "crashes": 0,
+        "maxSpeed": 69.9524
+      },
+      "bestRank": 1,
+      "maxLead": 88.2074,
+      "maxDeficit": 38.5172,
+      "behindWinner": 0,
+      "peakPolice": 3,
+      "peakTraffic": 4,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "contact": 1,
+        "heat": 20,
+        "pickup": 11,
+        "warning": 1,
+        "stars": 3,
+        "chase": 3,
+        "land": 1,
+        "sprint": 1,
+        "boost": 1,
+        "finish": 1
+      },
+      "items": [
+        "chain",
+        "baton",
+        "bat"
+      ],
+      "longestTarget": 14.4667,
+      "sections": [
+        {
+          "meanNearby": 11.3411,
+          "seconds": 51.0667,
+          "windows": 8,
+          "longestAlone": 0,
+          "longestQuiet": 10.5667,
+          "secondsPerWindow": 6.3833,
+          "meanDuration": 1.1812,
+          "meanRelativeSpeed": 2.2465,
+          "passes": 13,
+          "leaderGap": -7.0755,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 2.2157,
+          "seconds": 62.5,
+          "windows": 0,
+          "longestAlone": 1.35,
+          "longestQuiet": 62.5,
+          "secondsPerWindow": null,
+          "meanDuration": 0,
+          "meanRelativeSpeed": 0,
+          "passes": 0,
+          "leaderGap": -46.0171,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 0,
+          "seconds": 45.7862,
+          "windows": 0,
+          "longestAlone": 45.7862,
+          "longestQuiet": 45.7862,
+          "secondsPerWindow": null,
+          "meanDuration": 0,
+          "meanRelativeSpeed": 0,
+          "passes": 0,
+          "leaderGap": -84.1079,
+          "recovery": 0
+        }
+      ]
+    },
+    {
+      "seed": 469352875,
+      "difficulty": "standard",
+      "strategy": "recover",
+      "chase": true,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 8,
+        "time": 175.1375,
+        "distance": 8000,
+        "knockdowns": 4,
+        "nearMisses": 0,
+        "maxStars": 1,
+        "retirements": [],
+        "hits": 35,
+        "crashes": 1,
+        "maxSpeed": 71
+      },
+      "bestRank": 6,
+      "maxLead": 0,
+      "maxDeficit": 659.1405,
+      "behindWinner": 11.1092,
+      "peakPolice": 1,
+      "peakTraffic": 5,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "action": 35,
+        "hit": 35,
+        "contact": 1,
+        "heat": 7,
+        "crash": 1,
+        "rise": 1,
+        "run": 1,
+        "mount": 1,
+        "recover": 1,
+        "pickup": 4,
+        "land": 1,
+        "knockdown": 4,
+        "stars": 2,
+        "chase": 1,
+        "sprint": 1,
+        "escape": 1,
+        "boost": 3,
+        "finish": 1
+      },
+      "items": [
+        "bat",
+        "chain"
+      ],
+      "longestTarget": 0.85,
+      "sections": [
+        {
+          "meanNearby": 9.3764,
+          "seconds": 56.5,
+          "windows": 11,
+          "longestAlone": 7.9833,
+          "longestQuiet": 15.3167,
+          "secondsPerWindow": 5.1364,
+          "meanDuration": 0.2242,
+          "meanRelativeSpeed": 3.8763,
+          "passes": 15,
+          "leaderGap": 435.6809,
+          "recovery": 3.5333
+        },
+        {
+          "meanNearby": 3.5718,
+          "seconds": 67.45,
+          "windows": 6,
+          "longestAlone": 0,
+          "longestQuiet": 21.75,
+          "secondsPerWindow": 11.2417,
+          "meanDuration": 0.1611,
+          "meanRelativeSpeed": 4.2341,
+          "passes": 6,
+          "leaderGap": 565.6142,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 3.3422,
+          "seconds": 47.6542,
+          "windows": 6,
+          "longestAlone": 0,
+          "longestQuiet": 29.4167,
+          "secondsPerWindow": 7.9424,
+          "meanDuration": 0.2028,
+          "meanRelativeSpeed": 2.976,
+          "passes": 2,
+          "leaderGap": 0,
+          "recovery": 0
+        }
+      ]
+    },
+    {
+      "seed": 4219,
+      "difficulty": "standard",
+      "strategy": "recover",
+      "chase": true,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 8,
+        "time": 175.2208,
+        "distance": 8000,
+        "knockdowns": 2,
+        "nearMisses": 0,
+        "maxStars": 1,
+        "retirements": [],
+        "hits": 33,
+        "crashes": 1,
+        "maxSpeed": 71
+      },
+      "bestRank": 6,
+      "maxLead": 0,
+      "maxDeficit": 643.6291,
+      "behindWinner": 10.8242,
+      "peakPolice": 1,
+      "peakTraffic": 5,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "action": 34,
+        "hit": 33,
+        "contact": 2,
+        "heat": 5,
+        "crash": 1,
+        "rise": 1,
+        "run": 1,
+        "mount": 1,
+        "recover": 1,
+        "pickup": 4,
+        "land": 1,
+        "knockdown": 2,
+        "sprint": 1,
+        "stars": 1,
+        "chase": 1,
+        "boost": 3,
+        "miss": 1,
+        "finish": 1
+      },
+      "items": [
+        "baton",
+        "chain",
+        "bat"
+      ],
+      "longestTarget": 0.6667,
+      "sections": [
+        {
+          "meanNearby": 9.792,
+          "seconds": 56.5667,
+          "windows": 13,
+          "longestAlone": 4.8167,
+          "longestQuiet": 13.5,
+          "secondsPerWindow": 4.3513,
+          "meanDuration": 0.1859,
+          "meanRelativeSpeed": 3.6026,
+          "passes": 14,
+          "leaderGap": 432.8153,
+          "recovery": 3.5333
+        },
+        {
+          "meanNearby": 3.4188,
+          "seconds": 67.45,
+          "windows": 9,
+          "longestAlone": 0,
+          "longestQuiet": 29.2833,
+          "secondsPerWindow": 7.4944,
+          "meanDuration": 0.1315,
+          "meanRelativeSpeed": 4.2512,
+          "passes": 8,
+          "leaderGap": 550.6533,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 3.9554,
+          "seconds": 47.6708,
+          "windows": 7,
+          "longestAlone": 0.4333,
+          "longestQuiet": 13.9333,
+          "secondsPerWindow": 6.8101,
+          "meanDuration": 0.2024,
+          "meanRelativeSpeed": 3.6386,
+          "passes": 6,
+          "leaderGap": 0,
+          "recovery": 0
+        }
+      ]
+    },
+    {
+      "seed": 469352875,
+      "difficulty": "standard",
+      "strategy": "cruise",
+      "chase": false,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 5,
+        "time": 170.0289,
+        "distance": 8000,
+        "knockdowns": 0,
+        "nearMisses": 0,
+        "maxStars": 0,
+        "retirements": [],
+        "hits": 0,
+        "crashes": 0,
+        "maxSpeed": 69.7484
+      },
+      "bestRank": 5,
+      "maxLead": 0,
+      "maxDeficit": 472.5757,
+      "behindWinner": 8.3121,
+      "peakPolice": 0,
+      "peakTraffic": 5,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "pickup": 7,
+        "land": 1,
+        "sprint": 1,
+        "boost": 1,
+        "heat": 2,
+        "finish": 1
+      },
+      "items": [
+        "bat",
+        "chain",
+        "baton"
+      ],
+      "longestTarget": 2.9167,
+      "sections": [
+        {
+          "meanNearby": 11.4793,
+          "seconds": 54.0333,
+          "windows": 5,
+          "longestAlone": 0,
+          "longestQuiet": 17.6833,
+          "secondsPerWindow": 10.8067,
+          "meanDuration": 1.22,
+          "meanRelativeSpeed": 2.2627,
+          "passes": 8,
+          "leaderGap": 169.3368,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 1.9612,
+          "seconds": 67.4667,
+          "windows": 1,
+          "longestAlone": 0,
+          "longestQuiet": 39.7,
+          "secondsPerWindow": 67.4667,
+          "meanDuration": 1.05,
+          "meanRelativeSpeed": 2.569,
+          "passes": 1,
+          "leaderGap": 354.891,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 1.8483,
+          "seconds": 48.5289,
+          "windows": 4,
+          "longestAlone": 0,
+          "longestQuiet": 28.45,
+          "secondsPerWindow": 12.1322,
+          "meanDuration": 0.6625,
+          "meanRelativeSpeed": 4.2386,
+          "passes": 3,
+          "leaderGap": 0,
+          "recovery": 0
+        }
+      ]
+    },
+    {
+      "seed": 4219,
+      "difficulty": "standard",
+      "strategy": "cruise",
+      "chase": false,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 5,
+        "time": 170.0522,
+        "distance": 8000,
+        "knockdowns": 0,
+        "nearMisses": 0,
+        "maxStars": 0,
+        "retirements": [],
+        "hits": 0,
+        "crashes": 0,
+        "maxSpeed": 69.755
+      },
+      "bestRank": 5,
+      "maxLead": 0,
+      "maxDeficit": 479.1656,
+      "behindWinner": 8.3899,
+      "peakPolice": 0,
+      "peakTraffic": 5,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "warning": 1,
+        "hit": 1,
+        "pickup": 7,
+        "land": 1,
+        "sprint": 1,
+        "boost": 1,
+        "heat": 2,
+        "finish": 1
+      },
+      "items": [
+        "baton",
+        "bat",
+        "chain"
+      ],
+      "longestTarget": 2.2833,
+      "sections": [
+        {
+          "meanNearby": 11.4766,
+          "seconds": 54.0667,
+          "windows": 8,
+          "longestAlone": 0,
+          "longestQuiet": 16.35,
+          "secondsPerWindow": 6.7583,
+          "meanDuration": 1.0333,
+          "meanRelativeSpeed": 2.4554,
+          "passes": 9,
+          "leaderGap": 165.421,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 1.9222,
+          "seconds": 67.45,
+          "windows": 1,
+          "longestAlone": 0,
+          "longestQuiet": 40.4667,
+          "secondsPerWindow": 67.45,
+          "meanDuration": 0.8167,
+          "meanRelativeSpeed": 3.4617,
+          "passes": 1,
+          "leaderGap": 358.4804,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 1.7682,
+          "seconds": 48.5356,
+          "windows": 2,
+          "longestAlone": 0,
+          "longestQuiet": 40.5333,
+          "secondsPerWindow": 24.2678,
+          "meanDuration": 0.3167,
+          "meanRelativeSpeed": 9.5861,
+          "passes": 2,
+          "leaderGap": 0,
+          "recovery": 0
+        }
+      ]
+    },
+    {
+      "seed": 469352875,
+      "difficulty": "standard",
+      "strategy": "duel",
+      "chase": false,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 5,
+        "time": 169.4422,
+        "distance": 8000,
+        "knockdowns": 0,
+        "nearMisses": 0,
+        "maxStars": 0,
+        "retirements": [],
+        "hits": 12,
+        "crashes": 0,
+        "maxSpeed": 71
+      },
+      "bestRank": 5,
+      "maxLead": 0,
+      "maxDeficit": 472.5518,
+      "behindWinner": 7.7253,
+      "peakPolice": 0,
+      "peakTraffic": 5,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "action": 12,
+        "hit": 12,
+        "pickup": 7,
+        "land": 1,
+        "sprint": 1,
+        "boost": 2,
+        "heat": 2,
+        "finish": 1
+      },
+      "items": [
+        "bat",
+        "chain",
+        "baton"
+      ],
+      "longestTarget": 0.1833,
+      "sections": [
+        {
+          "meanNearby": 11.3529,
+          "seconds": 54.0333,
+          "windows": 5,
+          "longestAlone": 0,
+          "longestQuiet": 18.4167,
+          "secondsPerWindow": 10.8067,
+          "meanDuration": 0.1633,
+          "meanRelativeSpeed": 3.1692,
+          "passes": 8,
+          "leaderGap": 169.4023,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 1.6818,
+          "seconds": 67.4667,
+          "windows": 1,
+          "longestAlone": 0,
+          "longestQuiet": 40.5833,
+          "secondsPerWindow": 67.4667,
+          "meanDuration": 0.1333,
+          "meanRelativeSpeed": 2.3471,
+          "passes": 1,
+          "leaderGap": 354.914,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 1.7351,
+          "seconds": 47.9422,
+          "windows": 3,
+          "longestAlone": 0.5922,
+          "longestQuiet": 30.2167,
+          "secondsPerWindow": 15.9807,
+          "meanDuration": 0.1389,
+          "meanRelativeSpeed": 8.191,
+          "passes": 2,
+          "leaderGap": 0,
+          "recovery": 0
+        }
+      ]
+    },
+    {
+      "seed": 4219,
+      "difficulty": "standard",
+      "strategy": "duel",
+      "chase": false,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 4,
+        "time": 169.1518,
+        "distance": 8000,
+        "knockdowns": 1,
+        "nearMisses": 0,
+        "maxStars": 0,
+        "retirements": [],
+        "hits": 19,
+        "crashes": 0,
+        "maxSpeed": 71
+      },
+      "bestRank": 4,
+      "maxLead": 0,
+      "maxDeficit": 477.7101,
+      "behindWinner": 7.4839,
+      "peakPolice": 0,
+      "peakTraffic": 5,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "action": 20,
+        "hit": 19,
+        "miss": 1,
+        "knockdown": 1,
+        "heat": 3,
+        "warning": 1,
+        "counter": 1,
+        "pickup": 8,
+        "land": 1,
+        "sprint": 1,
+        "boost": 1,
+        "finish": 1
+      },
+      "items": [
+        "chain",
+        "baton",
+        "bat"
+      ],
+      "longestTarget": 0.1833,
+      "sections": [
+        {
+          "meanNearby": 10.4238,
+          "seconds": 54.0333,
+          "windows": 12,
+          "longestAlone": 0,
+          "longestQuiet": 17.4167,
+          "secondsPerWindow": 4.5028,
+          "meanDuration": 0.1681,
+          "meanRelativeSpeed": 2.647,
+          "passes": 11,
+          "leaderGap": 164.0446,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 1.3229,
+          "seconds": 67.4667,
+          "windows": 1,
+          "longestAlone": 19.4,
+          "longestQuiet": 46.0667,
+          "secondsPerWindow": 67.4667,
+          "meanDuration": 0.2833,
+          "meanRelativeSpeed": 2.9964,
+          "passes": 1,
+          "leaderGap": 357.0463,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 1.6117,
+          "seconds": 47.6518,
+          "windows": 2,
+          "longestAlone": 2.9018,
+          "longestQuiet": 40.3833,
+          "secondsPerWindow": 23.8259,
+          "meanDuration": 0.0667,
+          "meanRelativeSpeed": 24.111,
+          "passes": 2,
+          "leaderGap": 0,
+          "recovery": 0
+        }
+      ]
+    },
+    {
+      "seed": 469352875,
+      "difficulty": "standard",
+      "strategy": "sprint",
+      "chase": false,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 1,
+        "time": 159.2255,
+        "distance": 8000,
+        "knockdowns": 0,
+        "nearMisses": 0,
+        "maxStars": 3,
+        "retirements": [],
+        "hits": 0,
+        "crashes": 0,
+        "maxSpeed": 69.9523
+      },
+      "bestRank": 1,
+      "maxLead": 134.4711,
+      "maxDeficit": 36.4029,
+      "behindWinner": 0,
+      "peakPolice": 3,
+      "peakTraffic": 5,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "heat": 20,
+        "pickup": 8,
+        "stars": 3,
+        "chase": 3,
+        "land": 1,
+        "sprint": 1,
+        "boost": 1,
+        "finish": 1
+      },
+      "items": [
+        "chain",
+        "bat",
+        "baton"
+      ],
+      "longestTarget": 5.6833,
+      "sections": [
+        {
+          "meanNearby": 10.2556,
+          "seconds": 50.9333,
+          "windows": 7,
+          "longestAlone": 0,
+          "longestQuiet": 23.9667,
+          "secondsPerWindow": 7.2762,
+          "meanDuration": 1.0357,
+          "meanRelativeSpeed": 2.7742,
+          "passes": 12,
+          "leaderGap": 10.6695,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 0.9544,
+          "seconds": 62.5,
+          "windows": 1,
+          "longestAlone": 16.9167,
+          "longestQuiet": 43.15,
+          "secondsPerWindow": 62.5,
+          "meanDuration": 4.1,
+          "meanRelativeSpeed": 0.6073,
+          "passes": 1,
+          "leaderGap": -61.5705,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 0,
+          "seconds": 45.7922,
+          "windows": 0,
+          "longestAlone": 45.7922,
+          "longestQuiet": 45.7922,
+          "secondsPerWindow": null,
+          "meanDuration": 0,
+          "meanRelativeSpeed": 0,
+          "passes": 0,
+          "leaderGap": -134.0823,
+          "recovery": 0
+        }
+      ]
+    },
+    {
+      "seed": 4219,
+      "difficulty": "standard",
+      "strategy": "sprint",
+      "chase": false,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 1,
+        "time": 159.2255,
+        "distance": 8000,
+        "knockdowns": 0,
+        "nearMisses": 0,
+        "maxStars": 3,
+        "retirements": [],
+        "hits": 0,
+        "crashes": 0,
+        "maxSpeed": 69.9523
+      },
+      "bestRank": 1,
+      "maxLead": 123.7343,
+      "maxDeficit": 36.4005,
+      "behindWinner": 0,
+      "peakPolice": 3,
+      "peakTraffic": 4,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "heat": 20,
+        "pickup": 10,
+        "stars": 3,
+        "chase": 3,
+        "land": 1,
+        "sprint": 1,
+        "boost": 1,
+        "finish": 1
+      },
+      "items": [
+        "baton",
+        "bat",
+        "chain"
+      ],
+      "longestTarget": 2.5833,
+      "sections": [
+        {
+          "meanNearby": 10.2065,
+          "seconds": 50.9333,
+          "windows": 7,
+          "longestAlone": 0,
+          "longestQuiet": 22.7167,
+          "secondsPerWindow": 7.2762,
+          "meanDuration": 0.6738,
+          "meanRelativeSpeed": 3.6048,
+          "passes": 12,
+          "leaderGap": 9.5817,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 1.2392,
+          "seconds": 62.5,
+          "windows": 1,
+          "longestAlone": 11.95,
+          "longestQuiet": 49.15,
+          "secondsPerWindow": 62.5,
+          "meanDuration": 1.9333,
+          "meanRelativeSpeed": 1.7161,
+          "passes": 1,
+          "leaderGap": -56.3018,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 0,
+          "seconds": 45.7922,
+          "windows": 0,
+          "longestAlone": 45.7922,
+          "longestQuiet": 45.7922,
+          "secondsPerWindow": null,
+          "meanDuration": 0,
+          "meanRelativeSpeed": 0,
+          "passes": 0,
+          "leaderGap": -120.7146,
+          "recovery": 0
+        }
+      ]
+    },
+    {
+      "seed": 469352875,
+      "difficulty": "standard",
+      "strategy": "recover",
+      "chase": false,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 10,
+        "time": 175.1963,
+        "distance": 8000,
+        "knockdowns": 1,
+        "nearMisses": 0,
+        "maxStars": 1,
+        "retirements": [],
+        "hits": 17,
+        "crashes": 1,
+        "maxSpeed": 71
+      },
+      "bestRank": 8,
+      "maxLead": 0,
+      "maxDeficit": 773.668,
+      "behindWinner": 13.4802,
+      "peakPolice": 1,
+      "peakTraffic": 5,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "action": 19,
+        "hit": 17,
+        "contact": 1,
+        "heat": 4,
+        "crash": 1,
+        "rise": 1,
+        "run": 1,
+        "mount": 1,
+        "recover": 1,
+        "pickup": 6,
+        "miss": 2,
+        "land": 1,
+        "knockdown": 1,
+        "sprint": 1,
+        "boost": 1,
+        "stars": 1,
+        "chase": 1,
+        "finish": 1
+      },
+      "items": [
+        "bat",
+        "chain",
+        "baton"
+      ],
+      "longestTarget": 0.1833,
+      "sections": [
+        {
+          "meanNearby": 9.1074,
+          "seconds": 56.4833,
+          "windows": 8,
+          "longestAlone": 3.7167,
+          "longestQuiet": 14.1167,
+          "secondsPerWindow": 7.0604,
+          "meanDuration": 0.1083,
+          "meanRelativeSpeed": 4.6868,
+          "passes": 10,
+          "leaderGap": 473.0648,
+          "recovery": 3.5333
+        },
+        {
+          "meanNearby": 1.7483,
+          "seconds": 67.4667,
+          "windows": 4,
+          "longestAlone": 0,
+          "longestQuiet": 32.5833,
+          "secondsPerWindow": 16.8667,
+          "meanDuration": 0.2292,
+          "meanRelativeSpeed": 3.5152,
+          "passes": 5,
+          "leaderGap": 658.3964,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 2.1154,
+          "seconds": 47.7129,
+          "windows": 3,
+          "longestAlone": 0,
+          "longestQuiet": 34.9,
+          "secondsPerWindow": 15.9043,
+          "meanDuration": 0.1778,
+          "meanRelativeSpeed": 9.5878,
+          "passes": 4,
+          "leaderGap": 0,
+          "recovery": 0
+        }
+      ]
+    },
+    {
+      "seed": 4219,
+      "difficulty": "standard",
+      "strategy": "recover",
+      "chase": false,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 10,
+        "time": 175.2014,
+        "distance": 8000,
+        "knockdowns": 2,
+        "nearMisses": 0,
+        "maxStars": 1,
+        "retirements": [],
+        "hits": 25,
+        "crashes": 1,
+        "maxSpeed": 71
+      },
+      "bestRank": 6,
+      "maxLead": 0,
+      "maxDeficit": 779.9728,
+      "behindWinner": 13.5379,
+      "peakPolice": 1,
+      "peakTraffic": 4,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "action": 26,
+        "hit": 25,
+        "miss": 1,
+        "knockdown": 2,
+        "heat": 5,
+        "warning": 1,
+        "counter": 1,
+        "contact": 2,
+        "crash": 1,
+        "rise": 1,
+        "run": 1,
+        "mount": 1,
+        "recover": 1,
+        "land": 1,
+        "pickup": 2,
+        "sprint": 1,
+        "boost": 1,
+        "stars": 1,
+        "chase": 1,
+        "finish": 1
+      },
+      "items": [
+        "chain",
+        "baton"
+      ],
+      "longestTarget": 0.1833,
+      "sections": [
+        {
+          "meanNearby": 9.5053,
+          "seconds": 56.5667,
+          "windows": 15,
+          "longestAlone": 0,
+          "longestQuiet": 11.6833,
+          "secondsPerWindow": 3.7711,
+          "meanDuration": 0.1422,
+          "meanRelativeSpeed": 3.12,
+          "passes": 14,
+          "leaderGap": 472.4455,
+          "recovery": 3.5333
+        },
+        {
+          "meanNearby": 1.7895,
+          "seconds": 67.45,
+          "windows": 3,
+          "longestAlone": 0,
+          "longestQuiet": 31.4167,
+          "secondsPerWindow": 22.4833,
+          "meanDuration": 0.1722,
+          "meanRelativeSpeed": 4.1945,
+          "passes": 5,
+          "leaderGap": 660.0904,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 2.7911,
+          "seconds": 47.6514,
+          "windows": 3,
+          "longestAlone": 0,
+          "longestQuiet": 29.9,
+          "secondsPerWindow": 15.8838,
+          "meanDuration": 0.1556,
+          "meanRelativeSpeed": 9.6821,
+          "passes": 4,
+          "leaderGap": 0,
+          "recovery": 0
+        }
+      ]
+    },
+    {
+      "seed": 469352875,
+      "difficulty": "challenge",
+      "strategy": "cruise",
+      "chase": true,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 15,
+        "time": 176.288,
+        "distance": 8000,
+        "knockdowns": 0,
+        "nearMisses": 0,
+        "maxStars": 0,
+        "retirements": [],
+        "hits": 0,
+        "crashes": 1,
+        "maxSpeed": 58.6067
+      },
+      "bestRank": 7,
+      "maxLead": 0,
+      "maxDeficit": 641.8012,
+      "behindWinner": 13.7913,
+      "peakPolice": 0,
+      "peakTraffic": 6,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "pickup": 7,
+        "warning": 4,
+        "hit": 4,
+        "contact": 1,
+        "land": 1,
+        "sprint": 1,
+        "crash": 1,
+        "knockdown": 1,
+        "rise": 1,
+        "run": 1,
+        "mount": 1,
+        "recover": 1,
+        "boost": 1,
+        "heat": 2,
+        "finish": 1
+      },
+      "items": [
+        "chain",
+        "bat",
+        "baton"
+      ],
+      "longestTarget": 3.25,
+      "sections": [
+        {
+          "meanNearby": 14.0354,
+          "seconds": 54.15,
+          "windows": 14,
+          "longestAlone": 0,
+          "longestQuiet": 10.3667,
+          "secondsPerWindow": 3.8679,
+          "meanDuration": 1.6607,
+          "meanRelativeSpeed": 1.3379,
+          "passes": 12,
+          "leaderGap": 162.827,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 6.2749,
+          "seconds": 67.4833,
+          "windows": 11,
+          "longestAlone": 0,
+          "longestQuiet": 13.9833,
+          "secondsPerWindow": 6.1348,
+          "meanDuration": 1.7212,
+          "meanRelativeSpeed": 1.3791,
+          "passes": 6,
+          "leaderGap": 331.43,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 5.3584,
+          "seconds": 51.188,
+          "windows": 9,
+          "longestAlone": 14.8214,
+          "longestQuiet": 14.8214,
+          "secondsPerWindow": 5.6876,
+          "meanDuration": 1.2889,
+          "meanRelativeSpeed": 1.4595,
+          "passes": 6,
+          "leaderGap": 0,
+          "recovery": 3.4667
+        }
+      ]
+    },
+    {
+      "seed": 4219,
+      "difficulty": "challenge",
+      "strategy": "cruise",
+      "chase": true,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 15,
+        "time": 176.2567,
+        "distance": 8000,
+        "knockdowns": 0,
+        "nearMisses": 0,
+        "maxStars": 0,
+        "retirements": [],
+        "hits": 0,
+        "crashes": 1,
+        "maxSpeed": 69.7609
+      },
+      "bestRank": 7,
+      "maxLead": 0,
+      "maxDeficit": 743.0725,
+      "behindWinner": 13.667,
+      "peakPolice": 0,
+      "peakTraffic": 6,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "warning": 4,
+        "hit": 4,
+        "contact": 2,
+        "pickup": 5,
+        "land": 1,
+        "crash": 1,
+        "knockdown": 1,
+        "rise": 1,
+        "run": 1,
+        "mount": 1,
+        "recover": 1,
+        "sprint": 1,
+        "boost": 1,
+        "heat": 2,
+        "finish": 1
+      },
+      "items": [
+        "baton",
+        "chain",
+        "bat"
+      ],
+      "longestTarget": 4.3667,
+      "sections": [
+        {
+          "meanNearby": 13.8987,
+          "seconds": 54.3,
+          "windows": 11,
+          "longestAlone": 0,
+          "longestQuiet": 9.8333,
+          "secondsPerWindow": 4.9364,
+          "meanDuration": 1.5515,
+          "meanRelativeSpeed": 1.3018,
+          "passes": 13,
+          "leaderGap": 161.4084,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 6.9512,
+          "seconds": 67.5667,
+          "windows": 9,
+          "longestAlone": 0,
+          "longestQuiet": 15.6667,
+          "secondsPerWindow": 7.5074,
+          "meanDuration": 1.2352,
+          "meanRelativeSpeed": 1.4323,
+          "passes": 4,
+          "leaderGap": 338.8137,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 2.4107,
+          "seconds": 51.0233,
+          "windows": 4,
+          "longestAlone": 10.09,
+          "longestQuiet": 39.3233,
+          "secondsPerWindow": 12.7558,
+          "meanDuration": 1.4792,
+          "meanRelativeSpeed": 1.222,
+          "passes": 2,
+          "leaderGap": 0,
+          "recovery": 3.3667
+        }
+      ]
+    },
+    {
+      "seed": 469352875,
+      "difficulty": "challenge",
+      "strategy": "duel",
+      "chase": true,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 5,
+        "time": 169.2012,
+        "distance": 8000,
+        "knockdowns": 5,
+        "nearMisses": 0,
+        "maxStars": 2,
+        "retirements": [],
+        "hits": 40,
+        "crashes": 0,
+        "maxSpeed": 71
+      },
+      "bestRank": 5,
+      "maxLead": 0,
+      "maxDeficit": 431.5942,
+      "behindWinner": 6.7052,
+      "peakPolice": 2,
+      "peakTraffic": 6,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "action": 42,
+        "hit": 40,
+        "miss": 2,
+        "warning": 2,
+        "pickup": 7,
+        "counter": 1,
+        "knockdown": 5,
+        "heat": 7,
+        "stars": 2,
+        "chase": 2,
+        "land": 1,
+        "sprint": 1,
+        "boost": 1,
+        "finish": 1
+      },
+      "items": [
+        "chain",
+        "bat",
+        "baton"
+      ],
+      "longestTarget": 1.5167,
+      "sections": [
+        {
+          "meanNearby": 13.5691,
+          "seconds": 54.0333,
+          "windows": 12,
+          "longestAlone": 0,
+          "longestQuiet": 10.3667,
+          "secondsPerWindow": 4.5028,
+          "meanDuration": 0.3917,
+          "meanRelativeSpeed": 1.4652,
+          "passes": 10,
+          "leaderGap": 156.7861,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 4.4716,
+          "seconds": 67.4667,
+          "windows": 5,
+          "longestAlone": 0,
+          "longestQuiet": 37.2667,
+          "secondsPerWindow": 13.4933,
+          "meanDuration": 0.2767,
+          "meanRelativeSpeed": 1.2597,
+          "passes": 2,
+          "leaderGap": 324.5806,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 4.0467,
+          "seconds": 47.7012,
+          "windows": 4,
+          "longestAlone": 0,
+          "longestQuiet": 24.2167,
+          "secondsPerWindow": 11.9253,
+          "meanDuration": 0.1375,
+          "meanRelativeSpeed": 3.0836,
+          "passes": 3,
+          "leaderGap": 0,
+          "recovery": 0
+        }
+      ]
+    },
+    {
+      "seed": 4219,
+      "difficulty": "challenge",
+      "strategy": "duel",
+      "chase": true,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 3,
+        "time": 169.1996,
+        "distance": 8000,
+        "knockdowns": 9,
+        "nearMisses": 0,
+        "maxStars": 2,
+        "retirements": [],
+        "hits": 48,
+        "crashes": 0,
+        "maxSpeed": 71
+      },
+      "bestRank": 3,
+      "maxLead": 0,
+      "maxDeficit": 430.1786,
+      "behindWinner": 6.6157,
+      "peakPolice": 2,
+      "peakTraffic": 6,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "action": 49,
+        "hit": 48,
+        "miss": 1,
+        "knockdown": 9,
+        "heat": 11,
+        "warning": 3,
+        "stars": 6,
+        "chase": 3,
+        "pickup": 7,
+        "escape": 1,
+        "land": 1,
+        "counter": 2,
+        "sprint": 1,
+        "boost": 1,
+        "finish": 1
+      },
+      "items": [
+        "baton",
+        "chain",
+        "bat"
+      ],
+      "longestTarget": 0.3667,
+      "sections": [
+        {
+          "meanNearby": 11.8378,
+          "seconds": 54.05,
+          "windows": 17,
+          "longestAlone": 0,
+          "longestQuiet": 10.4833,
+          "secondsPerWindow": 3.1794,
+          "meanDuration": 0.1676,
+          "meanRelativeSpeed": 1.6073,
+          "passes": 10,
+          "leaderGap": 148.8818,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 2.9671,
+          "seconds": 67.45,
+          "windows": 5,
+          "longestAlone": 0,
+          "longestQuiet": 33.8667,
+          "secondsPerWindow": 13.49,
+          "meanDuration": 0.29,
+          "meanRelativeSpeed": 1.1259,
+          "passes": 1,
+          "leaderGap": 321.2402,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 4.5972,
+          "seconds": 47.6996,
+          "windows": 9,
+          "longestAlone": 5.1329,
+          "longestQuiet": 7.6662,
+          "secondsPerWindow": 5.3,
+          "meanDuration": 0.1426,
+          "meanRelativeSpeed": 3.1445,
+          "passes": 4,
+          "leaderGap": 0,
+          "recovery": 0
+        }
+      ]
+    },
+    {
+      "seed": 469352875,
+      "difficulty": "challenge",
+      "strategy": "sprint",
+      "chase": true,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 1,
+        "time": 159.2255,
+        "distance": 8000,
+        "knockdowns": 0,
+        "nearMisses": 0,
+        "maxStars": 3,
+        "retirements": [],
+        "hits": 0,
+        "crashes": 0,
+        "maxSpeed": 69.9523
+      },
+      "bestRank": 1,
+      "maxLead": 46.279,
+      "maxDeficit": 36.4029,
+      "behindWinner": 0,
+      "peakPolice": 3,
+      "peakTraffic": 6,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "heat": 20,
+        "pickup": 9,
+        "stars": 3,
+        "chase": 3,
+        "land": 1,
+        "sprint": 1,
+        "boost": 1,
+        "finish": 1
+      },
+      "items": [
+        "chain",
+        "bat",
+        "baton"
+      ],
+      "longestTarget": 14.7,
+      "sections": [
+        {
+          "meanNearby": 11.6263,
+          "seconds": 50.9333,
+          "windows": 6,
+          "longestAlone": 0,
+          "longestQuiet": 19.9333,
+          "secondsPerWindow": 8.4889,
+          "meanDuration": 1.45,
+          "meanRelativeSpeed": 1.6865,
+          "passes": 12,
+          "leaderGap": 0.454,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 2.5485,
+          "seconds": 62.5,
+          "windows": 0,
+          "longestAlone": 0,
+          "longestQuiet": 62.5,
+          "secondsPerWindow": null,
+          "meanDuration": 0,
+          "meanRelativeSpeed": 0,
+          "passes": 1,
+          "leaderGap": -11.9604,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 0.9543,
+          "seconds": 45.7922,
+          "windows": 0,
+          "longestAlone": 2.0922,
+          "longestQuiet": 45.7922,
+          "secondsPerWindow": null,
+          "meanDuration": 0,
+          "meanRelativeSpeed": 0,
+          "passes": 0,
+          "leaderGap": -45.8809,
+          "recovery": 0
+        }
+      ]
+    },
+    {
+      "seed": 4219,
+      "difficulty": "challenge",
+      "strategy": "sprint",
+      "chase": true,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 1,
+        "time": 159.9663,
+        "distance": 8000,
+        "knockdowns": 0,
+        "nearMisses": 0,
+        "maxStars": 3,
+        "retirements": [],
+        "hits": 0,
+        "crashes": 0,
+        "maxSpeed": 69.9522
+      },
+      "bestRank": 1,
+      "maxLead": 42.8305,
+      "maxDeficit": 40.754,
+      "behindWinner": 0,
+      "peakPolice": 3,
+      "peakTraffic": 6,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "heat": 20,
+        "pickup": 11,
+        "warning": 2,
+        "hit": 2,
+        "contact": 1,
+        "stars": 3,
+        "chase": 3,
+        "land": 1,
+        "sprint": 1,
+        "boost": 1,
+        "finish": 1
+      },
+      "items": [
+        "chain",
+        "baton",
+        "bat"
+      ],
+      "longestTarget": 6.8667,
+      "sections": [
+        {
+          "meanNearby": 12.4647,
+          "seconds": 51.6833,
+          "windows": 12,
+          "longestAlone": 0,
+          "longestQuiet": 9.8333,
+          "secondsPerWindow": 4.3069,
+          "meanDuration": 1.8639,
+          "meanRelativeSpeed": 1.4077,
+          "passes": 14,
+          "leaderGap": 32.1907,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 4.4416,
+          "seconds": 62.5,
+          "windows": 2,
+          "longestAlone": 0,
+          "longestQuiet": 36.3667,
+          "secondsPerWindow": 31.25,
+          "meanDuration": 1.55,
+          "meanRelativeSpeed": 1.7856,
+          "passes": 2,
+          "leaderGap": -11.4502,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 2.585,
+          "seconds": 45.783,
+          "windows": 0,
+          "longestAlone": 0,
+          "longestQuiet": 45.783,
+          "secondsPerWindow": null,
+          "meanDuration": 0,
+          "meanRelativeSpeed": 0,
+          "passes": 0,
+          "leaderGap": -39.8484,
+          "recovery": 0
+        }
+      ]
+    },
+    {
+      "seed": 469352875,
+      "difficulty": "challenge",
+      "strategy": "recover",
+      "chase": true,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 10,
+        "time": 175.1647,
+        "distance": 8000,
+        "knockdowns": 1,
+        "nearMisses": 0,
+        "maxStars": 1,
+        "retirements": [],
+        "hits": 23,
+        "crashes": 1,
+        "maxSpeed": 71
+      },
+      "bestRank": 8,
+      "maxLead": 0,
+      "maxDeficit": 734.3331,
+      "behindWinner": 12.6615,
+      "peakPolice": 1,
+      "peakTraffic": 7,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "action": 24,
+        "hit": 23,
+        "miss": 1,
+        "warning": 1,
+        "contact": 2,
+        "heat": 4,
+        "crash": 1,
+        "rise": 1,
+        "run": 1,
+        "mount": 1,
+        "recover": 1,
+        "pickup": 4,
+        "land": 1,
+        "knockdown": 1,
+        "sprint": 1,
+        "boost": 1,
+        "stars": 1,
+        "chase": 1,
+        "finish": 1
+      },
+      "items": [
+        "bat",
+        "chain",
+        "baton"
+      ],
+      "longestTarget": 1.0833,
+      "sections": [
+        {
+          "meanNearby": 8.7925,
+          "seconds": 56.4667,
+          "windows": 10,
+          "longestAlone": 13.8167,
+          "longestQuiet": 19.9833,
+          "secondsPerWindow": 5.6467,
+          "meanDuration": 0.1717,
+          "meanRelativeSpeed": 3.0582,
+          "passes": 10,
+          "leaderGap": 457.5275,
+          "recovery": 3.5333
+        },
+        {
+          "meanNearby": 1.8654,
+          "seconds": 67.4667,
+          "windows": 4,
+          "longestAlone": 0,
+          "longestQuiet": 42.8833,
+          "secondsPerWindow": 16.8667,
+          "meanDuration": 0.2375,
+          "meanRelativeSpeed": 2.5314,
+          "passes": 4,
+          "leaderGap": 624.7683,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 2.3128,
+          "seconds": 47.698,
+          "windows": 3,
+          "longestAlone": 5.0313,
+          "longestQuiet": 29.4333,
+          "secondsPerWindow": 15.8993,
+          "meanDuration": 0.4944,
+          "meanRelativeSpeed": 2.6635,
+          "passes": 4,
+          "leaderGap": 0,
+          "recovery": 0
+        }
+      ]
+    },
+    {
+      "seed": 4219,
+      "difficulty": "challenge",
+      "strategy": "recover",
+      "chase": true,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 10,
+        "time": 175.6767,
+        "distance": 8000,
+        "knockdowns": 3,
+        "nearMisses": 0,
+        "maxStars": 1,
+        "retirements": [],
+        "hits": 30,
+        "crashes": 1,
+        "maxSpeed": 71
+      },
+      "bestRank": 7,
+      "maxLead": 0,
+      "maxDeficit": 732.9587,
+      "behindWinner": 13.0907,
+      "peakPolice": 1,
+      "peakTraffic": 5,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "action": 32,
+        "hit": 30,
+        "miss": 2,
+        "knockdown": 3,
+        "heat": 5,
+        "contact": 2,
+        "stars": 2,
+        "crash": 1,
+        "rise": 1,
+        "run": 1,
+        "mount": 1,
+        "recover": 1,
+        "chase": 1,
+        "escape": 1,
+        "land": 1,
+        "sprint": 1,
+        "pickup": 1,
+        "boost": 1,
+        "skid": 1,
+        "finish": 1
+      },
+      "items": [
+        "chain"
+      ],
+      "longestTarget": 0.3667,
+      "sections": [
+        {
+          "meanNearby": 9.9354,
+          "seconds": 56.5333,
+          "windows": 16,
+          "longestAlone": 0,
+          "longestQuiet": 9.8333,
+          "secondsPerWindow": 3.5333,
+          "meanDuration": 0.1375,
+          "meanRelativeSpeed": 2.2572,
+          "passes": 10,
+          "leaderGap": 454.1301,
+          "recovery": 3.5333
+        },
+        {
+          "meanNearby": 2.875,
+          "seconds": 67.45,
+          "windows": 3,
+          "longestAlone": 0,
+          "longestQuiet": 49.1667,
+          "secondsPerWindow": 22.4833,
+          "meanDuration": 0.1667,
+          "meanRelativeSpeed": 5.6985,
+          "passes": 4,
+          "leaderGap": 618.8055,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 3.3098,
+          "seconds": 48.16,
+          "windows": 3,
+          "longestAlone": 1.7267,
+          "longestQuiet": 28.0667,
+          "secondsPerWindow": 16.0533,
+          "meanDuration": 0.2444,
+          "meanRelativeSpeed": 4.3667,
+          "passes": 5,
+          "leaderGap": 0,
+          "recovery": 0
+        }
+      ]
+    },
+    {
+      "seed": 469352875,
+      "difficulty": "challenge",
+      "strategy": "cruise",
+      "chase": false,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 9,
+        "time": 170.0289,
+        "distance": 8000,
+        "knockdowns": 0,
+        "nearMisses": 0,
+        "maxStars": 0,
+        "retirements": [],
+        "hits": 0,
+        "crashes": 0,
+        "maxSpeed": 69.7484
+      },
+      "bestRank": 7,
+      "maxLead": 0,
+      "maxDeficit": 535.0613,
+      "behindWinner": 9.5536,
+      "peakPolice": 0,
+      "peakTraffic": 6,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "warning": 1,
+        "pickup": 8,
+        "land": 1,
+        "sprint": 1,
+        "boost": 1,
+        "heat": 2,
+        "finish": 1
+      },
+      "items": [
+        "chain",
+        "bat",
+        "baton"
+      ],
+      "longestTarget": 2.1333,
+      "sections": [
+        {
+          "meanNearby": 11.922,
+          "seconds": 54.0333,
+          "windows": 10,
+          "longestAlone": 0,
+          "longestQuiet": 20.45,
+          "secondsPerWindow": 5.4033,
+          "meanDuration": 1.1183,
+          "meanRelativeSpeed": 1.8582,
+          "passes": 8,
+          "leaderGap": 181.8562,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 2.9667,
+          "seconds": 67.4667,
+          "windows": 7,
+          "longestAlone": 0,
+          "longestQuiet": 17.6833,
+          "secondsPerWindow": 9.6381,
+          "meanDuration": 1.3214,
+          "meanRelativeSpeed": 1.5899,
+          "passes": 4,
+          "leaderGap": 400.6485,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 1.5399,
+          "seconds": 48.5289,
+          "windows": 2,
+          "longestAlone": 0,
+          "longestQuiet": 20.6333,
+          "secondsPerWindow": 24.2645,
+          "meanDuration": 0.4833,
+          "meanRelativeSpeed": 4.4719,
+          "passes": 1,
+          "leaderGap": 0,
+          "recovery": 0
+        }
+      ]
+    },
+    {
+      "seed": 4219,
+      "difficulty": "challenge",
+      "strategy": "cruise",
+      "chase": false,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 9,
+        "time": 170.2748,
+        "distance": 8000,
+        "knockdowns": 0,
+        "nearMisses": 0,
+        "maxStars": 0,
+        "retirements": [],
+        "hits": 0,
+        "crashes": 0,
+        "maxSpeed": 69.7489
+      },
+      "bestRank": 9,
+      "maxLead": 0,
+      "maxDeficit": 551.7515,
+      "behindWinner": 9.9286,
+      "peakPolice": 0,
+      "peakTraffic": 7,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "contact": 2,
+        "warning": 2,
+        "hit": 2,
+        "pickup": 7,
+        "land": 1,
+        "sprint": 1,
+        "boost": 1,
+        "heat": 2,
+        "finish": 1
+      },
+      "items": [
+        "baton",
+        "bat",
+        "chain"
+      ],
+      "longestTarget": 4.7167,
+      "sections": [
+        {
+          "meanNearby": 12.1675,
+          "seconds": 54.2333,
+          "windows": 7,
+          "longestAlone": 0,
+          "longestQuiet": 14.8833,
+          "secondsPerWindow": 7.7476,
+          "meanDuration": 1.2405,
+          "meanRelativeSpeed": 1.6247,
+          "passes": 9,
+          "leaderGap": 189.7342,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 3.1132,
+          "seconds": 67.45,
+          "windows": 2,
+          "longestAlone": 0,
+          "longestQuiet": 28.7667,
+          "secondsPerWindow": 33.725,
+          "meanDuration": 2.575,
+          "meanRelativeSpeed": 0.9629,
+          "passes": 2,
+          "leaderGap": 414.3732,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 1.2933,
+          "seconds": 48.5914,
+          "windows": 1,
+          "longestAlone": 3.3833,
+          "longestQuiet": 42.6,
+          "secondsPerWindow": 48.5914,
+          "meanDuration": 3.35,
+          "meanRelativeSpeed": 1.0526,
+          "passes": 1,
+          "leaderGap": 0,
+          "recovery": 0
+        }
+      ]
+    },
+    {
+      "seed": 469352875,
+      "difficulty": "challenge",
+      "strategy": "duel",
+      "chase": false,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 7,
+        "time": 169.253,
+        "distance": 8000,
+        "knockdowns": 5,
+        "nearMisses": 0,
+        "maxStars": 2,
+        "retirements": [],
+        "hits": 32,
+        "crashes": 0,
+        "maxSpeed": 71
+      },
+      "bestRank": 6,
+      "maxLead": 0,
+      "maxDeficit": 535.2018,
+      "behindWinner": 8.7691,
+      "peakPolice": 2,
+      "peakTraffic": 6,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "action": 32,
+        "hit": 32,
+        "contact": 1,
+        "warning": 1,
+        "knockdown": 5,
+        "heat": 7,
+        "pickup": 8,
+        "stars": 2,
+        "chase": 2,
+        "land": 1,
+        "sprint": 1,
+        "boost": 1,
+        "finish": 1
+      },
+      "items": [
+        "chain",
+        "bat",
+        "baton"
+      ],
+      "longestTarget": 0.9167,
+      "sections": [
+        {
+          "meanNearby": 11.4713,
+          "seconds": 54.0667,
+          "windows": 10,
+          "longestAlone": 0,
+          "longestQuiet": 25.0333,
+          "secondsPerWindow": 5.4067,
+          "meanDuration": 0.46,
+          "meanRelativeSpeed": 1.6836,
+          "passes": 10,
+          "leaderGap": 183.138,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 0.7287,
+          "seconds": 67.45,
+          "windows": 2,
+          "longestAlone": 25.35,
+          "longestQuiet": 47.5833,
+          "secondsPerWindow": 33.725,
+          "meanDuration": 0.2083,
+          "meanRelativeSpeed": 2.6929,
+          "passes": 1,
+          "leaderGap": 401.2031,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 0.6375,
+          "seconds": 47.7364,
+          "windows": 2,
+          "longestAlone": 10.9333,
+          "longestQuiet": 23.2,
+          "secondsPerWindow": 23.8682,
+          "meanDuration": 0.3167,
+          "meanRelativeSpeed": 1.5585,
+          "passes": 1,
+          "leaderGap": 0,
+          "recovery": 0
+        }
+      ]
+    },
+    {
+      "seed": 4219,
+      "difficulty": "challenge",
+      "strategy": "duel",
+      "chase": false,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 7,
+        "time": 169.1384,
+        "distance": 8000,
+        "knockdowns": 2,
+        "nearMisses": 0,
+        "maxStars": 1,
+        "retirements": [],
+        "hits": 21,
+        "crashes": 0,
+        "maxSpeed": 71
+      },
+      "bestRank": 7,
+      "maxLead": 0,
+      "maxDeficit": 541.0565,
+      "behindWinner": 8.7846,
+      "peakPolice": 1,
+      "peakTraffic": 6,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "action": 22,
+        "hit": 21,
+        "miss": 1,
+        "pickup": 4,
+        "knockdown": 2,
+        "heat": 4,
+        "land": 1,
+        "sprint": 1,
+        "boost": 2,
+        "stars": 1,
+        "chase": 1,
+        "finish": 1
+      },
+      "items": [
+        "baton",
+        "bat"
+      ],
+      "longestTarget": 0.5833,
+      "sections": [
+        {
+          "meanNearby": 11.579,
+          "seconds": 54.0333,
+          "windows": 10,
+          "longestAlone": 0,
+          "longestQuiet": 14.5,
+          "secondsPerWindow": 5.4033,
+          "meanDuration": 0.305,
+          "meanRelativeSpeed": 1.6735,
+          "passes": 9,
+          "leaderGap": 179.9981,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 1.497,
+          "seconds": 67.4667,
+          "windows": 1,
+          "longestAlone": 6.6333,
+          "longestQuiet": 49.4833,
+          "secondsPerWindow": 67.4667,
+          "meanDuration": 0.25,
+          "meanRelativeSpeed": 2.4244,
+          "passes": 1,
+          "leaderGap": 404.2139,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 1.0539,
+          "seconds": 47.6384,
+          "windows": 3,
+          "longestAlone": 2.6833,
+          "longestQuiet": 22.0167,
+          "secondsPerWindow": 15.8795,
+          "meanDuration": 0.1,
+          "meanRelativeSpeed": 10.3902,
+          "passes": 2,
+          "leaderGap": 0,
+          "recovery": 0
+        }
+      ]
+    },
+    {
+      "seed": 469352875,
+      "difficulty": "challenge",
+      "strategy": "sprint",
+      "chase": false,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 1,
+        "time": 159.3295,
+        "distance": 8000,
+        "knockdowns": 0,
+        "nearMisses": 0,
+        "maxStars": 3,
+        "retirements": [],
+        "hits": 0,
+        "crashes": 0,
+        "maxSpeed": 69.9518
+      },
+      "bestRank": 1,
+      "maxLead": 58.7366,
+      "maxDeficit": 36.4029,
+      "behindWinner": 0,
+      "peakPolice": 3,
+      "peakTraffic": 6,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "heat": 20,
+        "pickup": 9,
+        "warning": 1,
+        "stars": 3,
+        "chase": 3,
+        "hit": 1,
+        "land": 1,
+        "sprint": 1,
+        "boost": 1,
+        "finish": 1
+      },
+      "items": [
+        "chain",
+        "bat",
+        "baton"
+      ],
+      "longestTarget": 16.35,
+      "sections": [
+        {
+          "meanNearby": 11.228,
+          "seconds": 51.0333,
+          "windows": 9,
+          "longestAlone": 0,
+          "longestQuiet": 10.7833,
+          "secondsPerWindow": 5.6704,
+          "meanDuration": 0.7833,
+          "meanRelativeSpeed": 2.7839,
+          "passes": 12,
+          "leaderGap": 28.0271,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 1.8667,
+          "seconds": 62.5,
+          "windows": 2,
+          "longestAlone": 0,
+          "longestQuiet": 46.8167,
+          "secondsPerWindow": 31.25,
+          "meanDuration": 3.025,
+          "meanRelativeSpeed": 0.321,
+          "passes": 1,
+          "leaderGap": -6.4512,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 0.8258,
+          "seconds": 45.7961,
+          "windows": 0,
+          "longestAlone": 7.9795,
+          "longestQuiet": 45.7961,
+          "secondsPerWindow": null,
+          "meanDuration": 0,
+          "meanRelativeSpeed": 0,
+          "passes": 0,
+          "leaderGap": -58.5441,
+          "recovery": 0
+        }
+      ]
+    },
+    {
+      "seed": 4219,
+      "difficulty": "challenge",
+      "strategy": "sprint",
+      "chase": false,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 1,
+        "time": 159.5588,
+        "distance": 8000,
+        "knockdowns": 0,
+        "nearMisses": 0,
+        "maxStars": 3,
+        "retirements": [],
+        "hits": 0,
+        "crashes": 0,
+        "maxSpeed": 69.9523
+      },
+      "bestRank": 1,
+      "maxLead": 42.0651,
+      "maxDeficit": 40.7609,
+      "behindWinner": 0,
+      "peakPolice": 3,
+      "peakTraffic": 6,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "heat": 20,
+        "pickup": 10,
+        "stars": 3,
+        "chase": 3,
+        "warning": 1,
+        "hit": 1,
+        "land": 1,
+        "sprint": 1,
+        "boost": 1,
+        "finish": 1
+      },
+      "items": [
+        "chain",
+        "baton",
+        "bat"
+      ],
+      "longestTarget": 10.3333,
+      "sections": [
+        {
+          "meanNearby": 11.1258,
+          "seconds": 51.2667,
+          "windows": 6,
+          "longestAlone": 0,
+          "longestQuiet": 13.7667,
+          "secondsPerWindow": 8.5444,
+          "meanDuration": 1.0417,
+          "meanRelativeSpeed": 2.5288,
+          "passes": 12,
+          "leaderGap": 40.1271,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 2.5424,
+          "seconds": 62.5,
+          "windows": 1,
+          "longestAlone": 0,
+          "longestQuiet": 55.1667,
+          "secondsPerWindow": 62.5,
+          "meanDuration": 1.3167,
+          "meanRelativeSpeed": 2.2448,
+          "passes": 1,
+          "leaderGap": 5.9363,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 1,
+          "seconds": 45.7921,
+          "windows": 2,
+          "longestAlone": 0,
+          "longestQuiet": 26.0921,
+          "secondsPerWindow": 22.8961,
+          "meanDuration": 2.4417,
+          "meanRelativeSpeed": 0.323,
+          "passes": 2,
+          "leaderGap": -39.4225,
+          "recovery": 0
+        }
+      ]
+    },
+    {
+      "seed": 469352875,
+      "difficulty": "challenge",
+      "strategy": "recover",
+      "chase": false,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 14,
+        "time": 175.1823,
+        "distance": 8000,
+        "knockdowns": 1,
+        "nearMisses": 0,
+        "maxStars": 1,
+        "retirements": [],
+        "hits": 23,
+        "crashes": 1,
+        "maxSpeed": 71
+      },
+      "bestRank": 6,
+      "maxLead": 0,
+      "maxDeficit": 833.6056,
+      "behindWinner": 14.6984,
+      "peakPolice": 1,
+      "peakTraffic": 7,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "action": 24,
+        "hit": 23,
+        "contact": 2,
+        "warning": 1,
+        "knockdown": 1,
+        "heat": 4,
+        "crash": 1,
+        "rise": 1,
+        "run": 1,
+        "mount": 1,
+        "recover": 1,
+        "pickup": 4,
+        "miss": 1,
+        "land": 1,
+        "sprint": 1,
+        "boost": 2,
+        "stars": 1,
+        "chase": 1,
+        "finish": 1
+      },
+      "items": [
+        "bat",
+        "chain",
+        "baton"
+      ],
+      "longestTarget": 0.9167,
+      "sections": [
+        {
+          "meanNearby": 8.7265,
+          "seconds": 56.4833,
+          "windows": 11,
+          "longestAlone": 0,
+          "longestQuiet": 16.4333,
+          "secondsPerWindow": 5.1348,
+          "meanDuration": 0.3742,
+          "meanRelativeSpeed": 2.3012,
+          "passes": 12,
+          "leaderGap": 486.6926,
+          "recovery": 3.5333
+        },
+        {
+          "meanNearby": 1.0551,
+          "seconds": 67.45,
+          "windows": 4,
+          "longestAlone": 23.4833,
+          "longestQuiet": 34.75,
+          "secondsPerWindow": 16.8625,
+          "meanDuration": 0.1,
+          "meanRelativeSpeed": 4.8651,
+          "passes": 4,
+          "leaderGap": 705.1101,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 0.4792,
+          "seconds": 47.7157,
+          "windows": 1,
+          "longestAlone": 42.0167,
+          "longestQuiet": 46.7833,
+          "secondsPerWindow": 47.7157,
+          "meanDuration": 0.1167,
+          "meanRelativeSpeed": 5.1201,
+          "passes": 1,
+          "leaderGap": 0,
+          "recovery": 0
+        }
+      ]
+    },
+    {
+      "seed": 4219,
+      "difficulty": "challenge",
+      "strategy": "recover",
+      "chase": false,
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 15,
+        "time": 175.2699,
+        "distance": 8000,
+        "knockdowns": 0,
+        "nearMisses": 0,
+        "maxStars": 0,
+        "retirements": [],
+        "hits": 16,
+        "crashes": 1,
+        "maxSpeed": 71
+      },
+      "bestRank": 8,
+      "maxLead": 0,
+      "maxDeficit": 842.3058,
+      "behindWinner": 14.9215,
+      "peakPolice": 0,
+      "peakTraffic": 7,
+      "counts": {
+        "countdown": 3,
+        "start": 1,
+        "action": 16,
+        "hit": 16,
+        "contact": 1,
+        "heat": 3,
+        "crash": 1,
+        "rise": 1,
+        "run": 1,
+        "mount": 1,
+        "recover": 1,
+        "pickup": 4,
+        "land": 1,
+        "sprint": 1,
+        "boost": 1,
+        "finish": 1
+      },
+      "items": [
+        "bat",
+        "baton",
+        "chain"
+      ],
+      "longestTarget": 0.5833,
+      "sections": [
+        {
+          "meanNearby": 9.4817,
+          "seconds": 56.5333,
+          "windows": 8,
+          "longestAlone": 3.5333,
+          "longestQuiet": 14.5833,
+          "secondsPerWindow": 7.0667,
+          "meanDuration": 0.2812,
+          "meanRelativeSpeed": 2.3246,
+          "passes": 10,
+          "leaderGap": 487.8636,
+          "recovery": 3.5333
+        },
+        {
+          "meanNearby": 0.9743,
+          "seconds": 67.45,
+          "windows": 3,
+          "longestAlone": 29.1667,
+          "longestQuiet": 43.95,
+          "secondsPerWindow": 22.4833,
+          "meanDuration": 0.1833,
+          "meanRelativeSpeed": 4.6445,
+          "passes": 4,
+          "leaderGap": 709.8164,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 0.266,
+          "seconds": 47.7533,
+          "windows": 0,
+          "longestAlone": 42.7667,
+          "longestQuiet": 47.7533,
+          "secondsPerWindow": null,
+          "meanDuration": 0,
+          "meanRelativeSpeed": 0,
+          "passes": 0,
+          "leaderGap": 0,
+          "recovery": 0
+        }
+      ]
+    }
+  ],
+  "chromeInitial": {
+    "races": [
+      {
+        "seed": 1928287697,
+        "version": "2.0",
+        "difficulty": "standard",
+        "result": {
+          "raceId": 1,
+          "reason": "finish",
+          "rank": 9,
+          "time": 175.290265,
+          "distance": 8000,
+          "knockdowns": 1,
+          "nearMisses": 0,
+          "maxStars": 1,
+          "retirements": [],
+          "hits": 28,
+          "crashes": 1,
+          "maxSpeed": 71
+        },
+        "audio": {
+          "short": 1,
+          "peakShort": 5,
+          "sirens": 0,
+          "peakSirens": 1
+        },
+        "draw": {
+          "frames": 10214,
+          "median": 16.7,
+          "p95": 16.7,
+          "slow": 1
+        },
+        "warmup": {
+          "frames": 301,
+          "median": 16.7,
+          "p95": 16.8,
+          "slow": 0
+        },
+        "inputToDrawMs": {
+          "frames": 791,
+          "median": 7.6,
+          "p95": 16.1,
+          "slow": 0
+        },
+        "scenes": {
+          "grid": {
+            "frames": 301,
+            "median": 16.7,
+            "p95": 16.8,
+            "slow": 0
+          },
+          "traffic": {
+            "frames": 2035,
+            "median": 16.7,
+            "p95": 16.7,
+            "slow": 0
+          },
+          "pursuit": {
+            "frames": 140,
+            "median": 16.7,
+            "p95": 16.7,
+            "slow": 0
+          },
+          "recovery": {
+            "frames": 212,
+            "median": 16.7,
+            "p95": 16.8,
+            "slow": 0
+          }
+        },
+        "peak": {
+          "traffic": 5,
+          "police": 1,
+          "stars": 1
+        },
+        "events": {
+          "start": 1,
+          "action": 41,
+          "miss": 13,
+          "hit": 28,
+          "warning": 1,
+          "counter": 1,
+          "contact": 2,
+          "heat": 4,
+          "crash": 1,
+          "rise": 1,
+          "run": 1,
+          "mount": 1,
+          "recover": 1,
+          "pickup": 5,
+          "land": 1,
+          "sprint": 1,
+          "knockdown": 1,
+          "boost": 1,
+          "stars": 1,
+          "chase": 1,
+          "finish": 1
+        },
+        "sections": [
+          {
+            "meanNearby": 9.683746,
+            "seconds": 56.6,
+            "windows": 12,
+            "longestAlone": 7.3,
+            "longestQuiet": 14.766667,
+            "secondsPerWindow": 4.716667,
+            "meanDuration": 0.222222,
+            "meanRelativeSpeed": 3.698829,
+            "passes": 13,
+            "leaderGap": 436.197761,
+            "recovery": 3.533333
+          },
+          {
+            "meanNearby": 3.476273,
+            "seconds": 67.433333,
+            "windows": 9,
+            "longestAlone": 0,
+            "longestQuiet": 23.666667,
+            "secondsPerWindow": 7.492593,
+            "meanDuration": 0.237037,
+            "meanRelativeSpeed": 4.020424,
+            "passes": 7,
+            "leaderGap": 551.238683,
+            "recovery": 0
+          },
+          {
+            "meanNearby": 4.368355,
+            "seconds": 47.723598,
+            "windows": 5,
+            "longestAlone": 0,
+            "longestQuiet": 16.533333,
+            "secondsPerWindow": 9.54472,
+            "meanDuration": 0.24,
+            "meanRelativeSpeed": 1.62987,
+            "passes": 15,
+            "leaderGap": -0.502956,
+            "recovery": 0
+          }
+        ],
+        "render": {
+          "geometries": 385,
+          "textures": 3,
+          "calls": 62,
+          "triangles": 58970,
+          "width": 1280,
+          "height": 720
+        },
+        "dropped": 116.666667,
+        "caps": 2
+      },
+      {
+        "seed": 918410041,
+        "version": "2.0",
+        "difficulty": "standard",
+        "result": {
+          "raceId": 1,
+          "reason": "broken",
+          "rank": null,
+          "time": 60.068267,
+          "distance": 1843.618552,
+          "knockdowns": 0,
+          "nearMisses": 0,
+          "maxStars": 1,
+          "retirements": [
+            {
+              "id": 0,
+              "reason": "broken"
+            }
+          ],
+          "hits": 0,
+          "crashes": 3,
+          "maxSpeed": 47.640075
+        },
+        "audio": {
+          "short": 3,
+          "peakShort": 3,
+          "sirens": 0,
+          "peakSirens": 0
+        },
+        "draw": {
+          "frames": 3305,
+          "median": 16.7,
+          "p95": 16.8,
+          "slow": 0
+        },
+        "warmup": {
+          "frames": 301,
+          "median": 16.7,
+          "p95": 16.7,
+          "slow": 0
+        },
+        "inputToDrawMs": {
+          "frames": 65,
+          "median": 8.5,
+          "p95": 13.1,
+          "slow": 0
+        },
+        "scenes": {
+          "grid": {
+            "frames": 301,
+            "median": 16.7,
+            "p95": 16.7,
+            "slow": 0
+          },
+          "traffic": {
+            "frames": 795,
+            "median": 16.7,
+            "p95": 16.7,
+            "slow": 0
+          },
+          "pursuit": {
+            "frames": 0,
+            "median": null,
+            "p95": null,
+            "slow": 0
+          },
+          "recovery": {
+            "frames": 634,
+            "median": 16.7,
+            "p95": 16.8,
+            "slow": 0
+          }
+        },
+        "peak": {
+          "traffic": 4,
+          "police": 0,
+          "stars": 1
+        },
+        "events": {
+          "start": 1,
+          "contact": 4,
+          "heat": 4,
+          "crash": 3,
+          "rise": 3,
+          "run": 3,
+          "mount": 3,
+          "recover": 3,
+          "stars": 1,
+          "broken": 1
+        },
+        "sections": [
+          {
+            "meanNearby": 7.646891,
+            "seconds": 49.5016,
+            "windows": 4,
+            "longestAlone": 14.216667,
+            "longestQuiet": 14.216667,
+            "secondsPerWindow": 12.3754,
+            "meanDuration": 1.508333,
+            "meanRelativeSpeed": 1.630474,
+            "passes": 9,
+            "leaderGap": 990.592629,
+            "recovery": 10.566667
+          },
+          {
+            "meanNearby": 0,
+            "seconds": 0,
+            "windows": 0,
+            "longestAlone": 0,
+            "longestQuiet": 0,
+            "secondsPerWindow": null,
+            "meanDuration": 0,
+            "meanRelativeSpeed": 0,
+            "passes": 0,
+            "leaderGap": 0,
+            "recovery": 0
+          },
+          {
+            "meanNearby": 0,
+            "seconds": 0,
+            "windows": 0,
+            "longestAlone": 0,
+            "longestQuiet": 0,
+            "secondsPerWindow": null,
+            "meanDuration": 0,
+            "meanRelativeSpeed": 0,
+            "passes": 0,
+            "leaderGap": 0,
+            "recovery": 0
+          }
+        ],
+        "render": {
+          "geometries": 386,
+          "textures": 3,
+          "calls": 43,
+          "triangles": 50052,
+          "width": 1280,
+          "height": 720
+        },
+        "dropped": 183.333333,
+        "caps": 1
+      },
+      {
+        "seed": 4214331400,
+        "version": "2.0",
+        "difficulty": "standard",
+        "result": {
+          "raceId": 1,
+          "reason": "arrested",
+          "rank": null,
+          "time": 117.129315,
+          "distance": 5546.126201,
+          "knockdowns": 0,
+          "nearMisses": 0,
+          "maxStars": 3,
+          "retirements": [
+            {
+              "id": 0,
+              "reason": "arrested"
+            }
+          ],
+          "hits": 0,
+          "crashes": 0,
+          "maxSpeed": 52.003975
+        },
+        "audio": {
+          "short": 1,
+          "peakShort": 2,
+          "sirens": 0,
+          "peakSirens": 2
+        },
+        "draw": {
+          "frames": 6730,
+          "median": 16.7,
+          "p95": 16.7,
+          "slow": 0
+        },
+        "warmup": {
+          "frames": 301,
+          "median": 16.7,
+          "p95": 16.7,
+          "slow": 0
+        },
+        "inputToDrawMs": {
+          "frames": 155,
+          "median": 8.3,
+          "p95": 15.6,
+          "slow": 0
+        },
+        "scenes": {
+          "grid": {
+            "frames": 301,
+            "median": 16.7,
+            "p95": 16.7,
+            "slow": 0
+          },
+          "traffic": {
+            "frames": 1812,
+            "median": 16.7,
+            "p95": 16.8,
+            "slow": 0
+          },
+          "pursuit": {
+            "frames": 4515,
+            "median": 16.7,
+            "p95": 16.7,
+            "slow": 0
+          },
+          "recovery": {
+            "frames": 0,
+            "median": null,
+            "p95": null,
+            "slow": 0
+          }
+        },
+        "peak": {
+          "traffic": 5,
+          "police": 3,
+          "stars": 3
+        },
+        "events": {
+          "start": 1,
+          "contact": 1,
+          "heat": 18,
+          "pickup": 4,
+          "stars": 3,
+          "chase": 3,
+          "land": 1,
+          "arrested": 1
+        },
+        "sections": [
+          {
+            "meanNearby": 10.897486,
+            "seconds": 51.05,
+            "windows": 7,
+            "longestAlone": 0,
+            "longestQuiet": 13.516667,
+            "secondsPerWindow": 7.292857,
+            "meanDuration": 1.309524,
+            "meanRelativeSpeed": 1.877661,
+            "passes": 13,
+            "leaderGap": -7.630967,
+            "recovery": 0
+          },
+          {
+            "meanNearby": 2.318809,
+            "seconds": 66.079315,
+            "windows": 0,
+            "longestAlone": 0.766667,
+            "longestQuiet": 66.079315,
+            "secondsPerWindow": null,
+            "meanDuration": 0,
+            "meanRelativeSpeed": 0,
+            "passes": 0,
+            "leaderGap": 203.854497,
+            "recovery": 0
+          },
+          {
+            "meanNearby": 0,
+            "seconds": 0,
+            "windows": 0,
+            "longestAlone": 0,
+            "longestQuiet": 0,
+            "secondsPerWindow": null,
+            "meanDuration": 0,
+            "meanRelativeSpeed": 0,
+            "passes": 0,
+            "leaderGap": 0,
+            "recovery": 0
+          }
+        ],
+        "render": {
+          "geometries": 367,
+          "textures": 4,
+          "calls": 98,
+          "triangles": 73725,
+          "width": 1280,
+          "height": 720
+        },
+        "dropped": 0,
+        "caps": 0
+      }
+    ],
+    "restarts": [
+      {
+        "id": 2,
+        "render": {
+          "geometries": 383,
+          "textures": 3,
+          "calls": 156,
+          "triangles": 92576,
+          "width": 1280,
+          "height": 720
+        }
+      },
+      {
+        "id": 3,
+        "render": {
+          "geometries": 149,
+          "textures": 3,
+          "calls": 156,
+          "triangles": 92576,
+          "width": 1280,
+          "height": 720
+        }
+      },
+      {
+        "id": 4,
+        "render": {
+          "geometries": 149,
+          "textures": 3,
+          "calls": 156,
+          "triangles": 92576,
+          "width": 1280,
+          "height": 720
+        }
+      }
+    ],
+    "milestones": [
+      {
+        "s": 120.62363,
+        "t": 5.55,
+        "rank": 14,
+        "hits": 0,
+        "crashes": 0,
+        "render": {
+          "geometries": 155,
+          "textures": 3,
+          "calls": 166,
+          "triangles": 97782,
+          "width": 1280,
+          "height": 720
+        }
+      },
+      {
+        "s": 1550.099509,
+        "t": 42.233333,
+        "rank": 21,
+        "hits": 8,
+        "crashes": 1,
+        "render": {
+          "geometries": 369,
+          "textures": 3,
+          "calls": 64,
+          "triangles": 58756,
+          "width": 1280,
+          "height": 720
+        }
+      },
+      {
+        "s": 3431.119519,
+        "t": 81.883333,
+        "rank": 15,
+        "hits": 14,
+        "crashes": 1,
+        "render": {
+          "geometries": 385,
+          "textures": 3,
+          "calls": 54,
+          "triangles": 57394,
+          "width": 1280,
+          "height": 720
+        }
+      },
+      {
+        "s": 5075.814176,
+        "t": 116.533333,
+        "rank": 12,
+        "hits": 18,
+        "crashes": 1,
+        "render": {
+          "geometries": 384,
+          "textures": 3,
+          "calls": 50,
+          "triangles": 52254,
+          "width": 1280,
+          "height": 720
+        }
+      },
+      {
+        "s": 6621.923371,
+        "t": 149.116667,
+        "rank": 12,
+        "hits": 27,
+        "crashes": 1,
+        "render": {
+          "geometries": 384,
+          "textures": 3,
+          "calls": 89,
+          "triangles": 69322,
+          "width": 1280,
+          "height": 720
+        }
+      },
+      {
+        "s": 7872.622693,
+        "t": 172.85,
+        "rank": 9,
+        "hits": 28,
+        "crashes": 1,
+        "render": {
+          "geometries": 385,
+          "textures": 3,
+          "calls": 62,
+          "triangles": 58778,
+          "width": 1280,
+          "height": 720
+        }
+      }
+    ],
+    "kicks": [
+      203,
+      223,
+      243,
+      263,
+      283,
+      303,
+      323
+    ]
+  },
+  "chromeFinal": {
+    "races": [
+      {
+        "seed": 1582978092,
+        "version": "2.0",
+        "difficulty": "standard",
+        "result": {
+          "raceId": 1,
+          "reason": "finish",
+          "rank": 8,
+          "time": 175.145783,
+          "distance": 8000,
+          "knockdowns": 5,
+          "nearMisses": 0,
+          "maxStars": 2,
+          "retirements": [],
+          "hits": 38,
+          "crashes": 1,
+          "maxSpeed": 71
+        },
+        "audio": {
+          "short": 1,
+          "peakShort": 4,
+          "sirens": 0,
+          "peakSirens": 2
+        },
+        "draw": {
+          "frames": 10208,
+          "median": 16.7,
+          "p95": 16.7,
+          "slow": 0
+        },
+        "warmup": {
+          "frames": 301,
+          "median": 16.7,
+          "p95": 16.7,
+          "slow": 0
+        },
+        "inputToDrawMs": {
+          "frames": 774,
+          "median": 8,
+          "p95": 16.1,
+          "slow": 0
+        },
+        "scenes": {
+          "grid": {
+            "frames": 301,
+            "median": 16.7,
+            "p95": 16.7,
+            "slow": 0
+          },
+          "traffic": {
+            "frames": 2302,
+            "median": 16.7,
+            "p95": 16.7,
+            "slow": 0
+          },
+          "pursuit": {
+            "frames": 2958,
+            "median": 16.7,
+            "p95": 16.7,
+            "slow": 0
+          },
+          "threeStars": {
+            "frames": 0,
+            "median": null,
+            "p95": null,
+            "slow": 0
+          },
+          "action": {
+            "frames": 789,
+            "median": 16.7,
+            "p95": 16.7,
+            "slow": 0
+          },
+          "recovery": {
+            "frames": 212,
+            "median": 16.7,
+            "p95": 16.7,
+            "slow": 0
+          }
+        },
+        "peak": {
+          "traffic": 5,
+          "police": 2,
+          "stars": 2
+        },
+        "events": {
+          "start": 1,
+          "action": 48,
+          "miss": 10,
+          "hit": 38,
+          "pickup": 5,
+          "knockdown": 5,
+          "heat": 8,
+          "contact": 1,
+          "crash": 1,
+          "rise": 1,
+          "run": 1,
+          "mount": 1,
+          "recover": 1,
+          "land": 1,
+          "stars": 2,
+          "chase": 2,
+          "sprint": 1,
+          "boost": 2,
+          "finish": 1
+        },
+        "sections": [
+          {
+            "meanNearby": 9.466962,
+            "seconds": 56.5,
+            "windows": 10,
+            "longestAlone": 0.666667,
+            "longestQuiet": 10.3,
+            "secondsPerWindow": 5.65,
+            "meanDuration": 0.353333,
+            "meanRelativeSpeed": 4.323694,
+            "passes": 14,
+            "leaderGap": 430.848497,
+            "recovery": 3.533333
+          },
+          {
+            "meanNearby": 4.194513,
+            "seconds": 67.433333,
+            "windows": 9,
+            "longestAlone": 0,
+            "longestQuiet": 12.45,
+            "secondsPerWindow": 7.492593,
+            "meanDuration": 0.203704,
+            "meanRelativeSpeed": 3.616728,
+            "passes": 7,
+            "leaderGap": 570.188198,
+            "recovery": 0
+          },
+          {
+            "meanNearby": 3.439922,
+            "seconds": 47.679116,
+            "windows": 7,
+            "longestAlone": 0,
+            "longestQuiet": 16.916667,
+            "secondsPerWindow": 6.811302,
+            "meanDuration": 0.235714,
+            "meanRelativeSpeed": 4.711467,
+            "passes": 4,
+            "leaderGap": 0,
+            "recovery": 0
+          }
+        ],
+        "render": {
+          "geometries": 427,
+          "textures": 3,
+          "calls": 61,
+          "triangles": 57870,
+          "width": 1280,
+          "height": 720
+        },
+        "dropped": 66.666667,
+        "caps": 1
+      },
+      {
+        "seed": 2067124527,
+        "version": "2.0",
+        "difficulty": "standard",
+        "result": {
+          "raceId": 1,
+          "reason": "broken",
+          "rank": null,
+          "time": 57.756617,
+          "distance": 1735.75441,
+          "knockdowns": 0,
+          "nearMisses": 0,
+          "maxStars": 1,
+          "retirements": [
+            {
+              "id": 0,
+              "reason": "broken"
+            }
+          ],
+          "hits": 0,
+          "crashes": 3,
+          "maxSpeed": 47.627319
+        },
+        "audio": {
+          "short": 3,
+          "peakShort": 5,
+          "sirens": 0,
+          "peakSirens": 0
+        },
+        "draw": {
+          "frames": 3167,
+          "median": 16.7,
+          "p95": 16.8,
+          "slow": 0
+        },
+        "warmup": {
+          "frames": 301,
+          "median": 16.7,
+          "p95": 16.7,
+          "slow": 0
+        },
+        "inputToDrawMs": {
+          "frames": 58,
+          "median": 9.1,
+          "p95": 12.7,
+          "slow": 0
+        },
+        "scenes": {
+          "grid": {
+            "frames": 301,
+            "median": 16.7,
+            "p95": 16.7,
+            "slow": 0
+          },
+          "traffic": {
+            "frames": 1044,
+            "median": 16.7,
+            "p95": 16.8,
+            "slow": 0
+          },
+          "pursuit": {
+            "frames": 0,
+            "median": null,
+            "p95": null,
+            "slow": 0
+          },
+          "threeStars": {
+            "frames": 0,
+            "median": null,
+            "p95": null,
+            "slow": 0
+          },
+          "action": {
+            "frames": 0,
+            "median": null,
+            "p95": null,
+            "slow": 0
+          },
+          "recovery": {
+            "frames": 632,
+            "median": 16.7,
+            "p95": 16.8,
+            "slow": 0
+          }
+        },
+        "peak": {
+          "traffic": 3,
+          "police": 0,
+          "stars": 1
+        },
+        "events": {
+          "start": 1,
+          "contact": 4,
+          "heat": 4,
+          "crash": 3,
+          "rise": 3,
+          "run": 3,
+          "mount": 3,
+          "recover": 3,
+          "stars": 1,
+          "broken": 1
+        },
+        "sections": [
+          {
+            "meanNearby": 7.906444,
+            "seconds": 47.23995,
+            "windows": 4,
+            "longestAlone": 13.766667,
+            "longestQuiet": 13.766667,
+            "secondsPerWindow": 11.809988,
+            "meanDuration": 0.541667,
+            "meanRelativeSpeed": 5.048299,
+            "passes": 8,
+            "leaderGap": 984.729262,
+            "recovery": 10.516667
+          },
+          {
+            "meanNearby": 0,
+            "seconds": 0,
+            "windows": 0,
+            "longestAlone": 0,
+            "longestQuiet": 0,
+            "secondsPerWindow": null,
+            "meanDuration": 0,
+            "meanRelativeSpeed": 0,
+            "passes": 0,
+            "leaderGap": 0,
+            "recovery": 0
+          },
+          {
+            "meanNearby": 0,
+            "seconds": 0,
+            "windows": 0,
+            "longestAlone": 0,
+            "longestQuiet": 0,
+            "secondsPerWindow": null,
+            "meanDuration": 0,
+            "meanRelativeSpeed": 0,
+            "passes": 0,
+            "leaderGap": 0,
+            "recovery": 0
+          }
+        ],
+        "render": {
+          "geometries": 385,
+          "textures": 3,
+          "calls": 38,
+          "triangles": 44630,
+          "width": 1280,
+          "height": 720
+        },
+        "dropped": 0,
+        "caps": 0
+      },
+      {
+        "seed": 3951104283,
+        "version": "2.0",
+        "difficulty": "standard",
+        "result": {
+          "raceId": 1,
+          "reason": "arrested",
+          "rank": null,
+          "time": 119.26122,
+          "distance": 5631.206976,
+          "knockdowns": 0,
+          "nearMisses": 0,
+          "maxStars": 3,
+          "retirements": [
+            {
+              "id": 0,
+              "reason": "arrested"
+            }
+          ],
+          "hits": 0,
+          "crashes": 0,
+          "maxSpeed": 52.003998
+        },
+        "audio": {
+          "short": 1,
+          "peakShort": 2,
+          "sirens": 0,
+          "peakSirens": 2
+        },
+        "draw": {
+          "frames": 6858,
+          "median": 16.7,
+          "p95": 16.8,
+          "slow": 0
+        },
+        "warmup": {
+          "frames": 301,
+          "median": 16.7,
+          "p95": 16.8,
+          "slow": 0
+        },
+        "inputToDrawMs": {
+          "frames": 153,
+          "median": 8.5,
+          "p95": 10.9,
+          "slow": 0
+        },
+        "scenes": {
+          "grid": {
+            "frames": 301,
+            "median": 16.7,
+            "p95": 16.8,
+            "slow": 0
+          },
+          "traffic": {
+            "frames": 1598,
+            "median": 16.7,
+            "p95": 16.8,
+            "slow": 0
+          },
+          "pursuit": {
+            "frames": 4773,
+            "median": 16.7,
+            "p95": 16.8,
+            "slow": 0
+          },
+          "threeStars": {
+            "frames": 1472,
+            "median": 16.7,
+            "p95": 16.8,
+            "slow": 0
+          },
+          "action": {
+            "frames": 0,
+            "median": null,
+            "p95": null,
+            "slow": 0
+          },
+          "recovery": {
+            "frames": 0,
+            "median": null,
+            "p95": null,
+            "slow": 0
+          }
+        },
+        "peak": {
+          "traffic": 5,
+          "police": 3,
+          "stars": 3
+        },
+        "events": {
+          "start": 1,
+          "heat": 19,
+          "pickup": 6,
+          "stars": 3,
+          "chase": 3,
+          "land": 1,
+          "arrested": 1
+        },
+        "sections": [
+          {
+            "meanNearby": 10.645288,
+            "seconds": 50.933333,
+            "windows": 10,
+            "longestAlone": 0,
+            "longestQuiet": 12.533333,
+            "secondsPerWindow": 5.093333,
+            "meanDuration": 1.12,
+            "meanRelativeSpeed": 2.107287,
+            "passes": 13,
+            "leaderGap": -8.179858,
+            "recovery": 0
+          },
+          {
+            "meanNearby": 2.395268,
+            "seconds": 62.7,
+            "windows": 0,
+            "longestAlone": 0,
+            "longestQuiet": 62.7,
+            "secondsPerWindow": null,
+            "meanDuration": 0,
+            "meanRelativeSpeed": 0,
+            "passes": 0,
+            "leaderGap": -26.260582,
+            "recovery": 0
+          },
+          {
+            "meanNearby": 1.827268,
+            "seconds": 5.627886,
+            "windows": 1,
+            "longestAlone": 0.766667,
+            "longestQuiet": 5.183333,
+            "secondsPerWindow": 5.627886,
+            "meanDuration": 0.066667,
+            "meanRelativeSpeed": 49.637937,
+            "passes": 0,
+            "leaderGap": 228.669459,
+            "recovery": 0
+          }
+        ],
+        "render": {
+          "geometries": 376,
+          "textures": 4,
+          "calls": 96,
+          "triangles": 69075,
+          "width": 1280,
+          "height": 720
+        },
+        "dropped": 0,
+        "caps": 0
+      }
+    ],
+    "restarts": [
+      {
+        "id": 2,
+        "render": {
+          "geometries": 402,
+          "textures": 3,
+          "calls": 156,
+          "triangles": 92576,
+          "width": 1280,
+          "height": 720
+        }
+      },
+      {
+        "id": 3,
+        "render": {
+          "geometries": 149,
+          "textures": 3,
+          "calls": 156,
+          "triangles": 92576,
+          "width": 1280,
+          "height": 720
+        }
+      },
+      {
+        "id": 4,
+        "render": {
+          "geometries": 149,
+          "textures": 3,
+          "calls": 156,
+          "triangles": 92576,
+          "width": 1280,
+          "height": 720
+        }
+      }
+    ],
+    "milestones": [
+      {
+        "s": 120.62363,
+        "t": 5.55,
+        "rank": 14,
+        "hits": 0,
+        "crashes": 0,
+        "render": {
+          "geometries": 155,
+          "textures": 3,
+          "calls": 166,
+          "triangles": 97782,
+          "width": 1280,
+          "height": 720
+        }
+      },
+      {
+        "s": 1550.859208,
+        "t": 42.15,
+        "rank": 21,
+        "hits": 10,
+        "crashes": 1,
+        "render": {
+          "geometries": 387,
+          "textures": 3,
+          "calls": 66,
+          "triangles": 59670,
+          "width": 1280,
+          "height": 720
+        }
+      },
+      {
+        "s": 3431.304646,
+        "t": 81.783333,
+        "rank": 15,
+        "hits": 16,
+        "crashes": 1,
+        "render": {
+          "geometries": 385,
+          "textures": 3,
+          "calls": 57,
+          "triangles": 57892,
+          "width": 1280,
+          "height": 720
+        }
+      },
+      {
+        "s": 5076.054669,
+        "t": 116.433333,
+        "rank": 12,
+        "hits": 22,
+        "crashes": 1,
+        "render": {
+          "geometries": 384,
+          "textures": 3,
+          "calls": 69,
+          "triangles": 59802,
+          "width": 1280,
+          "height": 720
+        }
+      },
+      {
+        "s": 6620.720953,
+        "t": 148.983333,
+        "rank": 10,
+        "hits": 35,
+        "crashes": 1,
+        "render": {
+          "geometries": 406,
+          "textures": 3,
+          "calls": 50,
+          "triangles": 55126,
+          "width": 1280,
+          "height": 720
+        }
+      },
+      {
+        "s": 7870.493736,
+        "t": 172.683333,
+        "rank": 8,
+        "hits": 38,
+        "crashes": 1,
+        "render": {
+          "geometries": 408,
+          "textures": 3,
+          "calls": 42,
+          "triangles": 50356,
+          "width": 1280,
+          "height": 720
+        }
+      }
+    ],
+    "kicks": [
+      202,
+      222,
+      242,
+      262,
+      282,
+      302,
+      322
+    ]
+  },
+  "chromeRestart": [
+    {
+      "id": 1,
+      "seed": 2824356310,
+      "geometries": 157,
+      "textures": 3,
+      "short": 1,
+      "sirens": 0,
+      "peakShort": 1,
+      "listeners": 123
+    },
+    {
+      "id": 2,
+      "seed": 379492866,
+      "geometries": 157,
+      "textures": 3,
+      "short": 0,
+      "sirens": 0,
+      "peakShort": 1,
+      "listeners": 123
+    },
+    {
+      "id": 3,
+      "seed": 1440020542,
+      "geometries": 157,
+      "textures": 3,
+      "short": 0,
+      "sirens": 0,
+      "peakShort": 1,
+      "listeners": 123
+    },
+    {
+      "id": 4,
+      "seed": 2549535169,
+      "geometries": 157,
+      "textures": 3,
+      "short": 1,
+      "sirens": 0,
+      "peakShort": 1,
+      "listeners": 123
+    }
+  ],
+  "touchPass": {
+    "seed": 1982549048,
+    "distance": 757.985591,
+    "time": 19.15,
+    "pass": {
+      "raceId": 1,
+      "step": 1328,
+      "type": "nearMiss",
+      "source": 0,
+      "seq": 0,
+      "at": 0.119154,
+      "target": 1001,
+      "side": "left",
+      "value": 8
+    }
+  },
+  "splitCheck": {
+    "before": {
+      "index": {
+        "file": "assets/index-CS1JEVze.js",
+        "sha256": "5a151abaff0428ac04d2681da5fcebf46a20663cb7dea3fa850d39f80c161fa7",
+        "size": 141886
+      },
+      "three": {
+        "file": "assets/three-CLntVh5b.js",
+        "sha256": "3a521027c44f5ae089501af0c47381437f4598722ecee29d90c018a1aace0641",
+        "size": 352395
+      },
+      "three-core": {
+        "file": "assets/three-core-DkHFH_9f.js",
+        "sha256": "70c0898142944ad7726303b6181fd2293eded8831fa2621f431cf546c46cc1c4",
+        "size": 186433
+      }
+    },
+    "after": {
+      "index": {
+        "file": "assets/index-Dzu0JQBH.js",
+        "sha256": "9d817080e53dcf622241409d15373416683975e09db01a614e65fb87e02a98d9",
+        "size": 141889
+      },
+      "three": {
+        "file": "assets/three-CLntVh5b.js",
+        "sha256": "3a521027c44f5ae089501af0c47381437f4598722ecee29d90c018a1aace0641",
+        "size": 352395
+      },
+      "three-core": {
+        "file": "assets/three-core-DkHFH_9f.js",
+        "sha256": "70c0898142944ad7726303b6181fd2293eded8831fa2621f431cf546c46cc1c4",
+        "size": 186433
+      }
+    }
+  },
+  "preview": {
+    "chrome": "159.0.8154.60",
+    "local": [
+      {
+        "file": "/",
+        "size": 712,
+        "transfer": 1012
+      },
+      {
+        "file": "/assets/index-CS1JEVze.js",
+        "size": 57129,
+        "transfer": 57429
+      },
+      {
+        "file": "/assets/three-core-DkHFH_9f.js",
+        "size": 49821,
+        "transfer": 50121
+      },
+      {
+        "file": "/assets/three-CLntVh5b.js",
+        "size": 83719,
+        "transfer": 84019
+      },
+      {
+        "file": "/assets/index-CUASJL_-.css",
+        "size": 5600,
+        "transfer": 5900
+      }
+    ],
+    "first": [
+      {
+        "file": "/",
+        "size": 712,
+        "transfer": 1012
+      },
+      {
+        "file": "/assets/index-CS1JEVze.js",
+        "size": 141886,
+        "transfer": 142186
+      },
+      {
+        "file": "/assets/index-CUASJL_-.css",
+        "size": 19842,
+        "transfer": 20142
+      },
+      {
+        "file": "/assets/three-core-DkHFH_9f.js",
+        "size": 186433,
+        "transfer": 186733
+      },
+      {
+        "file": "/assets/three-CLntVh5b.js",
+        "size": 352395,
+        "transfer": 352695
+      }
+    ],
+    "repeat": [
+      {
+        "file": "/",
+        "size": 712,
+        "transfer": 1012
+      },
+      {
+        "file": "/assets/index-CS1JEVze.js",
+        "size": 141886,
+        "transfer": 0
+      },
+      {
+        "file": "/assets/three-core-DkHFH_9f.js",
+        "size": 186433,
+        "transfer": 0
+      },
+      {
+        "file": "/assets/three-CLntVh5b.js",
+        "size": 352395,
+        "transfer": 0
+      },
+      {
+        "file": "/assets/index-CUASJL_-.css",
+        "size": 19842,
+        "transfer": 0
+      }
+    ],
+    "headers": {
+      "/": "no-store",
+      "/assets/index-CS1JEVze.js": "private, max-age=31536000, immutable",
+      "/assets/index-CUASJL_-.css": "private, max-age=31536000, immutable",
+      "/assets/three-core-DkHFH_9f.js": "private, max-age=31536000, immutable",
+      "/assets/three-CLntVh5b.js": "private, max-age=31536000, immutable"
+    }
+  }
+}
