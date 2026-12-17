@@ -23,7 +23,7 @@ export function createNotice() {
     const p = s.riders[PLAYER]
     const countdown = s.phase === 'countdown'
     const go = s.phase === 'racing' && s.time < 0.7
-    if (remaining <= sprintDistance(s.config.length)) sprintAt ??= s.time
+    if (s.config.mode==='race' && remaining <= sprintDistance(s.config.length)) sprintAt ??= s.time
     if (p.hits > hits && (s.time >= flashUntil || flash === '命中')) {
       flash = '命中'
       flashUntil = s.time + .55

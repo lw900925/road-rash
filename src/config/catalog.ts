@@ -13,7 +13,7 @@ export const tracks:Record<TrackId,{
 export function courseLength(track:TrackId, course:Course) {
   return course==='long' ? tracks[track].length : course==='quick' ? 8000 : 4000
 }
-export function isOriginal({track,course}:Pick<Selection,'track'|'course'>) {
+export function isOriginal({track,course}:{track:TrackId;course?:Course}) {
   return track==='sunset' && course==='quick'
 }
 interface BikeSpec extends BikeGeometry {

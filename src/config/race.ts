@@ -1,16 +1,24 @@
 import { personalityFor, roster } from './roster'
-import type { BikeGeometry, RaceConfig, RiderState, RaceState, InputFrame, Difficulty, Selection, BikeId } from '../core/types'
+import type { BikeGeometry, CircuitConfig, EndlessConfig, RaceConfig, RiderState, RaceState, InputFrame, Difficulty, Selection, BikeId } from '../core/types'
 
 import { bikes, courses, courseLength, DEFAULT_SELECTION, isOriginal, tracks } from './catalog'
 
 export const BIKE:Readonly<BikeGeometry> = bikes.flame
 export function configFor(seed:number, difficulty:Difficulty='standard', chase=true,
-    choice:Readonly<Selection>=DEFAULT_SELECTION):Readonly<RaceConfig> {
+    choice:Readonly<Selection>=DEFAULT_SELECTION):Readonly<CircuitConfig> {
   const {track,course,bike}=choice
   if(!Object.hasOwn(tracks,track)||!Object.hasOwn(courses,course)||!Object.hasOwn(bikes,bike))
     throw new Error('未知的赛道、赛程或机车')
   return Object.freeze({seed,version:'3.0',mode:'race',track,course,bike,length:courseLength(track,course),
     difficulty,chase,transferChance:.5,rivals:roster.length})
+}
+
+export function endlessConfig(seed:number, difficulty:Difficulty='standard',
+    choice:Pick<Selection,'track'|'bike'>=DEFAULT_SELECTION):Readonly<EndlessConfig> {
+  const {track,bike}=choice
+  if(!Object.hasOwn(tracks,track)||!Object.hasOwn(bikes,bike))throw new Error('未知的赛道或机车')
+  return Object.freeze({seed,version:'4.0',mode:'endless',track,bike,length:0,
+    difficulty,chase:true,transferChance:.5,rivals:roster.length})
 }
 
 // 与车手编号绑定，不因难度、玩家选车或随机种子重新洗牌。
@@ -41,6 +49,7 @@ export function rider(id:number, startRank=19, difficulty:Difficulty='standard',
 }
 export function initialRace(raceId:number, config:Readonly<RaceConfig>):RaceState {
   return {raceId,config,phase:'ready',step:0,time:0,countdown:3,traffic:[],heat:0,score:0,
+    ...(config.mode==='endless'?{endless:{distance:0,combo:0,bestCombo:0,multiplier:1,until:0,last:null}}:{}),
     police:[],repairs:[],supplies:[],nitroSupplies:[],duel:{target:null,since:0,until:0,releaseUntil:0},
     pursuit:{stars:0,maxStars:0,arrest:0,speeding:0,unseen:0,direction:null},
     riders:Array.from({length:config.rivals+1},(_,i)=>rider(i,Math.min(config.rivals+1,19),config.difficulty,

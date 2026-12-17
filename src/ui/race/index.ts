@@ -204,6 +204,7 @@ export function createHud(root: HTMLElement, hooks: Hooks) {
         choose(s.config.difficulty)
         const finished = r.reason === 'finish'
         view.classList.toggle('sr-failed', !finished)
+        if(s.config.mode!=='race') return
         selection.restore(s.config)
         set('mode', tracks[s.config.track].name + ' · ' + difficulties[selected] + (finished ? ' · 完赛' : ' · 退赛'))
         set('result-selection', courses[s.config.course] + ' · ' + s.config.length / 1000 + ' KM · ' + bikes[s.config.bike].name)

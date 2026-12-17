@@ -14,9 +14,18 @@ export type TrackId = 'sunset'|'neon'|'highland'|'snow'
 export type Course = 'express'|'quick'|'long'
 export type BikeId = 'flame'|'storm'|'shadow'|'eagle'|'aurora'
 export interface Selection { track:TrackId; course:Course; bike:BikeId }
-export interface RaceConfig extends Selection {
-  version: string; mode:'race'; difficulty:Difficulty; chase:boolean; transferChance:number
-  seed:number; length:number; rivals:number
+export type GameMode = 'race'|'endless'
+interface GameConfig {
+  version:string; difficulty:Difficulty; chase:boolean; transferChance:number
+  seed:number; rivals:number; track:TrackId; bike:BikeId
+}
+export interface CircuitConfig extends GameConfig { mode:'race'; course:Course; length:number }
+/** 无尽没有赛程。0 仅表示没有目标距离，不作为终点或除数。 */
+export interface EndlessConfig extends GameConfig { mode:'endless'; course?:never; length:0 }
+export type RaceConfig = CircuitConfig | EndlessConfig
+export interface EndlessProgress {
+  distance:number; combo:number; bestCombo:number; multiplier:number; until:number
+  last:{kind:'distance'|'nearMiss'|'rider'|'police'; points:number; at:number}|null
 }
 export interface Vec { x:number; y:number; z:number }
 export interface RoadSample {
@@ -32,6 +41,8 @@ export interface Landmark { s:number; zone:string }
 export interface RepairPoint { id:number; s:number; d:number }
 export interface Road {
   length:number; track?:TrackId; course?:Course; firstBendEnd?:number
+  /** 无尽采样器的 length 为 Infinity。仅模拟步更新窗口，绘制采样不推进随机数。 */
+  endless?:boolean; advance?(meters:number):void
   landmarks?:readonly Landmark[]; repairs?:readonly RepairPoint[]
   sample(s:number): RoadSample
 }
@@ -86,12 +97,14 @@ export interface TrafficState extends Pose {
   id:number; kind:'sedan'|'pickup'|'truck'; width:number; length:number; height:number; color:number
 }
 export interface Result {
+  score?:number
   raceId:number; reason:'finish'|'abandon'|Retirement; rank:number|null; time:number; distance:number
   hits:number; crashes:number; maxSpeed:number
   knockdowns:number; nearMisses:number; maxStars:number; bestCombo:number; policeKnockdowns:number
   retirements:ReadonlyArray<{id:number; reason:Retirement}>
 }
 export interface RaceState {
+  endless?:EndlessProgress
   raceId:number; config:Readonly<RaceConfig>; phase:Phase; step:number; time:number; countdown:number
   /** 玩家始终为 riders[0]，其他选手按编号排列，不按名次调整数组顺序 */
   riders:RiderState[]; traffic:TrafficState[]; result:Result|null
