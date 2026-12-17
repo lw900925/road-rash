@@ -81,6 +81,13 @@ export const selectionPanel = `
     </div>
     <div class="sr-route-note" aria-live="polite">
       <strong></strong><span></span><b></b><small></small>
+      <div class="sr-rules">
+        <div>每 100 米 <em>+10</em>　惊险超车 <em>+20</em></div>
+        <div>击倒车手 <em>+50</em>　击倒警摩 <em>+80</em></div>
+        <div>惊险超车或击倒，5 秒内连击</div>
+        <div>每次加 0.25 倍，最高 ×2</div>
+        <div>车辆损坏或被捕时结算</div>
+      </div>
     </div>
     <div class="sr-bike-note" aria-live="polite"><strong></strong><span></span></div>
   </section>`
@@ -146,7 +153,7 @@ export function createSelection(view: HTMLElement, preview: Preview | undefined,
       get('.sr-route-note strong').textContent = road.landmarks
       get('.sr-route-note span').textContent = road.feature
       get('.sr-route-note b').textContent = '推荐机车 · ' + bikes[road.recommend].name
-      get('.sr-route-note small').textContent = endless ? '约每 8 公里一把扳手 · 耐久 +25' :
+      get('.sr-route-note small').textContent = endless ? '约每 8 公里一把扳手 · 最多 +25' :
         course === 'long' ? '两处扳手 · 每次耐久最多 +25' : ''
       get('.sr-bike-note strong').textContent = model.name
       get('.sr-bike-note span').textContent = model.note

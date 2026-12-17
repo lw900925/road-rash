@@ -66,7 +66,7 @@
 }
 .sr-modes [aria-pressed=true] svg { color: #ff9c62; }
 .sr-modes button:hover { color: white; background-color: #fff7e414; }
-.sr-personal-best, .sr-total, .sr-score { display: none; }
+.sr-personal-best, .sr-total, .sr-score, .sr-rules { display: none; }
 [data-game=endless] :is(.sr-courses,.sr-place,.sr-title,.sr-time,.sr-rank,.sr-route) { display: none; }
 [data-game=endless] .sr-personal-best {
   display: flex;
@@ -81,6 +81,15 @@
 }
 .sr-personal-best svg { color: #ffc777; }
 .sr-personal-best b { margin-left: auto; color: #ffc777; }
+[data-game=endless] .sr-rules {
+  display: block;
+  padding-top: .5em;
+  margin-top: .15em;
+  line-height: 1.6;
+  border-top: 1px solid #fff7e455;
+}
+.sr-rules em { color: #ffcb76; }
+.sr-rules div:last-child { font-weight: 600; color: #f2d9c9; }
 
 /* 只替换左上角的竞速信息。连击进度条使用比赛时钟，暂停后原样保留。 */
 [data-game=endless] .sr-score {
