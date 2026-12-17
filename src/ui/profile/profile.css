@@ -1,0 +1,274 @@
+/* 弹窗上沿避开上方的暂停/恢复触点，底部留出系统手势区域。 */
+.rp-panel {
+  --top: calc(max(12px, 2.8vh, env(safe-area-inset-top)) + clamp(40px, 7vh, 46px) + 7px);
+  --bottom: max(10px, env(safe-area-inset-bottom));
+  --left: max(12px, calc(env(safe-area-inset-left) + 8px));
+  --right: max(12px, calc(env(safe-area-inset-right) + 8px));
+  --space: clamp(16px, 3vw, 36px);
+  --accent: #ff5c2e;
+  --ivory: #fff7e4;
+  --soft: #c4bec9;
+  --line: #fff6de30;
+  position: fixed;
+  inset: var(--top) var(--right) var(--bottom) var(--left);
+  margin: auto;
+  width: min(860px, 100% - var(--left) - var(--right));
+  height: min(458px, 100% - var(--top) - var(--bottom));
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #fbeed255;
+  background: linear-gradient(120deg, #2d2433, #16131efc 78%);
+  box-shadow: 0 12px 60px #0d091a99;
+  color: var(--ivory);
+  font: 700 clamp(14px,min(1.65vw,2.75vh),18px)/1.35 Arial,"PingFang SC","Microsoft YaHei",sans-serif;
+  font-variant-numeric: tabular-nums;
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.rp-panel, .rp-panel * { box-sizing: border-box }
+.rp-panel[open] { display: grid; grid-template-rows: auto minmax(0,1fr) }
+.rp-panel::backdrop { background: #110d1c88 }
+.rp-panel button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+  touch-action: manipulation;
+  font: inherit;
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  background: none;
+}
+.rp-panel :is(button,input):focus-visible { outline: 2px solid white; outline-offset: -2px }
+.rp-panel button:active { filter: brightness(1.24) }
+.rp-panel svg {
+  width: 1.25em; height: 1.25em;
+  stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; fill: none;
+}
+.rp-panel header {
+  display: flex;
+  align-items: center;
+  gap: .85em;
+  height: clamp(56px, 11vh, 82px);
+  padding: 0 var(--space);
+  background: linear-gradient(112deg, #542d31aa 0%, #37213033 45%, transparent);
+  border-bottom: 1px solid var(--line);
+}
+.rp-panel h2 {
+  display: flex;
+  align-items: center;
+  gap: .42em;
+  margin: 0;
+  font-size: 1.62em;
+  font-weight: 1000;
+  letter-spacing: .08em;
+  transform: skewX(-10deg);
+  white-space: nowrap;
+}
+.rp-panel h2::before {
+  content: "";
+  width: .9em; height: .85em;
+  background: repeating-linear-gradient(90deg,var(--accent) 0 .21em,transparent .21em .32em);
+}
+.rp-status {
+  margin-left: auto;
+  color: var(--soft);
+  font-size: max(12px,.82em);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  text-align: right;
+  white-space: pre-line;
+}
+.rp-status.rp-warning, .rp-panel nav svg { color: #ffac7a }
+.rp-panel .rp-close { width: 44px; flex: none; margin-right: -9px }
+.rp-close svg { width: 1.55em; height: 1.55em }
+.rp-body { display: grid; grid-template-columns: 25% minmax(0,1fr) }
+.rp-panel nav {
+  padding: var(--space) 0 var(--space) var(--space);
+  display: flex;
+  flex-direction: column;
+  gap: .7em;
+}
+.rp-panel nav button {
+  position: relative;
+  min-height: max(44px, 3.1em);
+  gap: .7em;
+  letter-spacing: .08em;
+  transform: skewX(-9deg);
+  background: #15121e91;
+  border: 1px solid var(--line);
+}
+.rp-panel nav button[aria-pressed=true] {
+  color: #261725;
+  background: var(--ivory);
+  box-shadow: inset .33em 0 var(--accent);
+}
+.rp-panel nav button[aria-pressed=true] svg { color: #c03719 }
+.rp-list {
+  overflow: auto;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #f7845a #171422;
+  padding: 0 var(--space);
+}
+.rp-list:focus-visible { outline: 1px solid var(--line); outline-offset: -2px }
+.rp-settings {
+  height: 100%;
+  display: grid;
+  grid-auto-rows: minmax(46px,25%);
+}
+.rp-settings > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .45em;
+}
+.rp-settings > div + div { border-top: 1px solid var(--line) }
+.rp-settings strong { white-space: nowrap; font-weight: 800 }
+.rp-settings small {
+  display: block;
+  margin-top: .25em;
+  font-size: max(12px,.75em);
+  font-weight: 500;
+  color: var(--soft);
+  white-space: normal;
+}
+.rp-options { display: flex; gap: 4px; transform: skewX(-8deg); margin-right: 4px }
+.rp-options button {
+  min-width: 4.3em;
+  font-size: .95em;
+  background: #0d0c15aa;
+  border: 1px solid #fff7e44a;
+}
+.rp-options button[aria-pressed=true] {
+  background: var(--ivory); color: #281925;
+  box-shadow: inset 0 -.22em var(--accent);
+}
+.rp-panel .rp-toggle {
+  justify-content: flex-end;
+  gap: .64em;
+  width: 6em;
+  color: var(--soft);
+  font-size: .94em;
+}
+.rp-toggle::after {
+  content: "";
+  width: 2.75em;
+  height: 1.5em;
+  border-radius: 1em;
+  background: radial-gradient(circle closest-side at 28% 50%,#fff 70%, transparent 76%),#575268;
+}
+.rp-toggle[aria-checked=true] { color: #ffad7f }
+.rp-toggle[aria-checked=true]::after {
+  background: radial-gradient(circle closest-side at 72% 50%,#fff 70%, transparent 76%),var(--accent);
+}
+.rp-slider {
+  display: flex;
+  align-items: center;
+  gap: .65em;
+  width: 54%;
+}
+.rp-slider input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  height: 42px;
+  cursor: pointer;
+  margin: 0;
+  touch-action: none;
+  appearance: none;
+  background: linear-gradient(to right,var(--accent) 0 var(--fill),#f1e3ff40 var(--fill)) center / 100% 5px no-repeat;
+}
+.rp-slider input::-webkit-slider-thumb {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--ivory);
+  box-shadow: 0 2px 5px #0008;
+}
+.rp-slider b { width: 3.25em; color: #ffad7f; text-align: right; flex: none }
+.rp-records { padding-block: 1.1em }
+.rp-records small { font-size: max(12px,.76em); font-weight: 500; color: var(--soft) }
+.rp-records article + article { margin-top: 1.2em }
+.rp-records h3 {
+  margin: .42em 0 .55em;
+  display: flex;
+  align-items: center;
+  gap: .75em;
+  font-size: 1em;
+  line-height: 1.4;
+  border-left: .25em solid var(--accent);
+  padding-left: .65em;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.rp-records h3 span { font-size: .9em; color: #ffad7f }
+.rp-records h3 small { margin-left: auto }
+.rp-records table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  text-align: center;
+}
+.rp-records :is(td,th) {
+  padding: .6em .1em;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.rp-records th { color: var(--soft); font-size: .83em; background: #09081269 }
+.rp-records tr:first-child td { color: #ffad7f; background: #ff67330e }
+.rp-records p { display: flex; align-items: center; gap: .5em; margin: .58em 0; font-size: .94em }
+.rp-records p b { margin-left: auto; color: #ffad7f }
+.rp-records article > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .38em 1em;
+  padding-bottom: 1em;
+  border-bottom: 1px solid var(--line);
+  font-size: max(12px,.78em);
+  color: var(--soft);
+  font-weight: 500;
+}
+.rp-empty {
+  min-height: 100%; display: grid; gap: .6em;
+  place-content: center; text-align: center;
+}
+.rp-empty strong { font-size: 1.35em; transform: skewX(-8deg) }
+.rp-empty span { font-size: .87em; color: var(--soft); line-height: 1.65 }
+@media (hover:hover) {
+  .rp-panel nav button:hover, .rp-options button:hover { border-color: var(--ivory) }
+  .rp-panel .rp-close:hover { color: #ffad7f }
+}
+@media (max-height: 440px), (max-width: 680px) {
+  .rp-panel { --space: clamp(12px,2.25vw,20px) }
+  .rp-panel header { height: 46px }
+  .rp-panel h2 { font-size: 1.34em }
+  .rp-panel nav { gap: 6px }
+  .rp-panel nav button { min-height: 44px; gap: .45em }
+  .rp-records { padding-block: .45em }
+  .rp-settings small { display: none }
+  .rp-options button { min-width: 3.8em; min-height: 40px }
+}
+@media (max-width: 600px) {
+  .rp-panel { font-size: 13px }
+  .rp-panel nav button { letter-spacing: 0 }
+  .rp-panel nav svg { display: none }
+  .rp-slider { width: 61% }
+  .rp-records h3 { gap: .4em }
+  .rp-records h3 small { font-size: 11px }
+  .rp-records p { flex-wrap: wrap }
+}
+@media (max-width: 420px) {
+  .rp-body { grid-template-columns: minmax(0,1fr); grid-template-rows: auto minmax(0,1fr) }
+  .rp-panel nav { flex-direction: row; padding: var(--space) }
+  .rp-panel nav button { flex: 1 }
+  .rp-settings { height: auto; grid-auto-rows: minmax(54px,auto) }
+  .rp-panel header { gap: .35em; height: 54px }
+  .rp-panel h2 { font-size: 1.15em }
+}
