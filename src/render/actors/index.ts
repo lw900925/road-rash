@@ -122,7 +122,7 @@ export function createActors(scene:Scene,road:Road,light=false){
     const ground=shadow(parent,dimensions.width*1.82,dimensions.length*1.56)
     const foot=shadow(parent,.924,1.387)
     const patrol=r.style==='police'?makePatrol(frame,paint,ground,map):null
-    function update(current:Rider, distance:number,state:Snapshot){
+    function update(current:Rider, distance:number,state:Snapshot,lowFlash:boolean){
       const rec=current.recovery
       const progress=rec?ease(rec.elapsed/Math.max(.001,rec.duration)):0
       const vehicle=rec?.bike??current
@@ -147,15 +147,17 @@ export function createActors(scene:Scene,road:Road,light=false){
         distant.visible=far
         distant.rotation.z=-lean
       }
-      patrol?.(state.time,lean,'duty' in current && current.duty==='pursuit'&&!rec,!far&&vehicle.h<.1)
+      patrol?.(state.time,lean,'duty' in current && current.duty==='pursuit'&&!rec,!far&&vehicle.h<.1,lowFlash)
       if(far)return
       bike??=makeBike(tilt,paint,r.color,hero,r.bike)
-      animate??=makeRider(human,paint,r.color,r.id,hero,gear,light)
+      animate??=makeRider(human,paint,r.color,r.id,hero,gear)
       const spin=-current.wheelDistance/dimensions.radius
       bike.front.rotation.x=bike.rear.rotation.x=spin
       bike.rack.rotation.y=turn
       bike.lamp.color.setScalar(current.brake>.03?5:.87)
-      paint.emissive.setHex(0x4ceaff).multiplyScalar(current.protection>0?.09+.06*Math.sin(10*current.protection):0)
+      // 低闪烁用恒定的青色表示保护期，保留刹车灯和追捕车轮廓。
+      const glow=lowFlash ? .09 : .09+.06*Math.sin(10*current.protection)
+      paint.emissive.setHex(0x4ceaff).multiplyScalar(current.protection>0?glow:0)
 
       if(!rec){
         human.position.copy(frame.position)
@@ -171,7 +173,7 @@ export function createActors(scene:Scene,road:Road,light=false){
           human.quaternion.slerp(frame.quaternion,progress)
         }
       }
-      animate(current,bike.rack,state.time,hits.has(r.id),state.raceId)
+      animate(current,bike.rack,state.time,hits.has(r.id),state.raceId,light,lowFlash)
     }
     return {parent,color:r.color,bike:r.bike,update}
   }
@@ -188,7 +190,7 @@ export function createActors(scene:Scene,road:Road,light=false){
   const riders=new Map<number,ReturnType<typeof buildRider>>()
   const traffic=new Map<number,ReturnType<typeof buildTraffic>>()
   let disposed=false
-  function update(state:Snapshot,events:readonly RaceEvent[]=[]){
+  function update(state:Snapshot,events:readonly RaceEvent[]=[],lowFlash=false){
     if(disposed||!state.riders.length)return
     const here=state.riders[0].s
     hits.clear()
@@ -198,7 +200,7 @@ export function createActors(scene:Scene,road:Road,light=false){
       if(e.target!==undefined)hits.add(e.target)
     })
     supplies.update(state)
-    nitro.update(state)
+    nitro.update(state,lowFlash)
     const vehicles=state.police.length?[...state.riders,...state.police]:state.riders
     for(const r of vehicles){
       let entry=riders.get(r.id)
@@ -209,7 +211,7 @@ export function createActors(scene:Scene,road:Road,light=false){
       }
       const delta=r.s-here
       entry.parent.visible=delta>=-44&&delta<470&&(r.id===0||!r.retired)
-      if(entry.parent.visible)entry.update(r,Math.abs(delta),state)
+      if(entry.parent.visible)entry.update(r,Math.abs(delta),state,lowFlash)
     }
     for(const car of state.traffic){
       let entry=traffic.get(car.id)
@@ -238,5 +240,5 @@ export function createActors(scene:Scene,road:Road,light=false){
     map.dispose();shader.dispose()
     riders.clear();traffic.clear()
   }
-  return {update,dispose}
+  return {update,dispose,setLight(value:boolean){light=value}}
 }

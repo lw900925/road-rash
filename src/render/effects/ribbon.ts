@@ -4,8 +4,8 @@ import {
 } from 'three'
 
 /** 车手局部坐标下的短轨迹，消除高速前进对挥动路径的拉伸。 */
-export function makeRibbon(parent:Group, light:boolean){
-  const count=light?7:14, life=light?.086:.116
+export function makeRibbon(parent:Group){
+  const count=14
   const positions=new Float32BufferAttribute(new Float32Array(count*9),3).setUsage(DynamicDrawUsage)
   const colors=new Float32BufferAttribute(new Float32Array(count*12),4).setUsage(DynamicDrawUsage)
   const geometry=new BufferGeometry()
@@ -28,7 +28,9 @@ export function makeRibbon(parent:Group, light:boolean){
   let actionId=-1, next=0, size=0, last=-Infinity
   const samples=Array.from({length:count},()=>({p:new Vector3(),time:0}))
   const tint=new Color()
-  return (time:number,id:number|null,point:Vector3,color:number)=>{
+  return (time:number,id:number|null,point:Vector3,color:number,light:boolean,lowFlash:boolean)=>{
+    const life=light ? .086 : .116
+    band.material.opacity=lowFlash ? .35 : 1
     if(time<last || time-last>life || (id!==null&&id!==actionId))size=0
     if(id!==null && (time>last || !size)){
       actionId=id
@@ -38,6 +40,7 @@ export function makeRibbon(parent:Group, light:boolean){
       next=(next+1)%count
       size=Math.min(count,size+1)
     }
+    if(light)size=Math.min(size,7)
     let n=0
     for(let j=0;j<size;j++){
       const {p,time:born}=samples[(next-1-j+count)%count]

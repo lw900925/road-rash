@@ -32,14 +32,14 @@ function brakeGlow() {
 
 export function createEffects(scene:Scene,road:Road,light=false) {
   const speedLines=makeSpeedLines(scene,light)
-  const capacity=light?36:MAX_SPARKS
+  let capacity=light?36:MAX_SPARKS
   const consume=feedbackCursor()
-  const sparks:Spark[]=Array.from({length:capacity},()=>({
+  const sparks:Spark[]=Array.from({length:MAX_SPARKS},()=>({
     start:new Vector3(),velocity:new Vector3(),axis:new Vector3(),born:-1,life:0,size:0,color:0
   }))
   const trails=new InstancedMesh(new OctahedronGeometry(1),new MeshBasicMaterial({
     transparent:true,depthWrite:false,blending:AdditiveBlending,toneMapped:false
-  }), capacity+20)
+  }), MAX_SPARKS+20)
   trails.name='比赛轨迹'
   trails.count=0
   trails.frustumCulled=false
@@ -55,7 +55,7 @@ export function createEffects(scene:Scene,road:Road,light=false) {
   const streak=new Object3D(), tint=new Color()
   function draw(pos:Vector3, dir:Vector3, length:number, width:number, color:number, intensity=1) {
     if(trails.count>=trails.instanceMatrix.count) return
-    streak.position.copy(pos)
+    streak.position.copy(pos).sub(trails.position)
     streak.quaternion.setFromUnitVectors(axis,dir)
     streak.scale.set(width,width,length*.5)
     streak.updateMatrix()
@@ -63,7 +63,7 @@ export function createEffects(scene:Scene,road:Road,light=false) {
     trails.setColorAt(trails.count++,tint.setHex(color).multiplyScalar(intensity))
   }
 
-  function update(s:Snapshot,events:readonly RaceEvent[]) {
+  function update(s:Snapshot,events:readonly RaceEvent[],lowFlash=false) {
     if(disposed) return
     if(s.raceId!==race){
       race=s.raceId
@@ -71,11 +71,14 @@ export function createEffects(scene:Scene,road:Road,light=false) {
       next=0
     }
     trails.count=0
+    trails.material.opacity=lowFlash ? .35 : 1
     glow.visible=false
     const p=s.riders[PLAYER]
     const sample=road.sample(p.s)
     const cos=Math.cos(p.yaw),sin=Math.sin(p.yaw)
     center.copy(sample.center).addScaledVector(sample.right,p.d).addScaledVector(up,p.h)
+    // 无尽跑到数百公里后，传入 GPU 的单精度实例矩阵仍只保存车旁几米的偏移。
+    if(road.endless)trails.position.copy(center)
     forward.copy(sample.forward).multiplyScalar(cos).addScaledVector(sample.right,sin)
     right.copy(sample.right).multiplyScalar(cos).addScaledVector(sample.forward,-sin)
     normal.crossVectors(right,forward).normalize()
@@ -95,8 +98,10 @@ export function createEffects(scene:Scene,road:Road,light=false) {
         const impact=road.sample(burst.s)
         at.copy(impact.center).addScaledVector(impact.right,burst.d).addScaledVector(up,burst.h)
       }else at.copy(center).addScaledVector(right,side*(hit ? .73 : .38)).addScaledVector(up,height)
-      for(let i=0;i<count;i++){
-        const spark=sparks[next++%capacity]
+      const amount=lowFlash ? Math.ceil(count/4) : count
+      for(let i=0;i<amount;i++){
+        const spark=sparks[next]
+        next=(next+1)%capacity
         const t=i*.61803398875%1
         const angle=i*2.4+e.seq
         spark.born=s.time
@@ -135,7 +140,8 @@ export function createEffects(scene:Scene,road:Road,light=false) {
         spark.size=.085+t*.23
       }
     })
-    for(const spark of sparks){
+    for(let i=0;i<capacity;i++){
+      const spark=sparks[i]
       const age=s.time-spark.born
       if(age<0||age>=spark.life) continue
       at.copy(spark.start).addScaledVector(spark.velocity,age).addScaledVector(up,-7*age*age)
@@ -144,7 +150,7 @@ export function createEffects(scene:Scene,road:Road,light=false) {
       draw(at,direction,spark.size*fade,.024*fade,spark.color,fade)
     }
 
-    speedLines.update(s.raceId,s.time,s.phase==='racing'&&!p.recovery&&p.boosting,p.speed)
+    speedLines.update(s.raceId,s.time,s.phase==='racing'&&!p.recovery&&p.boosting,p.speed,lowFlash)
     if(s.phase==='racing'&&!p.recovery) {
       if(p.brake>.03&&p.h<.05){
         glow.visible=true
@@ -153,7 +159,7 @@ export function createEffects(scene:Scene,road:Road,light=false) {
         glow.material.opacity=.65*p.brake
       }
       if(p.boosting){
-        const length=.94+.18*Math.sin(61*s.time)+.07*Math.cos(149*s.time)
+        const length=lowFlash ? .94 : .94+.18*Math.sin(61*s.time)+.07*Math.cos(149*s.time)
         const lateral=.244*Math.cos(p.lean)+.6*Math.sin(p.lean)
         const height=.6*Math.cos(p.lean)-.244*Math.sin(p.lean)
         at.copy(center).addScaledVector(right,lateral).addScaledVector(normal,height)
@@ -161,7 +167,8 @@ export function createEffects(scene:Scene,road:Road,light=false) {
         draw(at,forward,length,.095,0x1382ff,.85)
         draw(at.addScaledVector(forward,length*.2),forward,length*.64,.055,0x8affff)
         // 侧向速度线保持视野中央畅通，位置完全由比赛时间决定。
-        for(let i=0;i<(light?6:12);i++){
+        const lines=lowFlash ? 0 : light ? 6 : 12
+        for(let i=0;i<lines;i++){
           const u=(s.time*3.25+i*.381966)%1
           at.copy(center).addScaledVector(right,(i%2?1:-1)*(2.45+i%3*.6))
             .addScaledVector(normal,.42+((i*11)%7)*.26)
@@ -179,6 +186,13 @@ export function createEffects(scene:Scene,road:Road,light=false) {
 
   return {
     update,
+    setLight(value:boolean){
+      light=value
+      capacity=light?36:MAX_SPARKS
+      next%=capacity
+      for(let i=capacity;i<MAX_SPARKS;i++)sparks[i].life=0
+      speedLines.setLight(light)
+    },
     dispose(){
       if(disposed) return
       disposed=true

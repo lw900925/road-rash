@@ -37,11 +37,11 @@ export function makePatrol(frame:Group, paint:Material, ground:Mesh<PlaneGeometr
     ground.add(pool)
     return {side,lamp,pool}
   })
-  return (time:number,lean:number,active:boolean,near:boolean)=>{
+  return (time:number,lean:number,active:boolean,near:boolean,lowFlash:boolean)=>{
     kit.rotation.z=-lean
     const pulse=.5+.5*Math.sin(time*13)
     for(const {side,lamp,pool} of lights){
-      const gain=active?(side===1?pulse:1-pulse):0
+      const gain=!active ? 0 : lowFlash ? .32 : side===1 ? pulse : 1-pulse
       lamp.color.setScalar(.27+gain*3.2)
       pool.visible=active&&near
       pool.material.opacity=.08+.6*gain

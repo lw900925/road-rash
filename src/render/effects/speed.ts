@@ -6,10 +6,12 @@ import {
 /** 仅在左右边缘绘制细长光线。按投影坐标向外掠过，无需采样整个屏幕。 */
 export function makeSpeedLines(scene:Scene,light:boolean){
   const geometry=new BufferGeometry(), positions:number[]=[], pattern:number[]=[], indices:number[]=[]
-  const perSide=light?8:16
+  const perSide=16
   for(let i=0;i<perSide*2;i++){
     const sign=i%2?1:-1, t=(i*.61803398875)%1
-    const height=(Math.floor(i/2)+.2+t*.6)/perSide*1.56-.77
+    // 每侧前八根均匀分布，切换画质只改变绘制数量，不重建光带及渐变状态。
+    const row=Math.floor(i/2)%8*2+Math.floor(i/perSide)
+    const height=(row+.2+t*.6)/perSide*1.56-.77
     for(const end of [0,1])for(const edge of [-1,1]){
       positions.push(sign,height,end)
       pattern.push(t,edge,(i*7%19)/19)
@@ -20,6 +22,10 @@ export function makeSpeedLines(scene:Scene,light:boolean){
   geometry.setAttribute('position',new Float32BufferAttribute(positions,3))
   geometry.setAttribute('pattern',new Float32BufferAttribute(pattern,3))
   geometry.setIndex(indices)
+  function setLight(value:boolean){
+    geometry.setDrawRange(0,value?indices.length/2:indices.length)
+  }
+  setLight(light)
   const uniforms={elapsed:{value:0},power:{value:0}}
   const material=new ShaderMaterial({
     transparent:true,depthWrite:false,depthTest:false,blending:AdditiveBlending,uniforms,
@@ -53,7 +59,7 @@ export function makeSpeedLines(scene:Scene,light:boolean){
   mesh.renderOrder=100
   scene.add(mesh)
   let last=0, race=-1
-  function update(raceId:number,time:number,boosting:boolean,speed:number){
+  function update(raceId:number,time:number,boosting:boolean,speed:number,lowFlash:boolean){
     if(raceId!==race || time<last){
       race=raceId
       last=time
@@ -62,9 +68,9 @@ export function makeSpeedLines(scene:Scene,light:boolean){
     const power=boosting?Math.min(1,.39+speed/110):0
     uniforms.power.value+=(power-uniforms.power.value)*(1-Math.exp((last-time)*(boosting?19:12)))
     uniforms.elapsed.value=last=time
-    mesh.visible=uniforms.power.value>.012
+    mesh.visible=!lowFlash&&uniforms.power.value>.012
   }
-  return {update,dispose(){
+  return {update,setLight,dispose(){
     scene.remove(mesh)
     geometry.dispose()
     material.dispose()

@@ -50,7 +50,7 @@ export function createNitroMarkers(root:Group,road:Road,map:Texture){
   }
   const slots:ReturnType<typeof marker>[]=[]
   const taken=new Set<number>()
-  function update(state:Snapshot){
+  function update(state:Snapshot,lowFlash=false){
     const here=state.riders[PLAYER].s
     taken.clear()
     for(const v of state.nitroSupplies)if(v.claimed.includes(PLAYER))taken.add(v.id)
@@ -70,7 +70,7 @@ export function createNitroMarkers(root:Group,road:Road,map:Texture){
       }
       slot.icon.position.y=1.105+.066*Math.sin(state.time*4.4+id)
     }
-    glow.opacity=.34+.11*Math.sin(state.time*6)
+    glow.opacity=lowFlash ? .28 : .34+.11*Math.sin(state.time*6)
     for(let i=used;i<slots.length;i++)slots[i].anchor.removeFromParent()
   }
   function dispose(){

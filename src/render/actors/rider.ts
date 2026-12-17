@@ -31,7 +31,7 @@ function poseSegment(segment:Mesh,origin:Vector3,end:Vector3){
   segment.quaternion.setFromUnitVectors(up,axis.normalize())
 }
 
-export function makeRider(root:Group, material:Material, color:number, id:number, full:boolean, gear:Equipment, light:boolean){
+export function makeRider(root:Group, material:Material, color:number, id:number, full:boolean, gear:Equipment){
   const model=new Mesh(gear.bat,material)
   root.add(model)
   const trace=v()
@@ -60,7 +60,7 @@ export function makeRider(root:Group, material:Material, color:number, id:number
   const bones=[body,head,model,...limbs.flatMap(l=>[l.hand,l.foot,l.upper,l.lower,l.thigh,l.shin])]
   let heldAt=-Infinity, heldAction:number|undefined, race=-1
   const frozen=bones.map(b=>({p:b.position.clone(),q:b.quaternion.clone(),s:b.scale.clone()}))
-  function pose(r:Rider,rack:Group,time:number,hit:boolean,raceId:number){
+  function pose(r:Rider,rack:Group,time:number,hit:boolean,raceId:number,light:boolean,lowFlash:boolean){
     const {saddle,grip,footpeg,bend:rest}=mounts[r.bike]
     const recovery=r.recovery
     const t=recovery?ease(recovery.elapsed/Math.max(.001,recovery.duration)):0
@@ -183,13 +183,13 @@ export function makeRider(root:Group, material:Material, color:number, id:number
       }
     }
     if(action&&!recovery){
-      ribbon??=makeRibbon(root,light)
+      ribbon??=makeRibbon(root)
       if(action.kind==='long')trace.set(0,0,-.115).applyQuaternion(limb.foot.quaternion).add(limb.foot.position)
       else if(item)trace.set(0,tips[item],0).applyQuaternion(model.quaternion).add(model.position)
       else trace.copy(limb.hand.position)
     }
     const hue=action?.kind==='long'?0x70deff:item?colors[item]:0xffb840
-    ribbon?.(time,!recovery&&action&&progress<.71?action.id:null,trace,hue)
+    ribbon?.(time,!recovery&&action&&progress<.71?action.id:null,trace,hue,light,lowFlash)
   }
   return pose
 }

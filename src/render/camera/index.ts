@@ -1,5 +1,6 @@
 import { MathUtils, PerspectiveCamera, Vector3 } from 'three'
 import type { Pose, Road, Snapshot } from '../../core/types'
+import { defaults, type Preferences } from '../../platform/profile'
 
 const clamp = MathUtils.clamp
 const smooth = MathUtils.damp
@@ -19,7 +20,7 @@ export function createCameraRig(camera:PerspectiveCamera,road:Road) {
   camera.far = Math.max(camera.far,650)
   camera.updateProjectionMatrix()
 
-  function update(s:Snapshot,dt:number) {
+  function update(s:Snapshot,dt:number,settings:Pick<Preferences,'dynamicFov'|'shake'>=defaults) {
     const r=s.riders[0]
     const snap=s.raceId!==lastRace || Math.abs(lastS-r.s)>20 || s.time<prevTime
     const frameDt=clamp(dt,0,.1)
@@ -44,7 +45,7 @@ export function createCameraRig(camera:PerspectiveCamera,road:Road) {
     air=ease(air,Math.min(.58*r.h,1.9),9)
     curve=ease(curve,clamp((ahead.heading-here.heading)*.36+r.yaw*.19,-.125,.125),6)
     tilt=ease(tilt,here.slope*.63+ahead.slope*.37,7)
-    fov=ease(fov,54+fast*5+(r.boosting?6:0)+Math.abs(side)*3.5,5)
+    fov=settings.dynamicFov ? ease(fov,54+fast*5+(r.boosting?6:0)+Math.abs(side)*3.5,5) : 58
     recoveryMix=ease(recoveryMix,r.recovery?1:0,6)
     const narrow=Math.max(0,1.5-camera.aspect)
     const along=new Vector3(Math.sin(here.heading),0,-Math.cos(here.heading))
@@ -77,6 +78,12 @@ export function createCameraRig(camera:PerspectiveCamera,road:Road) {
     camera.position.lerp(eye,snap?1:1-Math.exp(-frameDt*(r.recovery?16:recoveryMix>.1?17:78)))
     // 移动时看向与注视点相同的方向，避免世界坐标滞后引起呼吸感。
     camera.lookAt(focus.sub(eye).add(camera.position))
+    // 只在真正摔车的起始 240 毫秒轻晃视线。每帧从跟拍方向算起，暂停重绘不叠加。
+    if(settings.shake && r.recovery?.phase==='roll' && r.recovery.elapsed<.24){
+      const t=r.recovery.elapsed, strength=(1-t/.24)**2
+      camera.rotateX(.012*Math.cos(68*t)*strength)
+      camera.rotateZ(.009*Math.sin(53*t)*strength)
+    }
     if(Math.abs(camera.fov-fov)>.001) {
       camera.fov=fov
       camera.updateProjectionMatrix()

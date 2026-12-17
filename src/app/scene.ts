@@ -7,13 +7,15 @@ import {createGarage} from '../render/garage'
 import {createRepairMarkers} from '../render/actors/repair'
 import type {Road, Snapshot, RaceEvent, Selection} from '../core/types'
 import {initialRace, configFor} from '../config/race'
+import {defaults, type Preferences} from '../platform/profile'
 
 export function createStage(canvas:HTMLCanvasElement,road:Road,garageWidth?:()=>number) {
   const renderer=new WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'})
   const scene=new Scene()
   const camera=new PerspectiveCamera(58,1,.06,1200)
-  const light=matchMedia('(pointer: coarse)').matches
-  const quality=light?'light':'full'
+  const coarse=matchMedia('(pointer: coarse)').matches
+  let settings=defaults, light=coarse
+  let quality:'light'|'full'=light?'light':'full'
   let world=createWorld(scene,road,quality)
   let crew=createActors(scene,road,light)
   let repairs=createRepairMarkers(scene,road)
@@ -61,10 +63,28 @@ export function createStage(canvas:HTMLCanvasElement,road:Road,garageWidth?:()=>
     if(width<=0||height<=0)return
     camera.aspect=width/height
     camera.updateProjectionMatrix()
-    const cap=matchMedia('(pointer:coarse)').matches?1_600_000:3_300_000
+    const cap=light?1_600_000:3_300_000
     const ratio=Math.min(window.devicePixelRatio||1,Math.sqrt(cap/(width*height)),2)
     renderer.setPixelRatio(ratio*density)
     renderer.setSize(width,height,false)
+  }
+  function configure(next:Readonly<Preferences>){
+    const changed=next.quality!==settings.quality
+    settings={...next}
+    if(!changed)return
+    const target=next.quality==='auto'?coarse:next.quality==='light'
+    if(target!==light){
+      // 保留当前路段、车手姿态、镜头和粒子时间。只重建依赖画质的场景网格。
+      light=target
+      quality=light?'light':'full'
+      world.dispose()
+      world=createWorld(scene,road,quality)
+      crew.setLight(light)
+      effects.setLight(light)
+    }
+    density=1
+    slow=0
+    resize()
   }
   function draw(s:Snapshot,events:RaceEvent[],dt:number){
     if(width!==canvas.clientWidth||height!==canvas.clientHeight)resize()
@@ -76,8 +96,8 @@ export function createStage(canvas:HTMLCanvasElement,road:Road,garageWidth?:()=>
     }
     const view=menu?intro:s
     world.update(view)
-    crew.update(view,events)
-    effects.update(view,events)
+    crew.update(view,events,settings.lowFlash)
+    effects.update(view,events,settings.lowFlash)
     repairs.update(view)
     if(menu){
       // 路线上真实的车手和第一段公路，给左侧字标留出空间。
@@ -94,9 +114,9 @@ export function createStage(canvas:HTMLCanvasElement,road:Road,garageWidth?:()=>
         camera.lookAt(.04,.91,0)
       }
       camera.updateProjectionMatrix()
-    }else rig.update(view,Math.min(dt,.065))
+    }else rig.update(view,Math.min(dt,.065),settings)
     renderer.render(scene,camera)
-    if(!menu && dt>0 && s.time>4){
+    if(settings.quality==='auto' && !menu && dt>0 && s.time>4){
       slow=Math.max(0,slow+(dt>.036?1:-.5))
       if(slow>90&&density>.72){density-=.14;slow=0;resize()}
     }
@@ -113,8 +133,8 @@ export function createStage(canvas:HTMLCanvasElement,road:Road,garageWidth?:()=>
     rig=createCameraRig(camera,road)
     slow=0
   }
-  return {draw,reset,resize,preview,
-    info:()=>({quality,blocks:world.stats().blocks,...renderer.info.memory,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,
+  return {draw,reset,resize,preview,configure,
+    info:()=>({quality,fov:camera.fov,blocks:world.stats().blocks,...renderer.info.memory,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,
       width:canvas.width,height:canvas.height}),
     dispose(){garage?.dispose();disposeRoad();renderer.dispose()}
   }
