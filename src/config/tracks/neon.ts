@@ -1,5 +1,5 @@
 import type { Course, Road } from '../../core/types'
-import { buildRoad, type Segment } from '../../core/road/route'
+import { buildRoad, type EndlessPool, type Segment } from '../../core/road/route'
 
 // 三档共用道路断面。滨水车道建在岸堤上，高架桥离开地面，两者使用不同的临水和桥下景物。
 const waterfront = {
@@ -77,4 +77,10 @@ const long:Segment[]=[
 
 export function neon(course:Course):Road {
   return buildRoad('neon',course,{express,quick,long}[course],course==='express'?560:640)
+}
+
+export const neonPool:EndlessPool={
+  start:quick[0],service:'临港服务区',
+  open:[[express[1]],[quick[1]],[express[5]],[quick[6]]],
+  technical:[[express[2],express[3]],[quick[2],quick[3],quick[4]],[express[4]],[quick[5]]]
 }

@@ -1,4 +1,4 @@
-import { buildRoad, type Segment } from '../../core/road/route'
+import { buildRoad, type EndlessPool, type Segment } from '../../core/road/route'
 import type { Course, Road } from '../../core/types'
 
 const forest:Segment={
@@ -90,4 +90,10 @@ const long:Segment[]=[
 
 export function snow(course:Course):Road {
   return buildRoad('snow',course,{express,quick,long}[course],640)
+}
+
+export const snowPool:EndlessPool={
+  start:forest,service:'雪松驿站',
+  open:[[quick[1]],[quick[2]],[quick[4]],[quick[8]],[long[4]]],
+  technical:[[express[2]],[express[3]],[quick[3]],[quick[5]],[quick[6]],[quick[7]],[long[3]]]
 }

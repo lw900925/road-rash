@@ -1,4 +1,4 @@
-import { buildRoad, type Segment } from '../../core/road/route'
+import { buildRoad, type EndlessPool, type Profile, type Segment } from '../../core/road/route'
 import type { Course, Road } from '../../core/types'
 
 // 折返用两次反向回头弯完成。先在松林进入切线，避免为了缩短赛程加大曲率。
@@ -68,4 +68,24 @@ const long:Segment[]=[
 
 export function highland(course:Course):Road {
   return buildRoad('highland',course,{express,quick,long}[course],640)
+}
+
+// 原路线从上一段的斜坡和弯道进入折返。抽取时在段外接缓弯，保留原弯径和落地区。
+function level(seg:Segment,before:number,after:number):Segment {
+  const length=before+seg.length+after
+  const extend=(keys:Profile|undefined):Profile|undefined=>{
+    if(!keys)return
+    const path=keys.map(([m,v]):[number,number]=>[m+before,v])
+    if(before)path.unshift([0,0])
+    if(after)path.push([length,0])
+    return path
+  }
+  return {...seg,length,heading:extend(seg.heading),slope:extend(seg.slope),
+    landing:seg.landing && [seg.landing[0]+before,seg.landing[1]+before]}
+}
+export const highlandPool:EndlessPool={
+  start:level(express[0],0,260),service:'山口驿站',
+  open:[[express[4]],[quick[4]],[long[4]],[level(express[1],200,420)]],
+  technical:[[level(express[2],360,240)],[level(quick[2],520,520)],
+    [level(express[3],240,0)],[level(quick[3],520,0)]]
 }

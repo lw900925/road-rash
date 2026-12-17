@@ -1,4 +1,4 @@
-import { buildRoad, type Segment } from '../../core/road/route'
+import { buildRoad, type EndlessPool, type Segment } from '../../core/road/route'
 import type { Course } from '../../core/types'
 
 // 体验赛保留第一弯、红岩连续换向和由坡顶进入城镇的视野变化。
@@ -35,4 +35,10 @@ const long:Segment[]=[
 
 export function sunset(course:Exclude<Course,'quick'>) {
   return buildRoad('sunset',course,course==='long'?long:express)
+}
+
+export const sunsetPool:EndlessPool={
+  start:express[0],service:'服务区与铁路桥',
+  open:[[express[1]],[express[4]],[long[5]]],
+  technical:[[express[2]],[express[3]],[long[4]],[long[2]]]
 }

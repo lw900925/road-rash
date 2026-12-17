@@ -20,6 +20,14 @@ export interface Segment {
   landing?:readonly [number,number]
 }
 
+/** 保持隧道出入口等组合相连。各组起止均接平直切线，朝向可整体镜像。 */
+export interface EndlessPool {
+  start:Segment
+  open:Segment[][]
+  technical:Segment[][]
+  service:string
+}
+
 const blend=(a:number,b:number,t:number)=>a+(b-a)*t
 function curve(keys:Profile) {
   let i=1
@@ -38,7 +46,11 @@ const defaults=(seg:Segment)=>({
 
 /** 装配时一次性检查，错误带上路段和实际里程。夕阳 8 公里保留原采样器。 */
 export function buildRoad(track:TrackId, course:Course, segments:readonly Segment[], firstBendEnd=640):Road {
-  const length=courseLength(track,course)
+  return bakeRoad(track,segments,courseLength(track,course),firstBendEnd,course)
+}
+
+/** 固定路线与无尽的局部路线共用接缝、落点及路面过渡检查。 */
+export function bakeRoad(track:TrackId, segments:readonly Segment[], length:number, firstBendEnd=640, course?:Course):Road {
   const landmarks:{s:number;zone:string}[]=[]
   let start=0
   // 平滑数值按米缓存，比赛快照中只放路线编号。用双精度保留长途中心线。
@@ -48,7 +60,7 @@ export function buildRoad(track:TrackId, course:Course, segments:readonly Segmen
   const section=new Uint16Array(length+1), landing=new Uint8Array(length+1)
   for(const [id,seg] of segments.entries()){
     const fail=(local:number,reason:string):never=>{
-      throw new Error(track+'/'+course+' 第'+(id+1)+'段「'+seg.zone+'」'+(start+local)+' 米，'+reason)
+      throw new Error(track+'/'+(course??'endless')+' 第'+(id+1)+'段「'+seg.zone+'」'+(start+local)+' 米，'+reason)
     }
     const n=seg.length
     if(!Number.isInteger(n)||n<120||start+n>length)fail(n,'路段长度或总里程错误')
@@ -102,7 +114,7 @@ export function buildRoad(track:TrackId, course:Course, segments:readonly Segmen
     start+=n
   }
   if(start!==length || firstBendEnd<=0 || firstBendEnd>=length)
-    throw new Error(track+'/'+course+' '+start+' 米，路段总里程或首弯保护区错误，应为 '+length+' 米')
+    throw new Error(track+'/'+(course??'endless')+' '+start+' 米，路段总里程或首弯保护区错误，应为 '+length+' 米')
   const repairs:RepairPoint[]=[]
   const road:Road={
     length,track,course,firstBendEnd,landmarks,repairs,
