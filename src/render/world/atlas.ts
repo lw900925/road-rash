@@ -40,8 +40,20 @@ export function signTexture(track:TrackId='sunset',length=8000):Texture {
       label(name,256,145,133,ivory,true)
       label(tag,256,218,23,'#ff6840')
     } else if(i===1){
-      g.translate(256,128);g.rotate(-Math.PI/2);g.scale(.57,1.76)
-      label(number,0,4,222,ivory,true)
+      g.translate(256,128)
+      if(Number.isFinite(length)){
+        g.rotate(-Math.PI/2);g.scale(.57,1.76)
+        label(number,0,4,222,ivory,true)
+      }else{
+        // 立旗会把 2:1 图块压成窄竖幅。横着画无穷符号，避免沿用数字的旋转后变成 8。
+        g.scale(3.8,1)
+        g.lineWidth=11
+        g.beginPath()
+        g.moveTo(0,0)
+        g.bezierCurveTo(-68,-94,-68,94,0,0)
+        g.bezierCurveTo(68,-94,68,94,0,0)
+        g.stroke()
+      }
     } else if(i===2 || i===3){
       if(i===3){g.translate(512,0);g.scale(-1,1)}
       g.fillStyle=dark

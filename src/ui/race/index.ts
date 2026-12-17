@@ -3,6 +3,7 @@ import { defaults, type Preferences, type Profile, type SaveStatus } from '../..
 import { incoming, pursuitStatus, raceTitle } from './summary'
 import { createNotice, itemNames } from './notice'
 import { arrow, badge, bars, bolt, flag, heart, items, keys, shield, siren, sliders, star, stick, trophy } from './art'
+import { ENDLESS_VERSION } from '../../config/race'
 import { bikes, courses, tracks } from '../../config/catalog'
 import './race.css'
 import { createSelection, homeChoices, selectionPanel, type Preview } from './selection'
@@ -31,7 +32,7 @@ function distance(meters: number) {
 
 function content() {
   const strip = (key: string) => `<div class="sr-track"><b data-bar="${key}"></b></div>`
-  const action = (text: string) => `<button type="button" class="sr-primary"><strong>${text}</strong>${arrow}</button>`
+  const action = (text: string) => `<button type="button" class="sr-primary"><strong>${text}</strong>${flag}</button>`
   return `
     <div class="sr-menu">
       <div class="sr-brand">${badge}<span>公路摩托竞速</span><small>${bars}<b data-label="grid"></b></small></div>
@@ -159,7 +160,7 @@ export function createHud(root: HTMLElement, hooks: Hooks) {
   const settings = {...defaults, ...hooks.profile?.().settings}
   let temporary = false, incomplete = false, grid = 29
   function record(track: TrackId) {
-    const best = hooks.profile?.().best.find(b => b.mode === 'endless' && b.version === '4.0' &&
+    const best = hooks.profile?.().best.find(b => b.mode === 'endless' && b.version === ENDLESS_VERSION &&
       b.track === track && b.difficulty === settings.difficulty)
     return best?.score === undefined ? '暂无纪录' : best.score + ' 分'
   }
@@ -186,7 +187,7 @@ export function createHud(root: HTMLElement, hooks: Hooks) {
     Object.assign(settings, patch)
     hooks.change?.(patch)
     reflectMenu()
-    if (patch.mode) selection.reflect()
+    if (patch.mode) selection.show('home')
   }
   // 设置弹窗关闭、存储降级时只更新已确认的选项，不覆盖车库或选路的草稿。
   function refresh(status?: SaveStatus, interrupted?: boolean) {

@@ -6,7 +6,7 @@ import { feedbackCursor } from './feedback'
 const MAX_SHORT = 10
 type Cue = Parameters<typeof synthesize>[1]
 
-function engineSound(ctx:AudioContext, initial:Snapshot, road?:Road) {
+function engineSound(ctx:AudioContext, initial:Snapshot, volume:number, road?:Road) {
   const track=initial.config.track
   const master = ctx.createGain()
   master.gain.value = 0
@@ -157,7 +157,7 @@ function engineSound(ctx:AudioContext, initial:Snapshot, road?:Road) {
       set(weather.filter.frequency,frequency,.16)
       set(weather.gain.gain,active ? level : 0,.14)
     }
-    if(reset) master.gain.setTargetAtTime(.67,now,.012)
+    if(reset) master.gain.setTargetAtTime(.67*volume,now,.012)
     reset=false
   }
   function silence() {
@@ -189,7 +189,11 @@ function engineSound(ctx:AudioContext, initial:Snapshot, road?:Road) {
   function info() {
     return {short:playing.size,peakShort,...sirens.info()}
   }
-  return {event,update,silence,dispose,info}
+  function setVolume(level:number){
+    volume=level
+    if(!reset) master.gain.setTargetAtTime(.67*volume,ctx.currentTime,.012)
+  }
+  return {event,update,silence,dispose,info,setVolume}
 }
 
 export function createAudio(road?:Road) {
@@ -197,7 +201,7 @@ export function createAudio(road?:Road) {
   let ctx:AudioContext|undefined
   let graph:ReturnType<typeof engineSound>|undefined
   let muted=false, paused=true, disposed=false
-  let lastStars=0
+  let lastStars=0,volume=1
 
   function close() {
     graph?.dispose()
@@ -232,7 +236,7 @@ export function createAudio(road?:Road) {
       if(disposed) return
       // 首个快照确定本局车型与赛道，音频上下文仍在玩家手势内解锁。
       if(ctx && !graph && !paused && !muted){
-        try { graph=engineSound(ctx,state,road) }
+        try { graph=engineSound(ctx,state,volume,road) }
         catch { close() }
       }
       const audible=graph && !paused && !muted && ctx?.state==='running' ? graph : undefined
@@ -247,6 +251,10 @@ export function createAudio(road?:Road) {
     pause(){
       paused=true
       silence()
+    },
+    setVolume(percent:number){
+      volume=Math.max(0,Math.min(1,percent/100))
+      graph?.setVolume(volume)
     },
     setMuted(value:boolean) {
       if(muted===value||disposed) return

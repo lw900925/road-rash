@@ -7,12 +7,16 @@ import { createAudio } from './audio'
 import { Engine } from './core/engine'
 import { Session } from './app/session'
 import { createRoad } from './core/road'
+import { createEndlessRoad } from './core/road/endless'
+import { createPanels } from './ui/profile'
+import { createProfileStore } from './platform/storage'
+import type { Preferences, SaveStatus } from './platform/profile'
 import { raceUpdate } from './core/simulate'
-import { configFor, initialRace } from './config/race'
+import { configFor, endlessConfig, initialRace } from './config/race'
 import { interpolate } from './app/interpolate'
 import { Metrics } from './app/metrics'
 import { DEFAULT_SELECTION, tracks, bikes } from './config/catalog'
-import type { Difficulty, RaceEvent, Snapshot, SteeringMode, Selection } from './core/types'
+import type { Difficulty, GameMode, RaceEvent, Snapshot, SteeringMode, Selection } from './core/types'
 
 const root=document.getElementById('app')!
 function fail(message:string){
@@ -26,29 +30,53 @@ function fail(message:string){
   root.replaceChildren(panel)
 }
 
+// 标签页只保存进行中的标记。浏览器释放了页面时不把中断写成成绩。
+function running(active:boolean){
+  try {
+    const key='moto.active'
+    const previous=sessionStorage.getItem(key)==='1'
+    if(active) sessionStorage.setItem(key,'1')
+    else sessionStorage.removeItem(key)
+    return previous
+  } catch { return false }
+}
+
 function boot(){
-  root.innerHTML='<canvas id="view" aria-label="夕阳公路三维赛道"></canvas><div class="game-overlay" id="ui"></div><div class="game-overlay" id="controls"></div>'
+  root.innerHTML='<canvas id="view" aria-label="夕阳公路三维赛道"></canvas><div class="game-overlay" id="ui"></div><div class="game-overlay" id="controls"></div><div class="game-overlay" id="panels"></div>'
   const canvas=root.querySelector<HTMLCanvasElement>('#view')!
   if(!canvas.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'})){
     fail('无法启动三维画面。请启用浏览器硬件加速，或改用支持 WebGL 2 的浏览器。')
     return
   }
   const originalTitle=document.title
-  let road=createRoad()
+  const store=createProfileStore()
+  const initial=store.read().settings
+  let menuSettings=initial
+  let road=initial.mode==='endless'?createEndlessRoad(initial.track,1):createRoad(initial)
+  let inPreview=true
   const stage=createStage(canvas,road,()=>root.querySelector<HTMLElement>('.sr-spin')?.clientWidth??0)
-  let ready=initialRace(0,configFor(1))
+  let ready=initialRace(0,configFor(1,initial.difficulty,true,initial))
   let session:Session|undefined
   let audio:ReturnType<typeof createAudio>|undefined
   let metrics=new Metrics()
   let ticker=0, last:number|undefined
-  let muted=false, redraw=true, reported=false
+  let redraw=true, reported=false, panelOpen=false
+  let runId='', saved:SaveStatus|undefined, nextSample=0
   const reports:unknown[]=[]
   const log:RaceEvent[]=[]
   const resources:unknown[]=[]
   function preview(choice:Selection,page:'home'|'tracks'|'garage',angle:number){
-    if(road.track!==choice.track||road.course!==choice.course)road=createRoad(choice)
-    if(ready.config.track!==choice.track||ready.config.course!==choice.course||ready.config.bike!==choice.bike){
-      ready=initialRace(0,configFor(1,'standard',true,choice))
+    const {mode,difficulty}=menuSettings
+    const endless=mode==='endless'
+    // 无尽首页也要显示无限标识。离开实赛后用固定预览种子，重新从起点生成。
+    if(endless){
+      if(!inPreview||!road.endless||road.track!==choice.track)road=createEndlessRoad(choice.track,1)
+    }else if(road.endless||road.track!==choice.track||road.course!==choice.course)road=createRoad(choice)
+    inPreview=true
+    const shown=ready.config
+    if(shown.mode!==mode||shown.track!==choice.track||(!endless&&shown.course!==choice.course)||
+       shown.bike!==choice.bike||shown.difficulty!==difficulty){
+      ready=initialRace(0,endless?endlessConfig(1,difficulty,choice):configFor(1,difficulty,true,choice))
     }
     stage.preview(road,choice,page,angle)
     const track=tracks[choice.track].name
@@ -58,19 +86,51 @@ function boot(){
     if(document.title!==title)document.title=title
     redraw=true
   }
-  const hud=createHud(root.querySelector<HTMLElement>('#ui')!,{start,home,preview})
+  const profile=()=>store.read()
+  const hud=createHud(root.querySelector<HTMLElement>('#ui')!,{start,home,preview,profile,change,open})
+  const panels=createPanels(root.querySelector<HTMLElement>('#panels')!,{
+    read:profile,change,close:closePanel,temporary:()=>store.temporary
+  })
+  function open(page:'settings'|'records'){
+    if(panelOpen || (session && !session.paused))return
+    panelOpen=true
+    controls.setPanel(true)
+    panels.open(page)
+  }
+  function closePanel(){
+    panelOpen=false
+    controls.setPanel(false)
+    redraw=true
+  }
+  function configure(settings:Preferences){
+    menuSettings=settings
+    controls.configure(settings)
+    stage.configure(settings)
+    audio?.setVolume(settings.volume)
+    audio?.setMuted(settings.muted)
+    redraw=true
+  }
+  function change(patch:Partial<Preferences>){
+    const status=store.preferences(patch)
+    configure(store.read().settings)
+    hud.refresh(status)
+  }
   const controls=createControls(root.querySelector<HTMLElement>('#controls')!,{
     pause, resume, abandon(){
       if(!session?.paused)return
       session.abandon()
+      running(false)
       home()
     },
-    mute(flag){muted=flag;audio?.setMuted(flag)}
+    mute(flag){audio?.setMuted(flag)},
+    settings:()=>open('settings'),change
   })
+  configure(initial)
+  hud.refresh({temporary:store.temporary,improvements:[]},running(false))
   function sync(events:readonly RaceEvent[]=[]){
     const s=session?.current??ready
     controls.sync(session && s.phase==='ready'?'countdown':s.phase,!!session?.paused,!s.riders[0].recovery,s.riders[0].nitro)
-    hud.update(s,controls.isMobile(),events)
+    hud.update(s,controls.isMobile(),events,saved)
   }
   function release(){
     controls.clear()
@@ -80,21 +140,34 @@ function boot(){
     audio=undefined
     last=undefined
     reported=false
+    saved=undefined
     redraw=true
   }
-  function start(difficulty:Difficulty,steering:SteeringMode='buttons',choice:Selection=DEFAULT_SELECTION){
-    if(controls.isMobile()&&controls.isPortrait())return
+  function start(difficulty:Difficulty,steering:SteeringMode='buttons',choice:Selection=DEFAULT_SELECTION,mode:GameMode='race'){
+    if(panelOpen || (controls.isMobile()&&controls.isPortrait()))return
     if(session&&!session.current.result)return
     release()
-    preview(choice,'home',0)
-    controls.setSteering(steering)
     const seed=crypto.getRandomValues(new Uint32Array(1))[0]
-    session=new Session(new Engine(configFor(seed,difficulty,true,choice),raceUpdate(road)))
+    const config=mode==='endless'?endlessConfig(seed,difficulty,choice):configFor(seed,difficulty,true,choice)
+    if(mode==='endless'){
+      road=createEndlessRoad(choice.track,seed)
+      stage.preview(road,choice,'home',0)
+    }else preview(choice,'home',0)
+    inPreview=false
+    controls.setSteering(steering)
+    session=new Session(new Engine(config,raceUpdate(road)))
+    // 引擎序号只在当前页面内递增。跨刷新存档另用随机编号，重放种子不受影响。
+    runId=Array.from(crypto.getRandomValues(new Uint32Array(4)),n=>n.toString(16).padStart(8,'0')).join('')
+    running(true)
+    const settings=store.read().settings
+    if(!settings.seenHelp)store.preferences({seenHelp:true})
+    nextSample=0
     metrics=new Metrics()
     log.length=0
     resources.length=0
     audio=createAudio(road)
-    audio.setMuted(muted)
+    audio.setVolume(settings.volume)
+    audio.setMuted(settings.muted)
     audio.unlock()
     // 在同一个手势里进入倒计时，防止首页在下一帧重新出现。
     const now=performance.now()
@@ -103,7 +176,11 @@ function boot(){
     audio.update(session.current,events)
     sync(events)
   }
-  function home(){release();sync()}
+  function home(){
+    release()
+    hud.refresh({temporary:store.temporary,improvements:[]})
+    sync()
+  }
   function pause(){
     if(!session||session.current.result||session.paused)return
     session.freeze()
@@ -114,7 +191,7 @@ function boot(){
     sync()
   }
   function resume(){
-    if(!session?.paused||document.hidden||!document.hasFocus()||
+    if(panelOpen||!session?.paused||document.hidden||!document.hasFocus()||
        (controls.isMobile()&&controls.isPortrait()))return
     session.resume()
     audio?.unlock()
@@ -123,7 +200,7 @@ function boot(){
   }
   function report(s:Snapshot){
     const {track,course,bike,length}=s.config
-    const data={track,course,bike,length,resources:resources.slice(),seed:s.config.seed,version:s.config.version,difficulty:s.config.difficulty,result:s.result,audio:audio?.info(),
+    const data={mode:s.config.mode,track,course,bike,length,resources:resources.slice(),seed:s.config.seed,version:s.config.version,difficulty:s.config.difficulty,result:s.result,audio:audio?.info(),
       ...metrics.report(),render:stage.info(),dropped:session?.droppedMs,caps:session?.cappedFrames}
     if(reports.length>=4)reports.shift()
     reports.push(data)
@@ -144,13 +221,19 @@ function boot(){
       if(session.paused){ticker=requestAnimationFrame(frame);return}
       const s=session.current
       if(events.some(e=>e.source===0&&(e.type==='crash'||e.type==='recover'))||s.result)controls.clear()
+      if(s.result && !saved){
+        saved=store.record(runId,s.config,s.result)
+        running(false)
+      }
       sync(events)
       stage.draw(interpolate(session.previous,s,session.alpha),events,dt)
       audio?.update(s,events)
       if(s.phase==='racing'||s.result){
         const distance=s.result?.distance??s.riders[0].s
         metrics.sample(s,dt*1000,events,road.sample(distance))
-        if(distance>=resources.length*1000){
+        if(distance>=nextSample){
+          nextSample=(Math.floor(distance/1000)+1)*1000
+          if(resources.length>=128)resources.shift()
           const memory=(performance as Performance & {memory?:{usedJSHeapSize:number}}).memory
           resources.push({s:Math.floor(distance),time:s.time,...stage.info(),heap:memory?.usedJSHeapSize??null})
         }
@@ -167,7 +250,15 @@ function boot(){
   const ac=new AbortController(), opts={signal:ac.signal}
   // 两个圆形按钮之间和边缘的空隙会点到画布。
   guardDrivingGestures(canvas,ac.signal)
-  function resize(){stage.resize();redraw=true;sync()}
+  function resize(){
+    if(panelOpen && controls.isMobile() && controls.isPortrait()){
+      panels.hide()
+      closePanel()
+    }
+    stage.resize()
+    redraw=true
+    sync()
+  }
   function input(e:Event){
     if(session?.current.phase==='racing'&&!session.paused)metrics.recordInput(e.timeStamp)
   }
@@ -180,6 +271,7 @@ function boot(){
   function dispose(){
     cancelAnimationFrame(ticker)
     ac.abort()
+    panels.dispose()
     controls.dispose()
     hud.dispose()
     session?.dispose()
@@ -194,7 +286,7 @@ function boot(){
   if(import.meta.env.DEV){
     // 回归测试只读观察，生产构建由 Vite 移除。
     Object.defineProperty(window,'__moto',{configurable:true,get:()=>structuredClone({
-      state:session?.current??ready,paused:!!session?.paused,events:log,render:stage.info(),audio:audio?.info(),reports,
+      state:session?.current??ready,paused:!!session?.paused,caps:session?.cappedFrames,dropped:session?.droppedMs,events:log,render:stage.info(),audio:audio?.info(),reports,
       ahead:road.sample((session?.current.riders[0].s??0)+7),
       future:[25,50,80,120].map(m=>road.sample((session?.current.riders[0].s??0)+m))
     })})

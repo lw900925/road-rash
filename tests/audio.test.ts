@@ -136,6 +136,25 @@ it('暂停立即切断短音，恢复后还原当前发动机且不补播，不�
   sound.dispose()
 })
 
+it('音量按百分比控制总增益，暂停静音和恢复都沿用新值',()=>{
+  vi.stubGlobal('AudioContext',FakeAudio)
+  const audio=createAudio(), s=poseSample()
+  audio.setVolume(60)
+  audio.unlock()
+  audio.update(s,[])
+  const master=FakeAudio.instance.gains[0].gain
+  expect(master.value).toBeCloseTo(.67*.6)
+  audio.setVolume(0)
+  expect(master.value).toBe(0)
+  audio.pause()
+  audio.setVolume(35)
+  expect(master.value).toBe(0)
+  audio.unlock()
+  audio.update(s,[])
+  expect(master.value).toBeCloseTo(.67*.35)
+  audio.dispose()
+})
+
 it('落空不产生火花，碰撞重复事件去重，冻结期间不推进，重开不积累资源',()=>{
   const scene=new Scene()
   for(let i=0;i<5;i++) {

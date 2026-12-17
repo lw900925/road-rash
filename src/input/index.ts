@@ -156,6 +156,12 @@ export function createControls(root:HTMLElement,hooks:Hooks) {
   }
   view.layer.addEventListener('contextmenu',ev=>ev.preventDefault(),{signal})
 
+  // 第二个指针点设置时，WebKit 可能把兼容鼠标点击送给仍在捕获鼠标的恢复键。
+  // 先作废旧按压，避免设置点不动或旧指针抬起后恢复。
+  view.layer.addEventListener('pointerdown',ev=>{
+    if(paused&&togglePress!==null&&ev.pointerId!==togglePress)releaseToggle()
+  },{signal,capture:true})
+
   // 不监听 click。回车、空格、从按钮外滑入、旧触点和恢复后的双击都不能切换状态。
   view.toggle.addEventListener('pointerdown',ev=>{
     ev.preventDefault()

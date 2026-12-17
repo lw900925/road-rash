@@ -13,11 +13,12 @@ export function configFor(seed:number, difficulty:Difficulty='standard', chase=t
     difficulty,chase,transferChance:.5,rivals:roster.length})
 }
 
+export const ENDLESS_VERSION='4.0'
 export function endlessConfig(seed:number, difficulty:Difficulty='standard',
     choice:Pick<Selection,'track'|'bike'>=DEFAULT_SELECTION):Readonly<EndlessConfig> {
   const {track,bike}=choice
   if(!Object.hasOwn(tracks,track)||!Object.hasOwn(bikes,bike))throw new Error('未知的赛道或机车')
-  return Object.freeze({seed,version:'4.0',mode:'endless',track,bike,length:0,
+  return Object.freeze({seed,version:ENDLESS_VERSION,mode:'endless',track,bike,length:0,
     difficulty,chase:true,transferChance:.5,rivals:roster.length})
 }
 
