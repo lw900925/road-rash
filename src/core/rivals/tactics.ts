@@ -1,4 +1,5 @@
 import { motorcycle, type Emit, type InputFrame, type RaceState, type RiderState } from '../types'
+import { intensity } from './endless'
 
 export const tactics = {
   casual:    {pace:-.8,warning:.42,retry:1.45,look:2.4,curve:1.2,reach:.8},
@@ -25,7 +26,7 @@ export function pilot(state:RaceState, r:RiderState):Pilot {
   state.random.rivals = seed
   const offset=seed/4294967296
   return {lane:r.d, offset:offset*Math.PI*2, adjustment:0, retryAt:0, releaseUntil:0, along:0,
-    skirmishAt:8+offset*24,fireAt:0}
+    skirmishAt:(state.endless ? state.time:0)+8+offset*24,fireAt:0}
 }
 
 export function running(r:RiderState) {
@@ -70,7 +71,7 @@ export function attack(s:RaceState,r:RiderState,ai:Pilot,frame:InputFrame,emit:E
     const side=target.d>r.d?'right':'left'
     frame.actions.push({id:1_000_000_000+s.step*100+r.id,timeMs:s.time*1000,side,
       kind:r.item || r.id%4===0?'short':'long'})
-    ai.retryAt=s.time+t.cooldown*tuning.retry*1.8*(target===rival?1-.5*t.retaliation:1)
+    ai.retryAt=s.time+t.cooldown*tuning.retry*1.8*(target===rival?1-.5*t.retaliation:1)/intensity(s)
     return
   }
   if(!r.action)r.attackTarget=null
@@ -104,7 +105,7 @@ export function approach(s:RaceState,r:RiderState,ai:Pilot,rival:RiderState|unde
   if(rival && Math.abs(rival.s-r.s)<30*t.retaliation*pressure && s.time>=ai.releaseUntil)return rival
   if(!vulnerable(p) || s.time<ai.releaseUntil)return
   const reach=t.reach*tuning.reach*(1-t.priority*.35)
-  if(Math.abs(p.s-r.s)<=reach*(p.s<s.config.length/8 ? .5 : 1.25)*pressure)return p
+  if(Math.abs(p.s-r.s)<=reach*(p.s<(s.endless?1000:s.config.length/8) ? .5 : 1.25)*pressure)return p
 }
 
 export function takesRisk(r:RiderState,other:RiderState) {

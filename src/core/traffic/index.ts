@@ -1,5 +1,6 @@
 import { isOriginal } from '../../config/catalog'
 import { contest } from '../rivals/roadcraft'
+import { FRONT, intensity } from '../rivals/endless'
 import { DT, type RaceState, type Road, type TrafficState } from '../types'
 import { hasRoute, LANE_FRACTION } from './route'
 
@@ -78,7 +79,8 @@ function advanceCars(state:RaceState,road:Road,cruise?:WeakMap<TrafficState,numb
     car.s+=car.speed*DT
     car.d=Math.sign(car.speed)*road.sample(car.s).width*LANE_FRACTION
   }
-  state.traffic=state.traffic.filter(c=>c.s>state.riders[0].s-120 && c.s<road.length+VISIBLE)
+  const origin=state.riders[0].s, limit=state.endless ? origin+FRONT : road.length+VISIBLE
+  state.traffic=state.traffic.filter(c=>c.s>origin-120 && c.s<limit)
 }
 
 export function createTraffic(road:Road) {
@@ -89,7 +91,8 @@ export function createTraffic(road:Road) {
     const adapt=!isOriginal(state.config)
     advanceCars(state,road,adapt?cruise:undefined)
     const p=state.riders[0], profile=density[state.config.difficulty]
-    if(p.s<next || p.recovery || p.protection || state.traffic.length>=profile.cap) return
+    const scale=intensity(state)
+    if(p.s<next || p.recovery || p.protection || state.traffic.length>=Math.ceil(profile.cap*scale)) return
     if(adapt && contest(road.sample(p.s))===0)return
     const roll=random(state)
     const kind=roll<profile.truck ? 'truck' : roll<profile.truck+.30 ? 'pickup' : 'sedan'
@@ -110,6 +113,6 @@ export function createTraffic(road:Road) {
     id++
     const chasing=state.police.some(r=>r.duty==='pursuit' && Math.abs(r.s-p.s)<65)
     const rate=adapt ? Math.max(.4,contest(road.sample(s))) : 1
-    next=p.s+profile.space/rate+90*random(state)+(chasing?95:0)
+    next=p.s+profile.space/rate/scale+90*random(state)+(chasing?95:0)
   }
 }

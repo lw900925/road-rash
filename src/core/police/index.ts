@@ -1,5 +1,6 @@
 import { isOriginal } from '../../config/catalog'
 import { contest } from '../rivals/roadcraft'
+import { forgetRider, intensity } from '../rivals/endless'
 import { rider } from '../../config/race'
 import { PATROL_SPEED } from '../physics'
 import { patrolFrame, ready, SIGHT, riding, rotationTime, side, type Patrol } from './patrol'
@@ -138,12 +139,15 @@ export function createPolice(road:Road) {
     // 驶离后等完全离开追尾镜头或远雾再回收。
     s.police=s.police.filter(c=>c.duty==='pursuit' || (c.s>p.s-BEHIND_CAMERA && c.s<p.s+490))
     if(active<q.stars && s.police.length<3 && q.unseen<1 && s.time>=nextArrival){
-      while(s.police.some(c=>c.id===nextId))nextId++
+      // 无尽可能持续数小时。保留 100～999 给警摩，避开从 1000 开始的社会车编号。
+      if(s.endless && nextId>=1000)nextId=100
+      while(s.police.some(c=>c.id===nextId))nextId=s.endless && nextId===999 ? 100 : nextId+1
       const c=entry(s,road,nextId)
       if(c){
         nextId++
+        if(s.endless)forgetRider(s,c.id)
         s.police.push(c)
-        nextArrival=s.time+1.2
+        nextArrival=s.time+1.2/intensity(s)
         emit('chase',c.id,{target:PLAYER,side:side(p,c),value:q.stars})
       }
     }

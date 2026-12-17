@@ -4,6 +4,7 @@ import { roster } from '../../config/roster'
 import { sprintDistance } from '../modes/race'
 import { steeringForCurve } from '../physics'
 import { bikeSpacing, readRoad } from './roadcraft'
+import { FRONT, HOLD, intensity } from './endless'
 import { approach, attack, pilot, revenge, running, tactics, takesRisk, type Pilot } from './tactics'
 import { createTraffic } from '../traffic'
 import { DT, type Emit, type InputFrame, type RaceState, type RiderState, type Road } from '../types'
@@ -70,18 +71,22 @@ function controls(s:RaceState, r:RiderState, ai:Pilot, road:Road, chase:boolean,
   if(ai.along>=2.25 && s.time>=ai.releaseUntil && s.duel.target!==r.id)ai.releaseUntil=s.time+2.8
   const route=isOriginal(s.config) ? undefined : readRoad(road,r,lane,ahead)
   const pressure=route?.pressure??1
-  const sprint=sprintDistance(road.length)
-  const reach=route && pressure>=.75 && r.s>=road.length-sprint ? pressure*1.2 : pressure
+  const sprint=s.endless ? 0:sprintDistance(road.length)
+  const reach=s.endless ? pressure*intensity(s)
+    : route && pressure>=.75 && r.s>=road.length-sprint ? pressure*1.2 : pressure
   const target=approach(s,r,ai,rival,reach)
   const other=target??p, ds=other.s-r.s
   const repair=route && pressure>0 ? repairLane(s,r,bikes,lane.sight??425) : undefined
   const risk=repair===undefined && pressure>=.75 && target && takesRisk(r,target)
   // 按自身里程改变后半程速度。跟速和追赶都限制在自然巡航的 ±5%，冲刺区内淡出。
-  const reserve=racer.reserve*clamp((r.s-road.length*.4375)/(road.length*.075),0,1)
+  const reserve=s.endless ? 0:racer.reserve*clamp((r.s-road.length*.4375)/(road.length*.075),0,1)
   const cornerCost=r.style==='technical'?350:r.style==='leader'?500:1100
-  const natural=racer.speed+tuning.pace+reserve+1.8*Math.sin(ai.offset+s.time*.47)
+  // 无尽远处保留一批低速巡航的车手，玩家追近后再逐渐恢复个人节奏。
+  const cruise=s.endless && !rival && r.style!=='leader'
+    ? racer.speed-(racer.speed-37)*clamp((r.s-p.s-35)/120,0,1) : racer.speed
+  const natural=cruise+tuning.pace+reserve+1.8*Math.sin(ai.offset+s.time*.47)
     - Math.max(0,curve-.002)*cornerCost*tuning.curve
-  const weight=chase ? clamp((road.length-r.s)/sprint,0,1) : 0
+  const weight=!chase ? 0 : s.endless ? 1 : clamp((road.length-r.s)/sprint,0,1)
   const closing=other.speed+clamp(ds*.92,-2.6,2.6)
   const limit=r.activeRival ? .05 : .03
   const delta=target ? closing/natural-1 : clamp(ds/290,-limit,limit)
@@ -134,21 +139,27 @@ function controls(s:RaceState, r:RiderState, ai:Pilot, road:Road, chase:boolean,
   // 追击和争冠共用车手自身的氮气储备，油门、制动和消耗都交给物理模块。
   const chased=rival??p, gap=chased.s-r.s
   const pursuit=chase && !p.boosting && gap>5 && gap<(rival?180:95) && r.speed>36 &&
-    (!!rival || (r.activeRival && r.s>road.length*.2 && p.speed>45)) && r.speed<Math.min(56,chased.speed+3.2)
-  const dash=r.style==='leader' && r.s>road.length-sprint*.6875
+    (!!rival || (r.activeRival && r.s>(s.endless ? 1000:road.length*.2) && p.speed>45)) && r.speed<Math.min(56,chased.speed+3.2)
+  const dash=!s.endless && r.style==='leader' && r.s>road.length-sprint*.6875
   input.nitro=!input.brake && r.nitro>0 && (!route || route.boost) && (dash || pursuit)
 }
 
 export function createPack(road:Road, chase?:boolean) {
-  const pilots:Pilot[]=[]
+  const pilots=new WeakMap<RiderState,Pilot>()
   const traffic=createTraffic(road)
   function decide(state:RaceState, emit:Emit):InputFrame[] {
     const frames:InputFrame[]=[neutral(state.step)]
     const bikes=[...state.riders,...state.police].filter(running)
     for(const r of state.riders) {
       if(!r.id)continue
-      const ai=pilots[r.id] ??= pilot(state,r)
+      let ai=pilots.get(r)
+      if(!ai){ai=pilot(state,r);pilots.set(r,ai)}
       const frame=frames[r.id]=neutral(state.step)
+      if(state.endless && (r.s-state.riders[0].s>FRONT || state.riders[0].s-r.s>HOLD)){
+        // 玩家停车或没有安全入场位置时，在视野外减速等待，避免驶出采样窗口。
+        frame.brake=1
+        continue
+      }
       const rival=revenge(state,r)
       attack(state,r,ai,frame,emit,rival,bikes)
       if(state.phase==='racing' && !r.recovery && running(r))
