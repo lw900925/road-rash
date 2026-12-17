@@ -27,6 +27,7 @@ interface ViewState {
   steering?:SteeringMode
   hasNitro?:boolean
   confirming:boolean
+  panelOpen?:boolean
   driveable:boolean
 }
 
@@ -62,6 +63,7 @@ export function createView(root:HTMLElement) {
         <div class="ride-controls__settings">
           <button type="button" class="ride-controls__sound" role="switch">声音</button>
           <button type="button" class="ride-controls__auto" role="switch">自动油门</button>
+          <button type="button" class="ride-controls__options">设置</button>
           <button type="button" class="ride-controls__leave">放弃比赛</button>
         </div>
         <div class="ride-controls__confirmation">
@@ -99,11 +101,11 @@ export function createView(root:HTMLElement) {
     keys.hidden=!active||paused||surface.mobile
     pads.classList.toggle('ride-controls__pads--off',!state.driveable)
     toggle.hidden=!active
-    toggle.disabled=paused&&(!available||confirming)
+    toggle.disabled=!!state.panelOpen||paused&&(!available||confirming)
     toggleText.textContent=paused?'恢复':'暂停'
     toggle.classList.toggle('ride-controls__toggle--resume',paused)
-    shade.hidden=!paused&&!rotate
-    panel.hidden=!paused||rotate
+    shade.hidden=!rotate&&(!paused||!!state.panelOpen)
+    panel.hidden=!paused||rotate||!!state.panelOpen
     rotation.hidden=!rotate
     rotateHint.textContent=paused?'比赛已暂停，转回横屏后请点上方恢复':'横屏使用双手操作'
     heading.textContent=confirming?'放弃本局比赛？':'比赛暂停'
@@ -127,5 +129,6 @@ export function createView(root:HTMLElement) {
       keys.querySelector('[data-side="'+control+'"]')!.classList.toggle('pressed',pressed)
     }
   }
-  return { layer,pads,markKey,buttons,toggle,automatic,sound,leave:get('leave'),cancel:get('cancel'),abandon:get('abandon'),update }
+  return { layer,pads,markKey,buttons,toggle,automatic,sound,settings:get('options'),
+    leave:get('leave'),cancel:get('cancel'),abandon:get('abandon'),update }
 }

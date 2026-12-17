@@ -1,4 +1,5 @@
 import type { InputFrame, Phase, SteeringMode } from '../core/types'
+import type { Preferences } from '../platform/profile'
 import { neutral } from '../config/race'
 import { canResume, guardDrivingGestures, interruption, surfaceNow, watchSurface, type PauseReason } from '../platform/play-surface'
 import { createView } from '../ui/controls/view'
@@ -9,6 +10,8 @@ interface Hooks {
   resume():void
   abandon():void
   mute(muted:boolean):void
+  settings?():void
+  change?(patch:Partial<Preferences>):void
 }
 
 const keys:Record<string,Control>={
@@ -31,6 +34,7 @@ interface Touch {
 
 export function createControls(root:HTMLElement,hooks:Hooks) {
   const view=createView(root)
+  view.settings.hidden=!hooks.settings
   const timeline=new InputTimeline()
   const controller=new AbortController()
   const {signal}=controller
@@ -38,19 +42,19 @@ export function createControls(root:HTMLElement,hooks:Hooks) {
   const pressedKeys=new Set<string>()
   let phase:Phase='ready',paused=false,driveable=false
   let surface=surfaceNow(),reason:PauseReason='manual'
-  let muted=false,automatic=true,confirming=false
+  let muted=false,automatic=true,confirming=false,panelOpen=false
   let steering:SteeringMode='buttons',hasNitro=true
   let togglePress:number|null=null
   let pauseAllowedAt=0
 
   function active(){return phase==='racing'||phase==='countdown'}
-  function canDrive(){return active()&&!paused&&(driveable||phase==='countdown')}
+  function canDrive(){return active()&&!paused&&!panelOpen&&(driveable||phase==='countdown')}
   function allowed(control:Control){
     return canDrive()&&(phase==='racing'||control==='gas')
   }
 
   function paint(){
-    view.update({active:active(),paused,surface,reason,muted,automatic,steering,hasNitro,confirming,driveable:canDrive()})
+    view.update({active:active(),paused,surface,reason,muted,automatic,steering,hasNitro,confirming,panelOpen,driveable:canDrive()})
   }
 
   function releaseToggle(){
@@ -96,7 +100,7 @@ export function createControls(root:HTMLElement,hooks:Hooks) {
   watchSurface(signal,refresh)
   guardDrivingGestures(view.pads,signal)
   window.addEventListener('keydown',ev=>{
-    if(!active()||ev.ctrlKey||ev.altKey||ev.metaKey||ev.isComposing) return
+    if(!active()||panelOpen||ev.ctrlKey||ev.altKey||ev.metaKey||ev.isComposing) return
     if(ev.code==='Escape'||ev.code==='KeyP') {
       ev.preventDefault()
       if(!ev.repeat&&!paused) pause('manual')
@@ -155,7 +159,7 @@ export function createControls(root:HTMLElement,hooks:Hooks) {
   // 不监听 click。回车、空格、从按钮外滑入、旧触点和恢复后的双击都不能切换状态。
   view.toggle.addEventListener('pointerdown',ev=>{
     ev.preventDefault()
-    if(!active()||ev.button!==0||togglePress!==null||confirming) return
+    if(!active()||ev.button!==0||togglePress!==null||confirming||panelOpen) return
     if(paused ? !canResume(surfaceNow()) : stamp(ev)<pauseAllowedAt) return
     togglePress=ev.pointerId
     view.toggle.setPointerCapture(ev.pointerId)
@@ -164,7 +168,7 @@ export function createControls(root:HTMLElement,hooks:Hooks) {
     if(togglePress!==ev.pointerId) return
     releaseToggle()
     const rect=view.toggle.getBoundingClientRect()
-    if(!active()||confirming||ev.clientX<rect.left||ev.clientX>rect.right||
+    if(!active()||confirming||panelOpen||ev.clientX<rect.left||ev.clientX>rect.right||
        ev.clientY<rect.top||ev.clientY>rect.bottom) return
     if(!paused) {
       pause('manual')
@@ -185,13 +189,20 @@ export function createControls(root:HTMLElement,hooks:Hooks) {
   }
 
   view.sound.addEventListener('click',()=>{
+    if(!paused||panelOpen||confirming) return
     muted=!muted
     hooks.mute(muted)
+    hooks.change?.({muted})
     paint()
   },{signal})
   view.automatic.addEventListener('click',()=>{
+    if(!paused||panelOpen||confirming||!surface.mobile) return
     automatic=!automatic
+    hooks.change?.({automatic})
     paint()
+  },{signal})
+  view.settings.addEventListener('click',()=>{
+    if(paused&&!panelOpen&&!confirming) hooks.settings?.()
   },{signal})
   view.leave.addEventListener('click',()=>{
     confirming=true
@@ -214,6 +225,24 @@ export function createControls(root:HTMLElement,hooks:Hooks) {
     if(mode===steering)return
     clear()
     steering=mode
+    paint()
+  }
+
+  function configure(settings:Readonly<Preferences>) {
+    if(steering!==settings.steering||automatic!==settings.automatic) clear()
+    steering=settings.steering
+    automatic=settings.automatic
+    muted=settings.muted
+    view.pads.style.setProperty('--touch-size',String(settings.size/100))
+    view.pads.style.opacity=String(settings.opacity/100)
+    paint()
+  }
+
+  // 关闭设置只返回暂停层。打开面板前按下的恢复按钮也要作废。
+  function setPanel(open:boolean) {
+    if(panelOpen===open)return
+    clear()
+    panelOpen=open
     paint()
   }
 
@@ -244,7 +273,7 @@ export function createControls(root:HTMLElement,hooks:Hooks) {
 
   paint()
   return {
-    read,sync,clear,setSteering,isMobile:()=>surface.mobile,isPortrait:()=>surface.portrait,
+    read,sync,clear,setSteering,configure,setPanel,isMobile:()=>surface.mobile,isPortrait:()=>surface.portrait,
     dispose(){controller.abort();clear();view.layer.remove()}
   }
 }

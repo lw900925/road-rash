@@ -3,7 +3,6 @@
   --ivory: #fff7ec;
   --bottom: max(14px, 4vh, env(safe-area-inset-bottom));
   --gutter: clamp(14px, 3vw, 40px);
-  --pad: clamp(48px, 15.5vh, 80px);
   --space: clamp(8px, 2.6vh, 15px);
   position: absolute;
   inset: 0;
@@ -100,10 +99,12 @@
 }
 .ride-controls__settings, .ride-controls__confirmation {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   gap: 10px;
   margin: auto;
 }
+.ride-controls__panel { max-width: calc(100vw - 2 * var(--gutter) - env(safe-area-inset-left) - env(safe-area-inset-right)) }
 .ride-controls__shade button[role=switch]::after {
   content: '关';
   color: #bfc4cc;
@@ -113,6 +114,16 @@
 .ride-controls__shade button:active { filter: brightness(1.3) }
 .ride-controls__pads,
 .ride-controls__pads button { touch-action: none }
+.ride-controls__pads {
+  /* 左侧给车速表留空，右侧还须避让当前装备。两排按键都在侧方来袭提示下方。 */
+  --touch-size: 1;
+  --row-limit: calc((57vh - var(--bottom) - 34px - var(--space)) / 2);
+  --turn-room: calc(50vw - var(--gutter) - env(safe-area-inset-left) - 72px);
+  --action-room: calc(50vw - var(--gutter) - env(safe-area-inset-right) - clamp(114px, 23vw, 150px));
+  --direction-gap: clamp(8px, 1.6vw, 16px);
+  --pad: clamp(44px, calc(clamp(48px, 15.5vh, 80px) * var(--touch-size)),
+    min(var(--row-limit), (var(--action-room) - var(--space)) / 2));
+}
 .ride-controls__cluster,
 .ride-controls__steer {
   position: absolute;
@@ -125,7 +136,8 @@
   right: calc(var(--gutter) + env(safe-area-inset-right));
 }
 .ride-controls__steer {
-  --steer-pad: clamp(44px, min(12.5vw, 18.5vh), 92px);
+  --steer-pad: clamp(44px, calc(clamp(44px, min(12.5vw, 18.5vh), 92px) * var(--touch-size)),
+    min(var(--row-limit), (var(--turn-room) - var(--direction-gap)) / 2));
   left: calc(var(--gutter) + env(safe-area-inset-left));
   justify-items: center;
   grid-template-rows: var(--steer-pad) var(--pad);
@@ -150,7 +162,7 @@
 .ride-controls__pads svg { width: 1.48em; height: 1.48em }
 .ride-controls__directions {
   display: flex;
-  gap: clamp(8px, 1.6vw, 16px);
+  gap: var(--direction-gap);
   align-items: center;
 }
 .ride-controls .ride-controls__directions button {
@@ -163,7 +175,7 @@
   stroke-width: 2.6;
 }
 .ride-controls .ride-controls__pads [data-control=turn] {
-  width: min(27vw, calc(var(--steer-pad) * 3));
+  width: min(var(--turn-room), 27vw * var(--touch-size), var(--steer-pad) * 3);
   border-radius: var(--steer-pad);
 }
 .ride-controls__pads [data-control=turn]::before {
