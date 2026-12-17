@@ -1,6 +1,6 @@
 import { DoubleSide, MeshBasicMaterial, type Scene } from 'three'
 import { REPAIR_REACH } from '../../core/actions/supplies'
-import { PLAYER, type RepairPoint, type Road, type Snapshot } from '../../core/types'
+import { PLAYER, type RepairPoint, type Road, type Snapshot, type Vec } from '../../core/types'
 import { group, mesh, Parts, signs, type XYZ } from './shapes'
 
 const amber=0xffaf17, cream=0xfff4cf, ink=0x141f36, steel=0x647284
@@ -63,12 +63,12 @@ function beacon(){
 }
 
 /** 每块漆面按独立里程贴合路面。两侧白边内缘对应模拟使用的通过范围。 */
-function lanePaint(road:Road, point:RepairPoint){
+function lanePaint(road:Road, point:RepairPoint, origin:Vec){
   const paint=new Parts()
   function pos(s:number, offset:number, lift:number):XYZ{
     const {center,right}=road.sample(point.s+s)
     const d=point.d+offset
-    return [center.x+d*right.x,center.y+d*right.y+lift,center.z+d*right.z]
+    return [center.x-origin.x+d*right.x,center.y-origin.y+d*right.y+lift,center.z-origin.z+d*right.z]
   }
   const edge=REPAIR_REACH
   for(let i=-22;i<4;i+=2){
@@ -90,8 +90,8 @@ function lanePaint(road:Road, point:RepairPoint){
 export function createRepairMarkers(scene:Scene,road:Road){
   const root=group(scene,'长途维修')
   const material=new MeshBasicMaterial({vertexColors:true,toneMapped:false,side:DoubleSide})
-  const badge=road.repairs?.length ? beacon() : null
-  const stops=(road.repairs??[]).map(point=>{
+  let badge:ReturnType<typeof beacon>|undefined
+  function build(point:RepairPoint){
     const stand=group(root,'维修站 '+point.id)
     stand.visible=false
     const side=Math.sign(point.d)||1
@@ -100,20 +100,37 @@ export function createRepairMarkers(scene:Scene,road:Road){
     sign.position.copy(before.center).addScaledVector(before.right,side*(before.width/2+before.shoulder+2.45))
     sign.position.y+=3.4
     sign.rotation.y=-before.heading
-    const paint=mesh(stand,'维修侧线',lanePaint(road,point),material)
-    const icon=mesh(stand,'维修扳手',badge!,material)
+    // 先减去本站中心，再转成 GPU 顶点。长距离行驶后仍能分辨地面的厘米级箭头。
+    const paint=mesh(stand,'维修侧线',lanePaint(road,point,here.center),material)
+    paint.position.copy(here.center)
+    const icon=mesh(stand,'维修扳手',badge??=beacon(),material)
     icon.position.copy(here.center).addScaledVector(here.right,point.d)
     icon.rotation.y=-here.heading
     const base=icon.position.y
     return {point,stand,sign,paint,icon,base}
-  })
+  }
+  const stops=road.endless ? [] : (road.repairs??[]).map(build)
+  function release({stand,sign,paint}:ReturnType<typeof build>){
+    stand.removeFromParent()
+    sign.geometry.dispose()
+    paint.geometry.dispose()
+  }
+  const visible=(gap:number)=>gap>=-18 && gap<490
   let disposed=false
   function update(state:Snapshot){
     if(disposed)return
     const here=state.riders[PLAYER].s
+    if(road.endless){
+      // 每 8 公里一处，视野内最多一站。只复用扳手模型，侧线和路牌随本站离场释放。
+      const next=state.repairs.find(point=>visible(point.s-here))
+      if(next?.id!==stops[0]?.point.id){
+        if(stops.length)release(stops.pop()!)
+        if(next)stops.push(build(next))
+      }
+    }
     for(const {point,stand,icon,base} of stops){
       const gap=point.s-here
-      stand.visible=gap>=-18 && gap<490
+      stand.visible=visible(gap)
       if(!stand.visible) continue
       icon.visible=gap>=0 && !state.repairs.find(p=>p.id===point.id)?.claimed.includes(PLAYER)
       icon.position.y=base+1.25+.055*Math.sin(state.time*4)
@@ -123,10 +140,8 @@ export function createRepairMarkers(scene:Scene,road:Road){
     if(disposed)return
     disposed=true
     root.removeFromParent()
-    for(const {sign,paint} of stops){
-      sign.geometry.dispose()
-      paint.geometry.dispose()
-    }
+    for(const stop of stops)release(stop)
+    stops.length=0
     badge?.dispose()
     material.dispose()
   }

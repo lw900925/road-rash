@@ -10,6 +10,14 @@ const NITRO_LINE=1.8, NITRO_REACH=.9
 const MIN_SEPARATION=65
 export const REPAIR_REACH=.9
 
+/** 道路滚动窗口只保存坐标。保留仍在窗口内的领取资格，先于车流和对手决策同步。 */
+export function syncRepairs(s:RaceState,road:Road) {
+  if(!road.endless)return
+  const points=road.repairs??[]
+  if(points.length===s.repairs.length && points.every((point,i)=>s.repairs[i].id===point.id))return
+  s.repairs=points.map(point=>s.repairs.find(stop=>stop.id===point.id)??{...point,claimed:[]})
+}
+
 export function draw(s:RaceState, stream:'transfer'|'supplies') {
   const seed=(Math.imul(s.random[stream],1664525)+1013904223)>>>0
   s.random[stream]=seed
@@ -45,8 +53,10 @@ const canCollect=(r:RiderState)=>!r.retired && r.finishTime===null && !r.recover
 function placeNitro(s:RaceState,position:number,group:number) {
   const line=(s.config.seed & 1) ? -NITRO_LINE : NITRO_LINE
   const routes=[[0],[-line],[-NITRO_LINE,NITRO_LINE],[line]]
+  // 无尽不预设总组数。负偶数给氮气组，负奇数给装备，避免长局与车辆、维修点撞号。
+  const id=s.config.mode==='endless' ? -2*(group+1) : 30_000+group
   for(const d of routes[group%routes.length]) {
-    s.nitroSupplies.push({id:30_000+group,s:position,d,claimed:[]})
+    s.nitroSupplies.push({id,s:position,d,claimed:[]})
   }
 }
 
@@ -98,8 +108,9 @@ function collect(s:RaceState,before:RiderState[],drop:Supply|NitroSupply,schedul
 
 /** 每局单独生成，补给在最前方车手的视距之外就位，落在末位选手后才回收。 */
 export function createSupplies(road:Road) {
-  const lastNitro=road.length-sprintDistance(road.length)
-  let next=(road.firstBendEnd??FIRST_BEND_END)+140, serial=20_000
+  const endless=road.endless
+  const lastNitro=endless ? 0 : road.length-sprintDistance(road.length)
+  let next=(road.firstBendEnd??FIRST_BEND_END)+140, serial=endless ? -3 : 20_000
   let group=0, fuelAt=FIRST_NITRO
   return (s:RaceState,before:RiderState[],emit:Emit):Scheduled[]=>{
     const scheduled:Scheduled[]=[]
@@ -107,14 +118,22 @@ export function createSupplies(road:Road) {
     // 维修资格属于本局，跨局共享的路线只保存标记的固定坐标。
     if(s.config.course==='long' && !s.repairs.length && road.repairs?.length)
       s.repairs=road.repairs.map(point=>({...point,claimed:[]}))
-    let front=s.riders[0], tail=front.s
+    const player=s.riders[PLAYER]
+    let front=player, tail=front.s
     for(const r of s.riders) {
       if(r.retired || r.finishTime!==null) continue
+      // 长时间停车时，已驶离活动区的对手不能再带着整条补给队列前进。
+      if(endless && r.s>player.s+1100)continue
       if(r.s>front.s) front=r
       tail=Math.min(tail,r.s)
     }
-    // 各组按整条赛道分布，局部绕开盲弯或车流，不把绕行距离累加到后续各组。
-    const count=Math.max(2,Math.round(nitroGroups[s.config.difficulty]*road.length/8000))
+    // 无尽按每 8 公里的组数安排。绕开盲弯、维修区或车流时，后续各组仍按原计划投放。
+    const perEight=nitroGroups[s.config.difficulty]
+    const count=endless ? Infinity : Math.max(2,Math.round(perEight*road.length/8000))
+    if(endless && fuelAt<=front.s){
+      group=Math.max(group+1,Math.ceil((front.s+500-FIRST_NITRO)*perEight/8000))
+      fuelAt=FIRST_NITRO+group*8000/perEight
+    }
     if(group<count && fuelAt<=front.s+600 && fuelAt<road.length-120){
       const arrival=(fuelAt-front.s)/Math.max(38,front.speed)
       if(fuelAt>front.s && (!clearRoad(road,s,fuelAt,arrival,true) ||
@@ -123,7 +142,7 @@ export function createSupplies(road:Road) {
       } else {
         if(fuelAt>front.s) placeNitro(s,fuelAt,group)
         group++
-        const planned=FIRST_NITRO+(lastNitro-FIRST_NITRO)*group/(count-1)
+        const planned=FIRST_NITRO+(endless ? group*8000/perEight : (lastNitro-FIRST_NITRO)*group/(count-1))
         fuelAt=Math.max(planned,fuelAt+300)
       }
     }
@@ -138,18 +157,20 @@ export function createSupplies(road:Road) {
         const offset=draw(s,'supplies')
         const middle=offset<.50 ? 0:offset<.75 ? 1.05:-1.05
         for(const [i,d] of [-spread+middle*.5,middle,spread+middle*.5].entries()){
-          s.supplies.push({id:serial++,s:next,d,item:items[(first+i)%items.length]})
+          s.supplies.push({id:serial,s:next,d,item:items[(first+i)%items.length]})
+          serial+=endless ? -2 : 1
         }
         next+=260+draw(s,'supplies')*120
       } else next+=35
     }
 
-    while(s.supplies.length && s.supplies[0].s<tail-65) s.supplies.shift()
-    while(s.nitroSupplies.length && s.nitroSupplies[0].s<tail-65) s.nitroSupplies.shift()
+    const cutoff=endless ? Math.max(tail-65,player.s-650) : tail-65
+    while(s.supplies.length && s.supplies[0].s<cutoff) s.supplies.shift()
+    while(s.nitroSupplies.length && s.nitroSupplies[0].s<cutoff) s.nitroSupplies.shift()
     for(const drops of [s.supplies,s.nitroSupplies,s.repairs]){
       for(const drop of drops){
         if(drop.s>front.s) break
-        if(drop.s>=tail-65) collect(s,before,drop,scheduled,emit,drops===s.repairs)
+        if(drop.s>=cutoff) collect(s,before,drop,scheduled,emit,drops===s.repairs)
       }
     }
     return scheduled
