@@ -118,7 +118,9 @@ export function createClimate(root:Group,scene:Scene,road:Road,detailed:boolean)
   const particles=precipitation(root,track,detailed,air)
   function update(s:Snapshot) {
     const meters=s.riders[0].s, lane=road.sample(meters)
-    const t=clamp((meters-700)/Math.max(1,road.length-700))
+    const t=road.endless ?
+      .5-.5*Math.cos(Math.max(0,meters-700)*Math.PI/12000) :
+      clamp((meters-700)/Math.max(1,road.length-700))
     const dusk=air.dusk.value=track==='sunset'? t*t*(3-2*t):0
     const storm=air.weather.value=clamp(lane.weather??0)
     // 用固定桩号随距离加权，让隧道口前后的环境光连续变化，进洞后停止降雨。

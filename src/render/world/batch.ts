@@ -17,8 +17,9 @@ export function propMaterial(atlas:Texture,air:Air){
       void main(){
         sticker=uv;
         rgb=tint;
-        distanceToEye=length(position-cameraPosition);
-        gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);
+        vec4 eye=modelViewMatrix*vec4(position,1.);
+        distanceToEye=length(eye.xyz);
+        gl_Position=projectionMatrix*eye;
       }`,
     fragmentShader:airShader+`
       uniform sampler2D atlas;

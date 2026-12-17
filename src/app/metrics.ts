@@ -11,6 +11,8 @@ function section(){
 }
 
 export class Metrics {
+  // 无尽只统计每组最近 8192 个样本。常规比赛仍保留全场精确分位数。
+  private cursors=new Map<number[],number>()
   private times:number[]=[]
   private warmup:number[]=[]
   private input:number[]=[]
@@ -36,7 +38,9 @@ export class Metrics {
     if(dt<=0)return
     // 滑行车与步末冲过终点的预测位置都不等于正式竞速进度。
     const distance=p.finishTime!==null?s.config.length:p.recovery?.start.s??p.s
-    const part=this.parts[distance<s.config.length*.3?0:distance<s.config.length*.7?1:2]
+    const part=s.endless ?
+      this.parts[s.endless.distance<2000?0:s.endless.distance<8000?1:2] :
+      this.parts[distance<s.config.length*.3?0:distance<s.config.length*.7?1:2]
     const near=new Set<number>()
     let leader=-Infinity
     for(const r of s.riders){
@@ -80,28 +84,36 @@ export class Metrics {
   /** 绘制帧与模拟步分开计数，性能统计不参与比赛判定。 */
   sample(s:Snapshot,ms:number,events:readonly RaceEvent[]=[],lane?:RoadSample){
     if(s.time>this.sampleTime)this.observe(s)
+    const append=(values:number[],sample=ms)=>{
+      if(!s.endless || values.length<8192)values.push(sample)
+      else{
+        const i=this.cursors.get(values)??0
+        values[i]=sample
+        this.cursors.set(values,(i+1)%8192)
+      }
+    }
     if(ms>0){
       const frames=s.time<5 ? this.warmup : this.times
-      frames.push(ms)
+      append(frames)
       if(lane){
-        if(lane.surface==='wet'||lane.surface==='ice')this.scenes[lane.surface].push(ms)
-        if(lane.landing)this.scenes.landing.push(ms)
-        if(lane.tunnel)this.scenes.tunnel.push(ms)
-        if(lane.weather)this.scenes.weather.push(ms)
+        if(lane.surface==='wet'||lane.surface==='ice')append(this.scenes[lane.surface])
+        if(lane.landing)append(this.scenes.landing)
+        if(lane.tunnel)append(this.scenes.tunnel)
+        if(lane.weather)append(this.scenes.weather)
       }
-      if(s.time<5)this.scenes.grid.push(ms)
-      if(s.traffic.some(v=>Math.abs(v.s-s.riders[0].s)<50))this.scenes.traffic.push(ms)
-      if(s.police.some(v=>v.duty==='pursuit'))this.scenes.pursuit.push(ms)
-      if(s.pursuit.stars===3 && s.police.filter(v=>v.duty==='pursuit').length===3)this.scenes.threeStars.push(ms)
-      if(s.riders[0].action)this.scenes.action.push(ms)
-      if(s.riders[0].recovery)this.scenes.recovery.push(ms)
+      if(s.time<5)append(this.scenes.grid)
+      if(s.traffic.some(v=>Math.abs(v.s-s.riders[0].s)<50))append(this.scenes.traffic)
+      if(s.police.some(v=>v.duty==='pursuit'))append(this.scenes.pursuit)
+      if(s.pursuit.stars===3 && s.police.filter(v=>v.duty==='pursuit').length===3)append(this.scenes.threeStars)
+      if(s.riders[0].action)append(this.scenes.action)
+      if(s.riders[0].recovery)append(this.scenes.recovery)
     }
     this.peak.traffic=Math.max(this.peak.traffic,s.traffic.length)
     this.peak.police=Math.max(this.peak.police,s.police.length)
     this.peak.stars=Math.max(this.peak.stars,s.pursuit.maxStars)
     for(const e of events)if(e.source===0||e.target===0)this.events[e.type]=(this.events[e.type]??0)+1
     if(this.pending!==null){
-      this.input.push(Math.max(0,performance.now()-this.pending))
+      append(this.input,Math.max(0,performance.now()-this.pending))
       this.pending=null
     }
   }

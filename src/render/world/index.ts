@@ -42,8 +42,18 @@ export function createWorld(scene:Scene,road:Road,quality:'full'|'light'='full')
     for(let i=first;i<=last;i++) {
       if(blocks.has(i))continue
       const start=i*CHUNK, end=start+CHUNK
-      const deck=new Mesh(surface(road,start,end),asphalt)
-      const verge=new Mesh(scenery(road,start,end,detailed),props)
+      // 先在双精度下减去路块原点，再上传浮点顶点。相机和物体都保持连续的世界坐标。
+      const origin=road.endless?road.sample(start).center:null
+      const local:Road=origin?{...road,sample(m){
+        const point=road.sample(m), c=point.center
+        return {...point,center:{x:c.x-origin.x,y:c.y-origin.y,z:c.z-origin.z}}
+      }}:road
+      const deck=new Mesh(surface(local,start,end),asphalt)
+      const verge=new Mesh(scenery(local,start,end,detailed),props)
+      if(origin){
+        deck.position.copy(origin)
+        verge.position.copy(origin)
+      }
       deck.name='路面 '+start
       verge.name='沿途景物 '+start
       root.add(deck,verge)

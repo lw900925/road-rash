@@ -228,12 +228,12 @@ export function decorate(b:Batch,road:Road,s:number,detailed:boolean,random:()=>
       for(const side of sides)b.box(side*(a+3.74),-1,z,4.6,9,2.2,0x454666)
     }
   }else if(water){
-    if(s===112)wheel(b,detailed)
+    if(road.endless?s-(road.landmarks?.[r.section!]?.s??0)===112:s===112)wheel(b,detailed)
     if(s%632===292)ferry(b)
   }else if(r.zone==='湿滑立交'){
     if(s%296===96)flyover(b,r)
   }else if(high){
     const left=road.length-s
-    if(left>=56 && left%(left<=400?64:192)===0)arch(b,r)
+    if(road.endless ? s%192===0 : left>=56 && left%(left<=400?64:192)===0)arch(b,r)
   }
 }

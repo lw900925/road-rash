@@ -5,6 +5,8 @@ import { createPack } from './rivals'
 import { createPasses } from './traffic'
 import { createPolice } from './police'
 import { prepareActions, resolveActions, applyContact, createSupplies, creditKnockdown } from './actions'
+import { syncRepairs } from './actions/supplies'
+import { refreshField } from './rivals/endless'
 import { tickStart, rankAndFinish, arrestPlayer } from './modes/race'
 
 function key(c:Contact) {
@@ -47,6 +49,11 @@ export function raceUpdate(road:Road):RaceUpdate {
       tickStart(s,publish)
       return
     }
+    if(s.endless){
+      road.advance?.(s.riders[PLAYER].s)
+      syncRepairs(s,road)
+      refreshField(s,road)
+    }
     const emit=withConsequences(s,publish,police)
     const player=assistDuel(s,input)
     s.riders[PLAYER].warning=null
@@ -83,7 +90,7 @@ export function raceUpdate(road:Road):RaceUpdate {
       scheduled.push({at:c.at,priority:c.type==='finish'?40:10,run(){
         if(s.result||!available(s,c.a)||(c.type==='rider'&&!available(s,c.b)))return
         if(c.type==='finish'){
-          if(s.riders[c.a]?.s>=s.config.length)rankAndFinish(s,[c],emit)
+          if(s.config.mode==='race' && s.riders[c.a]?.s>=s.config.length)rankAndFinish(s,[c],emit)
           return
         }
         const id=key(c)
@@ -96,7 +103,7 @@ export function raceUpdate(road:Road):RaceUpdate {
     resolveActions(s,before,road,emit,scheduled)
     incoming(s,bikes)
     touching=latest
-    if(!s.result)rankAndFinish(s,[],emit)
+    if(!s.result && s.config.mode==='race')rankAndFinish(s,[],emit)
     if(!s.result)s.time+=DT
     else for(const r of bikes)r.queued=null
   }

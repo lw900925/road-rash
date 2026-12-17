@@ -191,8 +191,14 @@ export function scenery(road:Road, start:number, end:number, detailed:boolean) {
       const urban=s<820 || city
       const downhill=original?s>=5000&&s<6000:sample.zone==='山坡长下坡'
       if(sample.zone==='服务区与铁路桥'){
-        if(s===11700||s===13940)railway(b)
-        if(s===11600||s===13320||s===14600)station(b,s===13320?-1:1)
+        if(road.endless){
+          const offset=s-(road.landmarks?.[sample.section!]?.s??0)
+          if(offset===180)station(b,1)
+          if(offset===440)railway(b)
+        }else{
+          if(s===11700||s===13940)railway(b)
+          if(s===11600||s===13320||s===14600)station(b,s===13320?-1:1)
+        }
       }
       for (const side of [-1,1]) {
         const edge=sample.width*.5+sample.shoulder
@@ -258,7 +264,7 @@ export function scenery(road:Road, start:number, end:number, detailed:boolean) {
       if(s===60)marker(b,road,s,-1,7,4.4,2.2)
       if(s===88)marker(b,road,s,1,0,5.2,2.6)
       if(!sample.tunnel&&road.landmarks?.some(m=>m.s>=s+100 && m.s<s+104)){
-        marker(b,road,s,1,s<road.length*.55?4:6,4,2)
+        marker(b,road,s,1,(road.endless?s%4000<2000:s<road.length*.55)?4:6,4,2)
       }
     }
     if(s>=0&&s%12===0&&s<48){

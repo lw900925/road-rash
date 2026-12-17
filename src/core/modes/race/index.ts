@@ -49,8 +49,11 @@ function end(s: RaceState, reason: Result['reason']) {
     r.retired ? [Object.freeze({ id: r.id, reason: r.retired })] : [])
   s.result = Object.freeze({
     raceId: s.raceId, reason, rank: reason === 'finish' ? p.rank : null, time: s.time,
-    distance: reason === 'finish' ? s.config.length : Math.max(0, Math.min(progress(p), s.config.length)),
-    bestCombo: p.bestCombo, policeKnockdowns: p.policeKnockdowns,
+    ...(s.endless ? {score:s.score,distance:s.endless.distance,bestCombo:s.endless.bestCombo} : {
+      distance: reason === 'finish' ? s.config.length : Math.max(0, Math.min(progress(p), s.config.length)),
+      bestCombo: p.bestCombo
+    }),
+    policeKnockdowns: p.policeKnockdowns,
     knockdowns: p.knockdowns, nearMisses: p.nearMisses, maxStars: s.pursuit.maxStars,
     retirements: Object.freeze(retirements), hits: p.hits, crashes: p.crashes, maxSpeed: p.maxSpeed
   })
@@ -66,7 +69,7 @@ function retire(s: RaceState, r: RiderState, reason: Retirement, at: number, emi
   r.targets.left = r.targets.right = r.warning = r.telegraph = null
   r.speed = r.throttle = r.brake = r.skid = r.stun = 0
   r.boosting = false
-  rank(s)
+  if(s.config.mode==='race')rank(s)
   emit(reason, r.id, { at })
   if (r.id === PLAYER) {
     s.time += at * DT
@@ -88,7 +91,7 @@ export function arrestPlayer(s: RaceState, at: number, emit: Emit, beforeS?: num
 
 /** 调用时 time 为步初时间。主循环只在仍在比赛时增加 DT。 */
 export function rankAndFinish(s: RaceState, crossings: Contact[], emit: Emit) {
-  if (s.phase !== 'racing' || s.result) return
+  if (s.config.mode!=='race' || s.phase !== 'racing' || s.result) return
   const p = s.riders[PLAYER]
   const remaining = s.config.length - progress(p)
   if (!s.sprintStarted && remaining > 0 && remaining <= sprintDistance(s.config.length)) {

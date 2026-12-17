@@ -47,7 +47,7 @@ function sweep(a:Body, b:Body, endA:Body, endB:Body):Contact | null {
 }
 
 function boundaries(a:RiderState, end:Body, road:Road, out:Contact[], projectedD = end.d) {
-  if (a.style !== 'police' && a.s < road.length && end.s >= road.length) {
+  if (!road.endless && a.style !== 'police' && a.s < road.length && end.s >= road.length) {
     const at = (road.length - a.s) / (end.s - a.s)
     const speed = lerp(a.speed, end.speed, at)
     out.push({a:a.id,b:-1,type:'finish',at,side:'right',relativeSpeed:speed,normalSpeed:speed})

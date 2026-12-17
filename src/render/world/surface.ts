@@ -25,7 +25,8 @@ export function surface(road:Road, start:number, end:number) {
         relief*(.043*Math.cos(s*.027+d*.1)+.023*Math.sin(s*.051) + .012) -
         Math.min(1,Math.max(0,Math.abs(d)-w)/.8)*.024
       pos.push(center.x+right.x*d,center.y+right.y*d+y,center.z+right.z*d)
-      uv.push(d,s)
+      // 纹理和虚线共用 12 公里周期，同一路块的两端保持连续插值。
+      uv.push(d,road.endless && start>=12000?s-start+12000+start%12000:s)
       widths.push(w)
       materials.push(grip,Number(!!structure),shoulder,sample.weather??0)
     }
@@ -57,32 +58,33 @@ export function makeSurfaceMaterial(map:DataTexture,air:Air,road:Road) {
   return new ShaderMaterial({
     side:DoubleSide,
     defines:{[(road.track??'sunset').toUpperCase()]:1},
-    uniforms:{noiseTex:{value:map},...air,finish:{value:road.length}},
+    uniforms:{noiseTex:{value:map},...air,finish:{value:road.endless?-1000:road.length}},
     vertexShader:`
       attribute float halfWidth;
       attribute vec4 pavement;
       varying vec4 coating;
       varying vec3 st;
-      varying vec3 vWorld;
+      varying vec3 toSurface;
       void main(){
         st=vec3(uv,halfWidth);
         coating=pavement;
-        vWorld=position;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.);
+        vec4 eye=modelViewMatrix*vec4(position,1.);
+        toSurface=eye.xyz*mat3(viewMatrix);
+        gl_Position = projectionMatrix * eye;
       }`,
     fragmentShader:airShader+`
       uniform sampler2D noiseTex;
       uniform float finish;
       varying vec4 coating;
       varying vec3 st;
-      varying vec3 vWorld;
+      varying vec3 toSurface;
       float stripe(float x, float width, float blur) {
         return 1.-smoothstep(width-blur,width+blur,abs(x));
       }
       void main() {
         float x=st.x, d=abs(x), s=st.y, edge=d-st.z;
         vec2 p=vec2(x,s);
-        vec3 viewDir=vWorld-cameraPosition;
+        vec3 viewDir=toSurface;
         float depth=length(viewDir);
         float blur=max(fwidth(x)*.65,.003);
         float fade=1.-smoothstep(85.,265.,depth);

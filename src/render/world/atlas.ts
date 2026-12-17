@@ -25,7 +25,7 @@ export function signTexture(track:TrackId='sunset',length=8000):Texture {
   }
   const ivory=track==='sunset'?'#fff4cc':'#f3fbff'
   const [dark,red,gold,sign,top,name,tag,mid,midTag,end,endTag,ad,word]=themes[track]
-  const number=String(length/1000).padStart(2,'0')
+  const number=Number.isFinite(length)?String(length/1000).padStart(2,'0'):'∞'
   for(let i=0;i<8;i++){
     g.save()
     g.translate((i%2)*512,Math.floor(i/2)*256)
