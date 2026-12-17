@@ -36,6 +36,10 @@ test('8 公里实时驾驶、结算与连续重开三局',async({page},info)=>{
       console.log('第一次完赛',JSON.stringify(reports))
       expect(s.result.distance).toBe(8000)
       expect(s.result.reason).toBe('finish')
+      const profile=await page.evaluate(()=>JSON.parse(localStorage.getItem('moto.profile')!))
+      expect(profile).toMatchObject({count:1,distance:8000,recent:[{mode:'race',reason:'finish',time:s.result.time,rank:s.result.rank}]})
+      expect(profile.best).toHaveLength(2)
+      expect(profile.best[1]).toMatchObject({bike:'flame',time:s.result.time,rank:s.result.rank})
       await photo('result')
       break
     }
@@ -115,6 +119,7 @@ test('8 公里实时驾驶、结算与连续重开三局',async({page},info)=>{
     first=state.raceId
     restarts.push({id:first,render})
   }
+  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('moto.profile')!).count)).toBe(1)
   console.log('连续重开',JSON.stringify(restarts))
   for(const entry of restarts){
     expect(Math.abs(entry.render.geometries-restarts[0].render.geometries)).toBeLessThanOrEqual(2)

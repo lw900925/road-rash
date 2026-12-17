@@ -20,6 +20,8 @@ function read(page:Page){
     const {time,step,config,phase,result,score,endless}=s
     const p=s.riders[0]
     return {time,step,config,phase,result,score,endless,paused,render,audio,caps,dropped,p,ahead,future,
+      obstacle:s.traffic.filter(c=>c.s>p.s&&c.s-p.s<(c.speed<0?250:145))
+        .sort((a,b)=>(a.s-p.s)/Math.max(1,p.speed-a.speed)-(b.s-p.s)/Math.max(1,p.speed-b.speed))[0],
       traffic:s.traffic.length,police:s.police.length,supplies:s.supplies.length,nitro:s.nitroSupplies.length,
       repairs:s.repairs,stars:s.pursuit.stars,
       repair:events.filter(e=>e.source===0&&e.type==='repairPickup').at(-1),
@@ -59,6 +61,7 @@ function watchFrames(page:Page){
 
 test('无尽乱斗按正常时钟驾驶，按分钟记录资源、得分与暂停恢复',async({page,browser},info)=>{
   test.skip(process.env.ENDLESS_REAL!=='1','设置 ENDLESS_REAL=1 运行无尽实赛，默认 30 分钟')
+  const seekCrash=process.env.ENDLESS_CRASH==='1'
   const seconds=Number(process.env.ENDLESS_SECONDS??1800)
   if(!Number.isFinite(seconds)||seconds<=0)throw Error('ENDLESS_SECONDS 必须是正数')
   test.setTimeout(120_000+Math.ceil(seconds*2000))
@@ -99,7 +102,7 @@ test('无尽乱斗按正常时钟驾驶，按分钟记录资源、得分与暂�
   const {config}=await read(page)
   expect(config).toMatchObject({mode:'endless',track:'sunset',bike:'storm',difficulty:'casual'})
   if(seed!==undefined)expect(config.seed).toBe(seed)
-  await record('发车',{config,seconds,browser:browser.version(),viewport:landscape,fixedSeed:seed!==undefined})
+  await record('发车',{config,seconds,browser:browser.version(),viewport:landscape,fixedSeed:seed!==undefined,seekCrash})
   await page.waitForFunction(()=>window.__moto.state.phase==='racing')
   const monitor=await watchFrames(page)
   const held=new Set<string>()
@@ -145,7 +148,7 @@ test('无尽乱斗按正常时钟驾驶，按分钟记录资源、得分与暂�
       if(seconds>=1800){
         expect(pauses.has('行驶')).toBe(true)
         if(endless.bestCombo>=2)expect(pauses.has('连击')).toBe(true)
-        if(p.crashes)expect(pauses.has('事故')).toBe(true)
+        if(seekCrash||p.crashes)expect(pauses.has('事故')).toBe(true)
       }
       expect(errors).toEqual([])
       break
@@ -182,7 +185,9 @@ test('无尽乱斗按正常时钟驾驶，按分钟记录资源、得分与暂�
     }
     if(phase==='racing'&&!p.recovery){
       const wrench=s.repairs.find(r=>r.s>p.s&&r.s-p.s<160)
-      const aim=wrench?wrench.d*Math.min(1,(160-(wrench.s-p.s))/75):0
+      // 可选的事故回归只改变驾驶目标。避开维修区，发生第一次摔车后立即恢复正常驾驶。
+      const obstacle=seekCrash&&!p.crashes&&p.s>1800&&p.durability>55&&s.obstacle
+      const aim=wrench?wrench.d*Math.min(1,(160-(wrench.s-p.s))/75):obstacle?obstacle.d:0
       const v=p.speed
       const turn=ahead.curvature*v*v/cornerGrip(p.bike,ahead.grip)+.32*(aim-p.d)-p.yaw*2.7-p.steer*.27
       const cap=Math.min(...[ahead,...future].map(r=>Math.sqrt(

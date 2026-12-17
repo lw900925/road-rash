@@ -43,6 +43,8 @@ for(const scenario of ['damage','stop'] as const){
         await photo(scenario)
         expect(s.result.reason).toBe(scenario==='stop'?'arrested':'broken')
         expect(s.result.rank).toBeNull()
+        const profile=await page.evaluate(()=>JSON.parse(localStorage.getItem('moto.profile')!))
+        expect(profile).toMatchObject({count:1,best:[],recent:[{mode:'race',reason:s.result.reason,rank:null}]})
         await expect(page.getByText(scenario==='stop'?'被捕':'车辆损坏',{exact:true}).first()).toBeVisible()
         break
       }
