@@ -3,6 +3,7 @@ import { sprintDistance } from '../../core/modes/race'
 import { feedbackCursor } from '../../audio/feedback'
 
 const recoveryLabels = { roll: '摔车', rise: '起身', run: '跑回机车', mount: '重新上车' }
+const points = {distance:'里程', nearMiss:'惊险超车', rider:'击倒车手', police:'击倒警摩'}
 export const itemNames: Record<Item, string> = { bat: '棒球棍', baton: '警棍', chain: '铁链' }
 
 /** 使用有效比赛时间，暂停时连短提示也保留在原进度。 */
@@ -32,8 +33,9 @@ export function createNotice() {
     // 一击可以同时触发连击、反击和击倒。补给和惊险超车在仪表旁单独显示。
     let priority = 0
     let comboHit: RaceEvent | undefined
+    const streak = s.endless ? ' 连中' : ' 连击'
     const prefix = (e: RaceEvent) => comboHit && comboHit.actionId === e.actionId && comboHit.target === e.target
-      ? comboHit.combo + ' 连击 · ' : ''
+      ? comboHit.combo + streak + ' · ' : ''
     function show(message: string, level: number) {
       if (level < priority) return
       priority = level
@@ -46,7 +48,7 @@ export function createNotice() {
         case 'hit':
           if (e.combo && e.combo >= 2) {
             comboHit = e
-            show(e.combo + ' 连击', 2)
+            show(e.combo + streak, 2)
           }
           break
         case 'counter': {
@@ -62,6 +64,7 @@ export function createNotice() {
         case 'stars': if (e.value) show('通缉 ' + e.value + ' 星', 1); break
         case 'escape': show('已摆脱追捕', 1); break
         case 'nearMiss':
+          if (s.endless) break
           pass = '惊险超车'
           passUntil = s.time + 1.15
           break
@@ -88,7 +91,9 @@ export function createNotice() {
     const wrench = s.phase === 'racing' && !p.recovery && s.repairs.find(point =>
       point.s > p.s && point.s - p.s <= 180 && !point.claimed.includes(PLAYER))
     const hint = wrench ? (wrench.d > 0 ? '右侧' : '左侧') + '扳手 · ' + Math.ceil(wrench.s - p.s) + ' m' : ''
+    const gain = s.endless?.last
+    const award = gain && s.time - gain.at < 1.15 && !p.recovery ? points[gain.kind] + ' +' + gain.points : ''
     return { text, countdown: countdown || go, sprint: sprintAt !== undefined,
-      pass: hint || (s.time < passUntil && !p.recovery ? pass : '') }
+      pass: hint || (s.time < passUntil && !p.recovery ? pass : award) }
   }
 }

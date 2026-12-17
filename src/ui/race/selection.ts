@@ -1,6 +1,6 @@
 import { bikes, courses, courseLength, DEFAULT_SELECTION, tracks } from '../../config/catalog'
 import type { BikeId, Course, Selection, TrackId } from '../../core/types'
-import { bike, flag, title } from './art'
+import { bike, flag, infinity, title, trophy } from './art'
 import './selection.css'
 
 type Page = 'home' | 'tracks' | 'garage'
@@ -37,6 +37,10 @@ export const homeChoices = `
   <div class="sr-headline">
     <h1></h1><div class="sr-english" aria-hidden="true"></div>
   </div>
+  <div class="sr-picker sr-modes" role="group" aria-label="比赛模式">
+    <button type="button" data-mode="race">${flag}经典竞速</button>
+    <button type="button" data-mode="endless">${infinity}无尽乱斗</button>
+  </div>
   <div class="sr-spec">
     <button type="button" data-open="tracks" aria-label="选择赛道">${flag}<span>选路<b></b></span></button>
     <button type="button" data-open="garage" aria-label="选择机车">${bike}<span>车库<b></b></span></button>
@@ -57,6 +61,7 @@ export const selectionPanel = `
         <div class="sr-courses" role="group" aria-label="赛程">
           ${courseIds.map(id => `<button type="button" data-course="${id}" aria-label="${courses[id]}">${courses[id]}<strong></strong></button>`).join('')}
         </div>
+        <div class="sr-personal-best">${trophy}<span></span><b></b></div>
       </div>
       <div class="sr-bike-panel">
         <div class="sr-bikes" role="group" aria-label="机车选择">
@@ -91,7 +96,8 @@ function wordmark(id: TrackId) {
     </g></svg>`
 }
 
-export function createSelection(view: HTMLElement, preview: Preview | undefined, signal: AbortSignal) {
+export function createSelection(view: HTMLElement, preview: Preview | undefined, signal: AbortSignal,
+  optionsFor: {confirm: (choice: Selection) => void; record: (track: TrackId) => string}) {
   const get = (name: string) => view.querySelector<HTMLElement>(name)!
   const options = { signal }
   const panel = get('.sr-select')
@@ -107,7 +113,8 @@ export function createSelection(view: HTMLElement, preview: Preview | undefined,
     heading.innerHTML = wordmark(track)
     heading.setAttribute('aria-label', tracks[track].name)
     get('.sr-english').textContent = tracks[track].english
-    get('[data-open=tracks] b').textContent = courses[course] + ' ' + courseLength(track, course) / 1000 + ' KM'
+    get('[data-open=tracks] b').textContent = view.dataset.game === 'endless' ? '无固定终点' :
+      courses[course] + ' ' + courseLength(track, course) / 1000 + ' KM'
     get('[data-open=garage] b').textContent = bikes[bike].name
   }
   function render() {
@@ -126,15 +133,21 @@ export function createSelection(view: HTMLElement, preview: Preview | undefined,
             courseLength(track, button.dataset.course as Course) / 1000 + ' KM'
         }
       }
+      const endless = view.dataset.game === 'endless'
       const km = courseLength(track, course) / 1000
       // 按设计参考均速 135～155 km/h 估算，极速体验也保留一分钟的区间。
       const to = Math.ceil(km * 60 / 135)
       const from = Math.min(to - 1, Math.round(km * 60 / 155))
-      get('.sr-duration').textContent = page === 'tracks' ? '预计 ' + from + '～' + to + ' 分钟' : ''
+      get('.sr-duration').textContent = page !== 'tracks' ? '' : endless ? '无固定终点' : '预计 ' + from + '～' + to + ' 分钟'
+      if (endless) {
+        get('.sr-personal-best span').textContent = road.name + ' · 个人最高分'
+        get('.sr-personal-best b').textContent = optionsFor.record(track)
+      }
       get('.sr-route-note strong').textContent = road.landmarks
       get('.sr-route-note span').textContent = road.feature
       get('.sr-route-note b').textContent = '推荐机车 · ' + bikes[road.recommend].name
-      get('.sr-route-note small').textContent = course === 'long' ? '两处扳手 · 每次耐久最多 +25' : ''
+      get('.sr-route-note small').textContent = endless ? '约每 8 公里一把扳手 · 耐久 +25' :
+        course === 'long' ? '两处扳手 · 每次耐久最多 +25' : ''
       get('.sr-bike-note strong').textContent = model.name
       get('.sr-bike-note span').textContent = model.note
       get('.sr-ratings').querySelectorAll('div').forEach((row, i) => {
@@ -159,7 +172,10 @@ export function createSelection(view: HTMLElement, preview: Preview | undefined,
   }
   function closePanel(accept: boolean) {
     const old = page
-    if (accept) confirmed = {...draft}
+    if (accept) {
+      confirmed = {...draft}
+      optionsFor.confirm({...confirmed})
+    }
     show('home')
     get('.sr-home [data-open=' + old + ']').focus({preventScroll:true})
   }
@@ -214,6 +230,7 @@ export function createSelection(view: HTMLElement, preview: Preview | undefined,
 
   return {
     show,
+    reflect,
     current: () => ({...confirmed}),
     restore({track, course, bike}: Selection) {
       confirmed = {track, course, bike}

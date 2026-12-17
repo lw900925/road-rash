@@ -1,15 +1,20 @@
-import { PLAYER, type Difficulty, type RaceEvent, type Snapshot, type SteeringMode, type Selection } from '../../core/types'
+import { PLAYER, type Difficulty, type RaceEvent, type Snapshot, type SteeringMode, type Selection, type GameMode, type TrackId } from '../../core/types'
+import { defaults, type Preferences, type Profile, type SaveStatus } from '../../platform/profile'
 import { incoming, pursuitStatus, raceTitle } from './summary'
 import { createNotice, itemNames } from './notice'
-import { arrow, badge, bars, bolt, flag, heart, items, keys, shield, siren, star, stick } from './art'
+import { arrow, badge, bars, bolt, flag, heart, items, keys, shield, siren, sliders, star, stick, trophy } from './art'
 import { bikes, courses, tracks } from '../../config/catalog'
 import './race.css'
 import { createSelection, homeChoices, selectionPanel, type Preview } from './selection'
+import './modes.css'
 
 type Hooks = {
-  start: (difficulty: Difficulty, steering?: SteeringMode, choice?: Selection) => void
+  start: (difficulty: Difficulty, steering?: SteeringMode, choice?: Selection, mode?: GameMode) => void
   home: () => void
   preview?: Preview
+  profile?: () => Profile
+  change?: (patch: Partial<Preferences>) => void
+  open?: (page: 'settings' | 'records') => void
 }
 const difficulties = { casual: '休闲', standard: '标准', challenge: '挑战' }
 const reasons = { finish: '完赛', broken: '车辆损坏', arrested: '被捕', abandon: '放弃比赛' }
@@ -29,16 +34,23 @@ function content() {
   const action = (text: string) => `<button type="button" class="sr-primary"><strong>${text}</strong>${arrow}</button>`
   return `
     <div class="sr-menu">
-      <div class="sr-brand">${badge}<span>公路摩托竞速</span><small>${bars}<b data-label="grid"></b> 人竞速</small></div>
+      <div class="sr-brand">${badge}<span>公路摩托竞速</span><small>${bars}<b data-label="grid"></b></small></div>
+      <nav class="sr-tools" aria-label="个人菜单">
+        <button type="button" data-panel="records">${trophy}个人纪录</button>
+        <button type="button" data-panel="settings">${sliders}设置</button>
+      </nav>
+      <div class="sr-storage" role="status" data-label="storage"></div>
       <section class="sr-home">
         ${homeChoices}
-        <div class="sr-picker sr-difficulty" role="group" aria-label="比赛难度">
-          ${Object.entries(difficulties).map(([value, name]) =>
-            `<button type="button" data-difficulty="${value}">${name}</button>`).join('')}
-        </div>
-        <div class="sr-picker sr-steering" role="group" aria-label="转向方式">
-          <button type="button" data-steering="buttons">${keys}按键</button>
-          <button type="button" data-steering="stick">${stick}摇杆</button>
+        <div class="sr-handling">
+          <div class="sr-picker sr-difficulty" role="group" aria-label="比赛难度">
+            ${Object.entries(difficulties).map(([value, name]) =>
+              `<button type="button" data-difficulty="${value}">${name}</button>`).join('')}
+          </div>
+          <div class="sr-picker sr-steering" role="group" aria-label="转向方式">
+            <button type="button" data-steering="buttons">${keys}按键</button>
+            <button type="button" data-steering="stick">${stick}摇杆</button>
+          </div>
         </div>
         ${action('开始比赛')}
       </section>
@@ -46,18 +58,20 @@ function content() {
       <div class="sr-tips">
         <div class="sr-keyboard">
           <div><kbd>W</kbd>油门 <kbd>S</kbd>刹车 <kbd>A</kbd><kbd>D</kbd>转向 <kbd>空格</kbd>氮气 / 加速</div>
-          <div><kbd>J</kbd>左攻 <kbd>K</kbd>右攻 <span>点按出招，按住连踢 · 拾取闪电补氮气</span></div>
+          <div><kbd>J</kbd>左攻 <kbd>K</kbd>右攻 <span data-label="key-help"></span></div>
         </div>
-        <div class="sr-touch">自动给油，按氮气或加速脱离缠斗<span>点按出招，按住连踢 · 拾取闪电补氮气</span></div>
+        <div class="sr-touch"><b data-label="drive-help"></b><span data-label="touch-help"></span></div>
       </div>
       <section class="sr-result">
         <h2>${flag} <span data-label="mode"></span><b class="sr-title" data-label="title"></b></h2>
         <div class="sr-result-selection" data-label="result-selection"></div>
         <div class="sr-result-rank">
           <span class="sr-place">第 <b data-label="place"></b> 名</span>
+          <span class="sr-total"><b data-label="total"></b> 分</span>
           <strong data-label="reason"></strong>
           <span class="sr-time" data-label="time"></span>
         </div>
+        <div class="sr-personal" data-label="improvements"></div>
         <div class="sr-summary">
           <span>行驶距离 <b data-label="distance"></b></span>
           <span>最高通缉 <b data-label="max-stars"></b> 星</span>
@@ -65,7 +79,7 @@ function content() {
           <span>最高时速 <b data-label="max"></b> km/h</span>
           <span>命中 <b data-label="hits"></b> 次</span>
           <span>击倒 <b data-label="knockdowns"></b> 次</span>
-          <span>最高连击 <b data-label="combo"></b> 次</span>
+          <span><span data-label="combo-label"></span> <b data-label="combo"></b> 次</span>
           <span>击倒警摩 <b data-label="patrols"></b> 次</span>
           <span>惊险超车 <b data-label="passes"></b> 次</span>
           <span>摔车 <b data-label="crashes"></b> 次</span>
@@ -84,6 +98,10 @@ function content() {
         <div class="sr-route">
           <span>${flag} 剩余 <b data-label="remaining"></b></span>
           ${strip('route')}
+        </div>
+        <div class="sr-score">
+          <div><b data-label="score"></b> 分 <span data-label="mileage"></span></div>
+          <div class="sr-chain" hidden><span data-label="chain"></span>${strip('window')}</div>
         </div>
       </div>
       <div class="sr-condition">
@@ -138,29 +156,62 @@ export function createHud(root: HTMLElement, hooks: Hooks) {
 
   const listeners = new AbortController()
   const options = {signal: listeners.signal}
-  const selection = createSelection(view, hooks.preview, listeners.signal)
-  let selected: Difficulty = 'standard'
-  const choices = view.querySelectorAll<HTMLButtonElement>('[data-difficulty]')
-  function choose(level: Difficulty) {
-    selected = level
-    choices.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.difficulty === level)))
+  const settings = {...defaults, ...hooks.profile?.().settings}
+  let temporary = false, incomplete = false, grid = 29
+  function record(track: TrackId) {
+    const best = hooks.profile?.().best.find(b => b.mode === 'endless' && b.version === '4.0' &&
+      b.track === track && b.difficulty === settings.difficulty)
+    return best?.score === undefined ? '暂无纪录' : best.score + ' 分'
   }
-  choose(selected)
-  choices.forEach(button => button.addEventListener('click', () => {
-    if (view.dataset.page === 'home') choose(button.dataset.difficulty as Difficulty)
-  }, options))
-  let steering: SteeringMode = 'buttons'
-  const modes = view.querySelectorAll<HTMLButtonElement>('[data-steering]')
-  function steer(mode: SteeringMode) {
-    steering = mode
-    modes.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.steering === mode)))
+  const selection = createSelection(view, hooks.preview, listeners.signal, {confirm: change, record})
+  selection.restore(settings)
+  const pickers = view.querySelectorAll<HTMLButtonElement>('.sr-picker button')
+  function reflectMenu() {
+    const endless = settings.mode === 'endless'
+    view.dataset.game = settings.mode
+    for (const button of pickers) {
+      const {mode, difficulty, steering} = button.dataset
+      button.setAttribute('aria-pressed', String(mode === settings.mode ||
+        difficulty === settings.difficulty || steering === settings.steering))
+    }
+    set('grid', endless ? '最高分 · ' + record(settings.track) : grid + ' 人竞速')
+    set('drive-help', settings.automatic ? '左手转向 · 自动给油' : '按住油门，左右拖动转向')
+    const hint = !settings.seenHelp ? '点按出拳或用道具，按住连续侧踢' :
+      endless ? '惊险超车或击倒，5 秒内接续得分' : '点按出招，按住连踢 · 拾取闪电补氮气'
+    set('key-help', hint)
+    set('touch-help', !settings.seenHelp ? '左攻或右攻，' + hint : hint)
+    set('storage', [incomplete ? '上局未完成，未计入成绩' : '', temporary ? '设置仅在当前页面保留' : ''].filter(Boolean).join('\n'))
   }
-  steer(steering)
-  modes.forEach(button => button.addEventListener('click', () => {
-    if (view.dataset.page === 'home') steer(button.dataset.steering as SteeringMode)
-  }, options))
+  function change(patch: Partial<Preferences>) {
+    Object.assign(settings, patch)
+    hooks.change?.(patch)
+    reflectMenu()
+    if (patch.mode) selection.reflect()
+  }
+  // 设置弹窗关闭、存储降级时只更新已确认的选项，不覆盖车库或选路的草稿。
+  function refresh(status?: SaveStatus, interrupted?: boolean) {
+    temporary = status?.temporary ?? temporary
+    incomplete = interrupted ?? incomplete
+    Object.assign(settings, hooks.profile?.().settings)
+    selection.restore(settings)
+    if (view.dataset.page === 'home') {
+      reflectMenu()
+      if (view.dataset.selection === 'home') selection.reflect()
+    }
+  }
+  for (const button of pickers) button.addEventListener('click', () => {
+    if (view.dataset.page !== 'home') return
+    const {mode, difficulty, steering} = button.dataset
+    if (mode) change({mode:mode as GameMode})
+    else if (difficulty) change({difficulty:difficulty as Difficulty})
+    else if (steering) change({steering:steering as SteeringMode})
+  }, options)
+  for (const page of ['settings','records'] as const) {
+    view.querySelector('[data-panel=' + page + ']')!.addEventListener('click', () => hooks.open?.(page), options)
+  }
   const start = () => {
-    if (view.dataset.page === 'home' || view.dataset.page === 'result') hooks.start(selected, steering, selection.current())
+    if (view.dataset.page === 'home' || view.dataset.page === 'result')
+      hooks.start(settings.difficulty, settings.steering, selection.current(), settings.mode)
   }
   view.querySelectorAll('.sr-home .sr-primary, .sr-result .sr-primary').forEach(b => b.addEventListener('click', start, options))
   let nextHome: 'home' | 'tracks' = 'home'
@@ -178,37 +229,50 @@ export function createHud(root: HTMLElement, hooks: Hooks) {
   const arrest = view.querySelector<HTMLElement>('.sr-arrest')!
   const retired = view.querySelector<HTMLElement>('.sr-retirements')!
   const list = retired.querySelector('ul')!
-  function update(s: Snapshot, mobile: boolean, events: readonly RaceEvent[] = []) {
+  const chain = view.querySelector<HTMLElement>('.sr-chain')!
+  function update(s: Snapshot, mobile: boolean, events: readonly RaceEvent[] = [], saved?: SaveStatus) {
     const page = s.phase === 'ready' || s.phase === 'abandoned' ? 'home' : s.phase === 'finished' ? 'result' : 'race'
     const pageChanged = page !== view.dataset.page
     const changed = pageChanged || lastId !== s.raceId
     if (changed) {
       view.dataset.page = page
+      grid = s.riders.length
       lastId = s.raceId
+      if (page !== 'home') {
+        incomplete = false
+        view.dataset.game = s.config.mode
+        set('grid', s.config.mode === 'endless' ? '无尽乱斗' : grid + ' 人竞速')
+      }
     }
     view.classList.toggle('sr-mobile', mobile)
     if (page === 'home') {
+      if (changed) {
+        reflectMenu()
+        retired.hidden = true
+      }
       if (pageChanged) {
         selection.show(nextHome)
         nextHome = 'home'
-      }
-      if (changed) {
-        set('grid', s.riders.length)
-        retired.hidden = true
       }
       return
     }
     if (page === 'result') {
       if (changed && s.result) {
         const r = s.result
-        choose(s.config.difficulty)
+        const {mode, track, bike, difficulty} = s.config
+        Object.assign(settings, {mode, track, bike, difficulty})
+        if (s.config.mode === 'race') settings.course = s.config.course
+        selection.restore(settings)
         const finished = r.reason === 'finish'
-        view.classList.toggle('sr-failed', !finished)
-        if(s.config.mode!=='race') return
-        selection.restore(s.config)
-        set('mode', tracks[s.config.track].name + ' · ' + difficulties[selected] + (finished ? ' · 完赛' : ' · 退赛'))
-        set('result-selection', courses[s.config.course] + ' · ' + s.config.length / 1000 + ' KM · ' + bikes[s.config.bike].name)
-        set('title', raceTitle(r))
+        const endless = mode === 'endless'
+        view.classList.toggle('sr-failed', !finished && !endless)
+        set('mode', tracks[track].name + ' · ' + difficulties[difficulty] + (endless ? ' · 无尽乱斗' : finished ? ' · 完赛' : ' · 退赛'))
+        set('result-selection', s.config.mode === 'race'
+          ? courses[s.config.course] + ' · ' + s.config.length / 1000 + ' KM · ' + bikes[bike].name
+          : bikes[bike].name + ' · ' + clock(r.time))
+        set('title', endless ? '' : raceTitle(r))
+        set('total', endless ? r.score ?? s.score : '')
+        set('combo-label', endless ? '最长得分连击' : '最高连击')
         set('place', r.rank ?? '')
         set('reason', finished ? '' : reasons[r.reason])
         set('time', finished ? clock(r.time) : '')
@@ -222,8 +286,11 @@ export function createHud(root: HTMLElement, hooks: Hooks) {
         set('knockdowns', r.knockdowns)
         set('passes', r.nearMisses)
         set('crashes', r.crashes)
+        temporary = saved?.temporary ?? temporary
+        set('storage', temporary ? '本次成绩仅在当前页面保留' : '')
+        set('improvements', saved?.improvements.length ? '新纪录 · ' + saved.improvements.join(' / ') : '')
         list.replaceChildren()
-        for (const {id, reason} of r.retirements) {
+        if (!endless) for (const {id, reason} of r.retirements) {
           if (id === PLAYER) continue
           const row = document.createElement('li')
           const name = document.createElement('b')
@@ -240,12 +307,23 @@ export function createHud(root: HTMLElement, hooks: Hooks) {
     const p = s.riders[PLAYER]
     const progress = p.recovery?.start.s ?? p.s
     const remaining = Math.max(0, s.config.length - progress)
-    set('rank', p.rank)
-    set('field', s.riders.length)
-    set('remaining', distance(remaining))
+    if (s.endless) {
+      const {combo, multiplier, until} = s.endless
+      set('score', s.score)
+      set('mileage', distance(Math.floor(s.endless.distance)))
+      chain.hidden = !combo
+      if (combo) {
+        set('chain', combo + ' 连击 ×' + multiplier)
+        bar('window', (until - s.time) / 5)
+      }
+    } else {
+      set('rank', p.rank)
+      set('field', s.riders.length)
+      set('remaining', distance(remaining))
+      bar('route', progress / s.config.length)
+    }
     set('elapsed', clock(s.time))
     set('speed', Math.max(0, Math.round(p.speed * 3.6)))
-    bar('route', progress / s.config.length)
     bar('stamina', p.stamina / 100)
     bar('durability', p.durability / 100)
     bar('nitro', p.nitro / 100)
@@ -304,7 +382,7 @@ export function createHud(root: HTMLElement, hooks: Hooks) {
     set('pass', notice.pass)
   }
   return {
-    update,
+    update, refresh,
     dispose() {
       listeners.abort()
       view.remove()
