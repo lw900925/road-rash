@@ -4017,5 +4017,98 @@
       "dropped": 0,
       "caps": 0
     }
-  ]
+  ],
+  "published": {
+    "version": 6,
+    "url": "https://road-rash.lw900925.chatgpt.site",
+    "title": "亡命车手",
+    "access": "public",
+    "gameCommit": "3996879dd4acc8a19310ee3d0aceb0624e22f258",
+    "siteCommit": "cb7378dd09cedbed6f36e6d447fd48630d34275c",
+    "archiveHash": "sha256:fb86a20b22a4824d1fbd66f30cd9cfa6d31f6381a23e92fd77f33121004967dc",
+    "files": 74,
+    "matched": 74,
+    "ranges": [
+      {
+        "path": "assets/boss-battle-9-opening-CCcPl1Jw.m4a",
+        "status": 200,
+        "bytes": 423045,
+        "type": "application/octet-stream",
+        "range": null,
+        "accept": null,
+        "cache": null
+      },
+      {
+        "path": "assets/siren-DjMG3eHi.mp3",
+        "status": 200,
+        "bytes": 195603,
+        "type": "audio/mpeg",
+        "range": null,
+        "accept": null,
+        "cache": null
+      },
+      {
+        "path": "assets/sunset-Di5GAoTP.mp3",
+        "status": 200,
+        "bytes": 4381920,
+        "type": "audio/mpeg",
+        "range": null,
+        "accept": null,
+        "cache": null
+      }
+    ],
+    "networkChrome": [
+      {
+        "key": "home",
+        "title": "亡命车手 · 夕阳公路",
+        "requests": 7,
+        "transfer": 291840,
+        "mediaRequests": 0,
+        "mediaBytes": 0,
+        "active": [],
+        "sampleStarts": 0
+      },
+      {
+        "key": "race12",
+        "title": "亡命车手 · 夕阳公路",
+        "requests": 16,
+        "transfer": 1059035,
+        "mediaRequests": 9,
+        "mediaBytes": 767195,
+        "active": [
+          [
+            "sunset-Di5GAoTP.mp3",
+            8.23627,
+            4
+          ]
+        ],
+        "sampleStarts": 6
+      }
+    ],
+    "webkit": [
+      "200 亡命车手 · 夕阳公路",
+      "菜单实播 [ [ 'gearhead-1GEymI9a.mp3', 0.21621916652657092 ] ]",
+      "高原音乐 [ [ 'highland-DVSjb_2v.mp3', 11.51420541663654 ] ]",
+      "恢复 [ [ 'highland-DVSjb_2v.mp3', 15.846911204985457 ] ]",
+      "网页故障 0"
+    ],
+    "media": [
+      "chromium 200 亡命车手 · 夕阳公路",
+      "webkit 200 亡命车手 · 夕阳公路",
+      "chromium boss-battle-9-loop-dY_o18LT.m4a playing 0.366579 42.477868 1280",
+      "webkit boss-battle-9-loop-dY_o18LT.m4a playing 0.4447668694173858 42.45319727891157 2066",
+      "webkit boss-battle-9-opening-CCcPl1Jw.m4a playing 0.4838678716457653 16.966485260770973 1484",
+      "chromium boss-battle-9-opening-CCcPl1Jw.m4a playing 0.484792 16.991156 2681",
+      "chromium super-wreck-roadway-B_VhaxMK.m4a playing 0.488176 134.405 1595",
+      "webkit super-wreck-roadway-B_VhaxMK.m4a playing 0.41024362539320125 134.405 3236",
+      "webkit highland-DVSjb_2v.mp3 playing 0.30017130138642123 175.59510204081633 1077",
+      "webkit neon-D3YpSmwe.mp3 playing 0.48250461559629343 182.20408163265307 2310",
+      "webkit siren-DjMG3eHi.mp3 playing 0.5182736156560918 12.199183673469388 1993",
+      "webkit snow-BfuiR4Xa.mp3 playing 0.28470223720175114 111.41224489795918 1469",
+      "chromium highland-DVSjb_2v.mp3 playing 0.486268 175.595042 8495",
+      "chromium neon-D3YpSmwe.mp3 playing 0.480916 182.204042 10060",
+      "chromium siren-DjMG3eHi.mp3 playing 0.480155 12.16 9951",
+      "chromium snow-BfuiR4Xa.mp3 playing 0.475341 111.255458 1199"
+    ]
+  }
 }
