@@ -140,7 +140,7 @@
 }
 .rp-options { display: flex; gap: 4px; transform: skewX(-8deg); margin-right: 4px }
 .rp-options button {
-  min-width: 4.3em;
+  min-width: 4em;
   font-size: .95em;
   background: #0d0c15aa;
   border: 1px solid #fff7e44a;
@@ -209,7 +209,18 @@
   overflow-wrap: anywhere;
 }
 .rp-records h3 span { font-size: .9em; color: #ffad7f }
-.rp-records h3 small { margin-left: auto }
+.rp-records h3 .rp-rule {
+  margin-left: auto;
+  padding: .2em .55em;
+  border: 1px solid var(--line);
+  background: #0b0a1469;
+  white-space: nowrap;
+}
+.rp-records h3 .rp-rule-current {
+  color: #ffe6b6;
+  border-color: #ffad7f8c;
+  background: #bb421d3b;
+}
 .rp-records table {
   width: 100%;
   table-layout: fixed;
@@ -253,7 +264,7 @@
   .rp-panel nav button { min-height: 44px; gap: .45em }
   .rp-records { padding-block: .45em }
   .rp-settings small { display: none }
-  .rp-options button { min-width: 3.8em; min-height: 40px }
+  .rp-options button { min-width: 3.15em; min-height: 40px }
 }
 @media (max-width: 600px) {
   .rp-panel { font-size: 13px }

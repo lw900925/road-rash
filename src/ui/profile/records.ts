@@ -1,4 +1,5 @@
 import { bikes, courses, courseLength, tracks } from '../../config/catalog'
+import { ENDLESS_VERSION, RACE_VERSION } from '../../config/race'
 import type { Best, HistoryEntry, Profile, RecordGroup } from '../../platform/profile'
 
 const levels = {casual:'休闲', standard:'标准', challenge:'挑战'}
@@ -20,9 +21,17 @@ function element<K extends keyof HTMLElementTagNameMap>(tag: K, text: string) {
   node.textContent = text
   return node
 }
+function isCurrent({mode, version}: RecordGroup) {
+  return version === (mode === 'endless' ? ENDLESS_VERSION : RACE_VERSION)
+}
+
 function heading(record: RecordGroup) {
   const h = element('h3', tracks[record.track].name)
-  h.append(element('span', course(record)), element('small', levels[record.difficulty] + ' · v' + record.version))
+  const current = isCurrent(record)
+  const rule = element('small', (current ? '现行规则' : '历史规则') + ' v' + record.version)
+  rule.classList.add('rp-rule')
+  rule.classList.toggle('rp-rule-current', current)
+  h.append(element('span', course(record) + ' · ' + levels[record.difficulty]), rule)
   return h
 }
 
@@ -82,11 +91,15 @@ export function drawRecords(list: HTMLElement, profile: Profile, index: number) 
       if (!groups.has(key)) groups.set(key, [])
       groups.get(key)!.push(best)
     }
-    // 先展示当前选中的赛道与难度，旧规则及其他组合仍可向下查看。
+    // 现行规则优先，同一规则下优先显示当前的赛道、难度和赛程。
     const order = ([first]: Best[]) => Number(first.track !== profile.settings.track) * 4 +
       Number(first.difficulty !== profile.settings.difficulty) * 2 +
       Number(first.mode === 'race' && first.course !== profile.settings.course)
-    for (const group of [...groups.values()].sort((a, b) => order(a) - order(b))) rows.append(bestTable(group))
+    const sorted = [...groups.values()].sort((a, b) =>
+      Number(isCurrent(b[0])) - Number(isCurrent(a[0])) ||
+      b[0].version.localeCompare(a[0].version, undefined, {numeric:true}) ||
+      order(a) - order(b))
+    for (const group of sorted) rows.append(bestTable(group))
   }
   if (!rows.childElementCount) {
     rows.classList.add('rp-empty')

@@ -1,6 +1,6 @@
 import { bikes, courses, courseLength, DEFAULT_SELECTION, tracks } from '../../config/catalog'
 import type { BikeId, Course, Selection, TrackId } from '../../core/types'
-import { bike, flag, infinity, title, trophy } from './art'
+import { bike, flag, infinity, speaker, title, trophy } from './art'
 import './selection.css'
 
 type Page = 'home' | 'tracks' | 'garage'
@@ -35,14 +35,14 @@ const scenery: Record<TrackId, string> = {
 const artwork = (id: TrackId) => `<svg viewBox="0 0 200 80" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">${scenery[id]}</svg>`
 export const homeChoices = `
   <div class="sr-headline">
-    <h1></h1><div class="sr-english" aria-hidden="true"></div>
+    <h1 aria-label="亡命车手">${title}</h1><div class="sr-english" aria-hidden="true"></div>
   </div>
   <div class="sr-picker sr-modes" role="group" aria-label="比赛模式">
     <button type="button" data-mode="race">${flag}经典竞速</button>
     <button type="button" data-mode="endless">${infinity}无尽乱斗</button>
   </div>
   <div class="sr-spec">
-    <button type="button" data-open="tracks" aria-label="选择赛道">${flag}<span>选路<b></b></span></button>
+    <button type="button" data-open="tracks" aria-label="选择赛道">${flag}<span><small data-home-track></small><b></b></span></button>
     <button type="button" data-open="garage" aria-label="选择机车">${bike}<span>车库<b></b></span></button>
   </div>`
 
@@ -74,6 +74,7 @@ export const selectionPanel = `
       <div class="sr-accept-row">
         <button type="button" class="sr-primary sr-accept"><strong>确认选择</strong>${flag}</button>
         <span class="sr-duration"></span>
+        <button type="button" class="sr-test-bike">${speaker}试车</button>
       </div>
     </div>
     <div class="sr-spin" tabindex="0" role="slider" aria-label="旋转机车" aria-valuemin="0" aria-valuemax="359">
@@ -92,23 +93,15 @@ export const selectionPanel = `
     <div class="sr-bike-note" aria-live="polite"><strong></strong><span></span></div>
   </section>`
 
-// 延续夕阳公路的斜切字标，其他主题换用同样的底线与速度线。
-function wordmark(id: TrackId) {
-  if (id === 'sunset') return title
-  return `<svg viewBox="0 0 482 119" aria-hidden="true" class="sr-wordmark">
-    <path fill="var(--track-color)" d="M4 67H44L42 72H1ZM12 80H40L37 84H9ZM0 92H24L22 95H0ZM447 11H481L477 16H444ZM449 25H470L467 28H448ZM10 111L432 107L428 112L6 118Z"/>
-    <g transform="translate(42 0) skewX(-12)" font-size="100" font-weight="1000" stroke-width="3">
-      <text y="96" textLength="410" lengthAdjust="spacingAndGlyphs" fill="var(--track-color)" stroke="var(--track-color)">${tracks[id].name}</text>
-      <text y="88" textLength="410" lengthAdjust="spacingAndGlyphs" fill="#fff7e4" stroke="#fff7e4">${tracks[id].name}</text>
-    </g></svg>`
-}
-
 export function createSelection(view: HTMLElement, preview: Preview | undefined, signal: AbortSignal,
-  optionsFor: {confirm: (choice: Selection) => void; record: (track: TrackId) => string}) {
+  optionsFor: {confirm: (choice: Selection) => void; record: (choice: Selection) => string | undefined; testBike?: (bike: BikeId) => void}) {
   const get = (name: string) => view.querySelector<HTMLElement>(name)!
   const options = { signal }
   const panel = get('.sr-select')
   const spin = get('.sr-spin')
+  const best = get('.sr-personal-best')
+  const testBike = panel.querySelector<HTMLButtonElement>('.sr-test-bike')!
+  testBike.hidden = !optionsFor.testBike
   let confirmed: Selection = {...DEFAULT_SELECTION}
   let draft: Selection = {...confirmed}
   let page: Page = 'home', angle = 0
@@ -116,10 +109,8 @@ export function createSelection(view: HTMLElement, preview: Preview | undefined,
 
   function reflect() {
     const { track, course, bike } = confirmed
-    const heading = get('.sr-headline h1')
-    heading.innerHTML = wordmark(track)
-    heading.setAttribute('aria-label', tracks[track].name)
     get('.sr-english').textContent = tracks[track].english
+    get('[data-home-track]').textContent = '选路 · ' + tracks[track].name
     get('[data-open=tracks] b').textContent = view.dataset.game === 'endless' ? '无固定终点' :
       courses[course] + ' ' + courseLength(track, course) / 1000 + ' KM'
     get('[data-open=garage] b').textContent = bikes[bike].name
@@ -146,10 +137,10 @@ export function createSelection(view: HTMLElement, preview: Preview | undefined,
       const to = Math.ceil(km * 60 / 135)
       const from = Math.min(to - 1, Math.round(km * 60 / 155))
       get('.sr-duration').textContent = page !== 'tracks' ? '' : endless ? '无固定终点' : '预计 ' + from + '～' + to + ' 分钟'
-      if (endless) {
-        get('.sr-personal-best span').textContent = road.name + ' · 个人最高分'
-        get('.sr-personal-best b').textContent = optionsFor.record(track)
-      }
+      const record = optionsFor.record(draft)
+      best.hidden = !endless && !record
+      best.querySelector('span')!.textContent = road.name + (endless ? ' · 个人最高分' : ' · 最佳用时')
+      best.querySelector('b')!.textContent = record ?? '暂无纪录'
       get('.sr-route-note strong').textContent = road.landmarks
       get('.sr-route-note span').textContent = road.feature
       get('.sr-route-note b').textContent = '推荐机车 · ' + bikes[road.recommend].name
@@ -200,6 +191,7 @@ export function createSelection(view: HTMLElement, preview: Preview | undefined,
       }, options)
     }
   }
+  testBike.addEventListener('click', () => optionsFor.testBike?.(draft.bike), options)
   get('.sr-accept').addEventListener('click', () => closePanel(true), options)
   get('.sr-cancel').addEventListener('click', () => closePanel(false), options)
   window.addEventListener('keydown', e => {

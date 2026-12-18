@@ -232,7 +232,8 @@ test.describe('模拟手机比赛界面', () => {
       expect((await page.locator('.sr-accept strong').boundingBox())!.height).toBeLessThan(34)
     }
     await button('确认选择').tap()
-    await expect(page.getByRole('heading',{name:'雪山悬崖'})).toBeVisible()
+    await expect(page.getByRole('heading',{name:'亡命车手'})).toBeVisible()
+    await expect(button('选择赛道')).toContainText('雪山悬崖')
     await expect(button('选择赛道')).toContainText('经典长途 28 KM')
     await expect(button('选择机车')).toContainText('极光战车')
     await button('开始比赛').tap()

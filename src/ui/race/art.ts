@@ -3,17 +3,20 @@ export const title = `
 <svg viewBox="0 0 482 119" aria-hidden="true" class="sr-wordmark">
   <defs>
     <g id="sr-glyphs" fill-rule="evenodd" transform="translate(40 1) skewX(-12)">
-      <path d="M33 4H54L47 18H98Q87 81 7 97L2 81Q29 77 46 66L25 50L39 38L60 54Q69 44 73 34H36Q25 47 10 55L2 42Q24 28 33 4Z"/>
-      <path transform="translate(105)" d="M3 6H42V19L35 39Q43 52 42 65Q42 79 28 80H22L18 66V96H3ZM18 21V65H23Q31 65 21 40L26 21ZM46 6H96V95H80V90H62V95H46ZM62 21V40H80V21ZM62 54V75H80V54Z"/>
-      <path transform="translate(208)" d="M29 3L47 11Q34 39 11 56L1 41Q18 27 29 3ZM70 3Q81 26 99 39L88 55Q66 39 53 11ZM43 34L61 41Q49 62 34 76L70 73L62 59L77 51L99 89L81 97L77 89L9 95L5 78Q25 61 43 34Z"/>
-      <path transform="translate(313)" d="M3 7H39V43H32V51H39V64H32V75L41 73V87L2 95L0 81L4 80V50H16V78L19 77V43H3ZM16 20V31H26V20ZM54 3L70 5L67 11H96V22Q92 32 83 40Q90 44 100 46L95 59L92 58V96H78V92H60V96H46V59L42 60L38 47Q49 44 59 39L53 32L47 38L39 28Q49 19 54 3ZM62 23Q65 28 71 32L79 23ZM71 48L54 57H89ZM60 69V80H78V69Z"/>
+      <path d="M38 4H58L65 19H45ZM5 24H99V42H30V78H93V96H11V42H5Z"/>
+      <path transform="translate(105)" d="M43 3H58Q74 19 100 30L89 45L74 37V47H27V37L9 46L1 31Q24 21 43 3ZM32 33H68L50 19ZM11 53H48V91H33V86H25V91H11ZM25 67V73H34V67ZM54 53H92V79Q92 91 80 91H74L70 76H76V68H68V99H54Z"/>
+      <path transform="translate(208)" d="M32 4H52L44 19H96V35H36L28 51H50V40H67V51H92V65H67V75H100V91H67V100H50V91H2V75H50V65H9V52L18 35H6V19H25Z"/>
+      <path transform="translate(313)" d="M8 15Q54 14 86 4L97 20Q78 26 61 28V41H92V57H61V68H100V85H61V88Q61 102 44 102H30L24 86H40Q44 86 44 84H0V68H44V57H10V41H44V30L14 33Z"/>
     </g>
   </defs>
+  <defs><linearGradient id="sr-letter-fill" x2="0" y2="1">
+    <stop offset="0" stop-color="#fffef4"/><stop offset="1" stop-color="#ffe3bb"/>
+  </linearGradient></defs>
   <g fill="#ff572c">
     <path d="M4 67H44L42 72H1ZM12 80H40L37 84H9ZM0 92H24L22 95H0ZM447 11H481L477 16H444ZM449 25H470L467 28H448Z"/>
     <use href="#sr-glyphs" transform="translate(0 8)"/>
   </g>
-  <use href="#sr-glyphs" fill="#fff7e4"/>
+  <use href="#sr-glyphs" fill="url(#sr-letter-fill)"/>
   <path d="M10 111L432 107L428 112L6 118Z" fill="#ff572c"/>
 </svg>`
 
@@ -29,6 +32,7 @@ export const bike = icon('<circle cx="5.2" cy="16.5" r="3.9"/><circle cx="18.8" 
 export const bars = icon('<path d="M5 19v-5M12 19V9M19 19V4" stroke-width="4"/>')
 export const infinity = icon('<path d="M12 12c-2-3-4-5.5-6.1-5.5C-.4 6.5-.4 17.5 5.9 17.5c4.2 0 8-11 12.2-11 6.3 0 6.3 11 0 11-2.1 0-4.1-2.5-6.1-5.5Z" stroke-width="2.7"/>')
 export const trophy = icon('<path d="M7 3h10v7a5 5 0 0 1-10 0ZM7 5H3q0 7 4 7m10-7h4q0 7-4 7m-5 3v6m-4 0h8"/>')
+export const speaker = icon('<path d="M3 9h4l5-5v16l-5-5H3ZM16 8q4 4 0 8M19 5q7 7 0 14"/>')
 export const sliders = icon('<path d="M3 7h8m6 0h4M3 17h4m6 0h8"/><circle cx="14" cy="7" r="3"/><circle cx="10" cy="17" r="3"/>')
 export const arrow = icon('<path stroke-width="3.8" stroke-linecap="butt" stroke-linejoin="miter" d="m3 3 8 9-8 9M13 3l8 9-8 9"/>')
 export const heart = icon('<path d="M12 21 4 13C-3 6 6 0 12 6c6-6 15 0 8 7Z" fill="currentColor" stroke="none"/>')

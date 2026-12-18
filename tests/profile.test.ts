@@ -28,7 +28,7 @@ it('从空白浏览器启动，部分设置合并后重载，外部修改读出�
   expect(db.saved()).toBeUndefined()
   store.preferences({mode:'endless',track:'snow',course:'long',bike:'eagle',difficulty:'casual',steering:'stick'})
   const status=store.preferences({automatic:false,volume:0,muted:true,size:120,opacity:35,
-    quality:'light',dynamicFov:false,shake:false,lowFlash:true,seenHelp:true})
+    quality:'balanced',music:false,effects:true,dynamicFov:false,shake:false,lowFlash:true,seenHelp:true})
   expect(status).toEqual({temporary:false,improvements:[]})
   const copy=store.read()
   copy.settings.track='neon'
@@ -36,7 +36,7 @@ it('从空白浏览器启动，部分设置合并后重载，外部修改读出�
   expect(JSON.parse(db.saved()!).version).toBe(1)
   expect(createProfileStore(db).read().settings).toEqual({mode:'endless',track:'snow',course:'long',bike:'eagle',
     difficulty:'casual',steering:'stick',automatic:false,volume:0,muted:true,size:120,opacity:35,
-    quality:'light',dynamicFov:false,shake:false,lowFlash:true,seenHelp:true})
+    quality:'balanced',music:false,effects:true,dynamicFov:false,shake:false,lowFlash:true,seenHelp:true})
 })
 
 it('竞速的最佳用时、名次独立更新，同时维护跨车型与每款车的纪录',()=>{
@@ -49,7 +49,7 @@ it('竞速的最佳用时、名次独立更新，同时维护跨车型与每款�
   expect(store.record('e',second,result({time:189,rank:1})).improvements).toEqual(['车型最佳用时','最高名次'])
   expect(store.record('f',second,result({time:189,rank:1})).improvements).toEqual([])
   const profile=createProfileStore(db).read()
-  const base={mode:'race',version:'3.0',track:'sunset',course:'quick',difficulty:'standard'}
+  const base={mode:'race',version:race.version,track:'sunset',course:'quick',difficulty:'standard'}
   expect(profile.best).toEqual([
     {...base,time:182,rank:1},
     {...base,bike:'flame',time:182,rank:3},
@@ -78,9 +78,32 @@ it('两个模式、规则版本、赛道、难度、竞速赛程互不覆盖，�
   expect(best.filter(row=>row.mode==='race' && !row.bike).map(b=>b.time)).toEqual([200,199,198,197,196])
   const scores=best.filter(row=>row.mode==='endless')
   expect(scores).toHaveLength(4)
-  expect(scores[0]).toEqual({mode:'endless',version:'4.0',track:'sunset',difficulty:'standard',
+  expect(scores[0]).toEqual({mode:'endless',version:endless.version,track:'sunset',difficulty:'standard',
     score:199,distance:600,combo:3})
   expect(recent.find(h=>h.id==='b')).toMatchObject({bike:'storm',reason:'arrested',score:76,rank:null})
+})
+
+it('旧存档按默认值开启新声音分组，保留静音、零音量和不同规则的最佳成绩',()=>{
+  const oldRace={...race,version:'3.0'},oldEndless={...endless,version:'4.0'}
+  const db=memory(),old=createProfileStore(db)
+  old.record('old-race',oldRace,result({time:166,rank:2}))
+  old.record('old-endless',oldEndless,{...loss,score:8200})
+  const raw=JSON.parse(db.saved()!)
+  raw.settings={...raw.settings,muted:true,volume:0,music:undefined,effects:undefined}
+  const legacy=memory(JSON.stringify(raw)),store=createProfileStore(legacy)
+  expect(store.read().settings).toMatchObject({muted:true,volume:0,music:true,effects:true})
+  expect(store.record('new-endless',endless,{...loss,score:6200}).improvements)
+    .toEqual(['最高分','最远里程','最长连击'])
+  expect(store.record('new-race',race,result({time:199,rank:6})).improvements).toEqual(['最佳用时','最高名次'])
+  store.preferences({effects:false})
+  const saved=createProfileStore(legacy).read()
+  expect(JSON.parse(legacy.saved()!).version).toBe(1)
+  expect(saved.settings).toMatchObject({muted:true,volume:0,music:true,effects:false})
+  expect(saved).toMatchObject({count:4,distance:16600})
+  expect(saved.best.filter(b=>b.mode==='endless').map(b=>[b.version,b.score]))
+    .toEqual([['4.0',8200],[endless.version,6200]])
+  expect(saved.best.filter(b=>b.mode==='race'&&!b.bike).map(b=>[b.version,b.time,b.rank]))
+    .toEqual([['3.0',166,2],[race.version,199,6]])
 })
 
 it('竞速两种退赛只入历史，放弃和不合法的结算类型不写入，零分无尽仍可结算',()=>{

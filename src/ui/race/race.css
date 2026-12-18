@@ -172,9 +172,16 @@
 .sr-keyboard span { border-left: 1px solid #fff7e465; padding-left: .95em; }
 
 .sr-hud[data-page=result] .sr-menu {
-  background: linear-gradient(90deg, #120f1ee6, #1a111db8 33%, #1b101a30 75%);
+  background: linear-gradient(90deg, #120f1ee6, #1a111d9c max(250px, 28vw), transparent max(395px, 51vw));
 }
 .sr-result { top: 53%; transform: translateY(-50%); width: max-content; min-width: min(36vw, 59vh); }
+.sr-hud[data-page=result] :is(.sr-result,.sr-retirements) { animation: sr-result-in .95s ease-out both; }
+@keyframes sr-result-in {
+  from { opacity: .24; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sr-hud[data-page=result] :is(.sr-result,.sr-retirements) { animation: none; }
+}
 .sr-result h2 {
   font-size: clamp(18px, min(2.1vw, 3.7vh), 38px);
   transform: skew(-9deg);

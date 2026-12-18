@@ -1,9 +1,11 @@
 import type { Preferences, Profile } from '../../platform/profile'
+import { surfaceNow } from '../../platform/play-surface'
+import { drawHelp } from './help'
 import { drawRecords } from './records'
 import { drawSettings } from './settings'
 import './profile.css'
 
-type Page = 'settings' | 'records'
+export type Page = 'settings' | 'records' | 'help'
 interface Hooks {
   read(): Profile
   change(patch: Partial<Preferences>): void
@@ -11,10 +13,11 @@ interface Hooks {
   temporary(): boolean
 }
 
-const headings = {settings: '游戏设置', records: '个人纪录'}
+const headings = {settings: '游戏设置', records: '个人纪录', help: '操作说明'}
 const categories = {
   settings: ['操作', '画面', '声音'],
-  records: ['经典竞速', '无尽乱斗', '最近比赛']
+  records: ['经典竞速', '无尽乱斗', '最近比赛'],
+  help: ['电脑', '手机和平板']
 }
 const icons = {
   settings: [
@@ -26,6 +29,10 @@ const icons = {
     'M4 22V3q4-2 8 0t8 0v12q-4 2-8 0t-8 0M4 9q4-2 8 0t8 0M12 3v12',
     'M12 12C6 2 1 6 1 12s6 9 11 0 11-6 11 0-5 10-11 0Z',
     'M3 11a9 9 0 1 1 2 7M2 5l1 6 6-1M12 7v5l3 2'
+  ],
+  help: [
+    'M2 4h20v14H2zM8 21h8M12 18v3',
+    'M7 2h10v20H7zM11 18h2'
   ]
 }
 
@@ -53,8 +60,10 @@ export function createPanels(root: HTMLElement, hooks: Hooks) {
   const nav = dialog.querySelector('nav')!
   const list = dialog.querySelector<HTMLElement>('.rp-list')!
 
+  let current: Page | undefined
   function hide() {
     if (dialog.open) dialog.close()
+    current = undefined
     list.replaceChildren()
     nav.replaceChildren()
   }
@@ -78,8 +87,9 @@ export function createPanels(root: HTMLElement, hooks: Hooks) {
   }
 
   function open(page: Page) {
+    current = page
     heading.textContent = headings[page]
-    close.setAttribute('aria-label', page === 'records' ? '关闭个人纪录' : '关闭设置')
+    close.setAttribute('aria-label', page === 'settings' ? '关闭设置' : '关闭' + headings[page])
     nav.setAttribute('aria-label', headings[page] + '分类')
     dialog.dataset.page = page
     const profile = hooks.read()
@@ -92,7 +102,8 @@ export function createPanels(root: HTMLElement, hooks: Hooks) {
         : temporary ? totals + '\n本次成绩仅在当前页面保留' : totals
       if (status.textContent !== message) status.textContent = message
     }
-    showStatus()
+    if (page === 'help') status.textContent = ''
+    else showStatus()
     function select(index: number) {
       Array.from(nav.children).forEach((item, i) => item.setAttribute('aria-pressed', String(index === i)))
       list.setAttribute('aria-label', categories[page][index])
@@ -102,6 +113,8 @@ export function createPanels(root: HTMLElement, hooks: Hooks) {
           hooks.change(patch)
           showStatus()
         })
+      } else if (page === 'help') {
+        drawHelp(list, hooks.read().settings, index === 1)
       } else {
         drawRecords(list, profile, index)
       }
@@ -115,8 +128,8 @@ export function createPanels(root: HTMLElement, hooks: Hooks) {
       button.onclick = () => select(index)
       return button
     }))
-    select(page === 'records' && profile.settings.mode === 'endless' ? 1 : 0)
+    select(page === 'help' ? Number(surfaceNow().mobile) : Number(page === 'records' && profile.settings.mode === 'endless'))
     if (!dialog.open) dialog.showModal()
   }
-  return {open, hide, dispose() { hide(); dialog.remove() }}
+  return {open, hide, page: () => current, dispose() { hide(); dialog.remove() }}
 }

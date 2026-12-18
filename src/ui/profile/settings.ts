@@ -17,7 +17,7 @@ export function drawSettings(list: HTMLElement, settings: Preferences, index: nu
     rows.append(item)
     return item
   }
-  function toggle(key: 'automatic' | 'dynamicFov' | 'shake' | 'lowFlash' | 'muted', name: string, hint: string) {
+  function toggle(key: 'automatic' | 'dynamicFov' | 'shake' | 'lowFlash' | 'muted' | 'music' | 'effects', name: string, hint: string) {
     const button = document.createElement('button')
     button.type = 'button'
     button.className = 'rp-toggle'
@@ -84,12 +84,14 @@ export function drawSettings(list: HTMLElement, settings: Preferences, index: nu
     slider('size', '按钮大小', '调整触屏驾驶按键', 80, 120)
     slider('opacity', '按钮透明度', '数值越低，按键越透明', 35, 100)
   } else if (index === 1) {
-    choose('quality', '画质', '自动模式根据设备选择', {auto:'自动',light:'轻量',full:'高画质'})
+    choose('quality', '画质', '自动按设备选档并可随帧率调整', {auto:'自动',light:'轻量',balanced:'均衡',full:'高画质'})
     toggle('dynamicFov', '动态视野', '加速时拓宽视野')
     toggle('shake', '震屏', '严重事故时短暂晃动镜头')
     toggle('lowFlash', '低闪烁', '减少警灯和特效闪烁')
   } else {
     toggle('muted', '静音', '关闭全部游戏声音，保留音量设置')
+    toggle('music', '音乐', '首页与比赛配乐')
+    toggle('effects', '音效', '引擎、动作、警笛和环境声')
     slider('volume', '音量', '调整整体音量，不改变静音开关', 0, 100)
   }
 }

@@ -22,6 +22,15 @@
   border: 1px solid #fff7e471;
   background: #18121ddd;
 }
+.sr-tools [data-panel=help] {
+  min-width: 44px;
+  padding: 0 .45em;
+  color: #ffe3b3;
+  border-color: #ffb480a1;
+  background: #271724ee;
+  font-size: 1.22em;
+  line-height: 1;
+}
 .sr-tools svg, .sr-modes svg, .sr-personal-best svg {
   width: 1.35em;
   transform: skewX(10deg);
@@ -66,9 +75,9 @@
 }
 .sr-modes [aria-pressed=true] svg { color: #ff9c62; }
 .sr-modes button:hover { color: white; background-color: #fff7e414; }
-.sr-personal-best, .sr-total, .sr-score, .sr-rules { display: none; }
+.sr-total, .sr-score, .sr-rules { display: none; }
 [data-game=endless] :is(.sr-courses,.sr-place,.sr-title,.sr-time,.sr-rank,.sr-route) { display: none; }
-[data-game=endless] .sr-personal-best {
+.sr-personal-best {
   display: flex;
   align-items: center;
   gap: .6em;
@@ -143,6 +152,7 @@
   .sr-handling .sr-steering svg { display: none; }
   .sr-tools { font-size: 12px; top: max(8px,env(safe-area-inset-top)); }
   .sr-tools button { padding-inline: .7em; }
+  .sr-personal-best { padding: .5em .6em; }
   .sr-score { font-size: 11px; }
   .sr-score b { font-size: 2.05em; }
   .sr-score [data-label=mileage] { margin-left: .36em; padding-left: .45em; }
@@ -166,4 +176,10 @@
 }
 @media (orientation:portrait) {
   .sr-mobile .sr-tools, .sr-mobile .sr-storage { visibility: hidden; }
+  .sr-hud.sr-mobile[data-page=home][data-selection=home] .sr-tools {
+    z-index: 31;
+    top: max(12px,calc(env(safe-area-inset-top) + 8px));
+    transform: none;
+  }
+  .sr-mobile .sr-tools [data-panel=help] { visibility: visible; }
 }

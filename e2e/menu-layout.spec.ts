@@ -5,36 +5,45 @@ import type {GameMode, Retirement} from '../src/core/types'
 async function menu(page:Page) {
   await page.route('**/menu-preview', route => route.fulfill({contentType:'text/html', body:
     '<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1">' +
-    '<div id="app"><div id="ui" class="game-overlay"></div><div id="controls" class="game-overlay"></div></div>'}))
+    '<div id="app"><div id="ui" class="game-overlay"></div><div id="controls" class="game-overlay"></div><div id="panels" class="game-overlay"></div></div>'}))
   await page.goto('/menu-preview')
   return page.evaluateHandle(async () => {
     const load = (module:string) => import('/src/' + module)
     await load('base.css')
     const {createHud}:typeof import('../src/ui/race') = await load('ui/race/index.ts')
     const {createView}:typeof import('../src/ui/controls/view') = await load('ui/controls/view.ts')
+    const {createPanels}:typeof import('../src/ui/profile') = await load('ui/profile/index.ts')
     const {defaults}:typeof import('../src/platform/profile') = await load('platform/profile.ts')
-    const {initialRace,configFor,endlessConfig}:typeof import('../src/config/race') = await load('config/race.ts')
+    const {initialRace,configFor,endlessConfig,ENDLESS_VERSION,RACE_VERSION}:typeof import('../src/config/race') = await load('config/race.ts')
     const profile:import('../src/platform/profile').Profile = {
       count:3, distance:42_000, recent:[],
       settings:{...defaults, mode:'endless',course:'long',track:'snow',bike:'aurora',steering:'stick'},
       best:[
-        {mode:'endless',track:'snow',difficulty:'standard',version:'3.0',score:600},
-        {mode:'endless',track:'snow',difficulty:'challenge',version:'4.0',score:800},
-        {mode:'endless',track:'snow',difficulty:'standard',version:'4.0',score:12530}
+        {mode:'endless',track:'snow',difficulty:'standard',version:'4.0',score:42000},
+        {mode:'endless',track:'snow',difficulty:'challenge',version:ENDLESS_VERSION,score:800},
+        {mode:'endless',track:'snow',difficulty:'standard',version:ENDLESS_VERSION,score:12530},
+        {mode:'race',track:'neon',course:'long',difficulty:'challenge',version:'3.0',time:190,rank:1},
+        {mode:'race',track:'neon',course:'long',difficulty:'challenge',version:RACE_VERSION,time:220,rank:2}
       ]
     }
-    const starts:unknown[][] = [], opened:string[] = []
+    const starts:unknown[][] = [], opened:string[] = [], tested:string[] = []
+    const panels = createPanels(document.querySelector('#panels')!, {
+      read:() => profile, change:patch => Object.assign(profile.settings,patch),
+      close:() => {}, temporary:() => false
+    })
     const controls = createView(document.querySelector('#controls')!)
     const mobile = matchMedia('(pointer: coarse)').matches
     const hud = createHud(document.querySelector('#ui')!,{
       profile:() => profile, change:patch => Object.assign(profile.settings,patch),
-      start:(...args) => starts.push(args), open:page => opened.push(page), home
+      start:(...args) => starts.push(args),
+      open:page => { opened.push(page); if (page === 'help') panels.open(page) },
+      testBike:bike => tested.push(bike), home
     })
     const status = {temporary:true,improvements:[]}
     let id = 0
     function driving(active:boolean) {
       controls.update({active,paused:false,driveable:true,automatic:true,muted:false,confirming:false,
-        reason:'manual',surface:{mobile,visible:true,focused:true,portrait:false}})
+        reason:'manual',surface:{mobile,visible:true,focused:true,portrait:innerHeight>innerWidth}})
     }
     function home() {
       driving(false)
@@ -43,7 +52,7 @@ async function menu(page:Page) {
     home()
     hud.refresh(status,true)
     return {
-      profile, starts, opened,
+      profile, starts, opened, tested, home,
       settings() {
         Object.assign(profile.settings,{automatic:false,steering:'buttons',seenHelp:true})
         hud.refresh(status)
@@ -97,6 +106,7 @@ async function verifyLayout(page:Page,selectors:string[]) {
 test('电脑首页恢复配置，区分同主题的历史版本和难度，切回竞速保留赛程', async ({page}) => {
   const app = await menu(page)
   const button = (name:string) => page.getByRole('button',{name,exact:true})
+  await expect(page.getByRole('heading',{name:'亡命车手'})).toBeVisible()
   await expect(button('无尽乱斗')).toHaveAttribute('aria-pressed','true')
   await expect(page.locator('.sr-keyboard')).toContainText('点按出拳或用道具，按住连续侧踢')
   await expect(page.locator('.sr-brand')).toContainText('12530 分')
@@ -119,7 +129,9 @@ test('电脑首页恢复配置，区分同主题的历史版本和难度，切�
   await button('开始比赛').click()
   await button('经典竞速').click()
   await expect(button('选择赛道')).toContainText('经典长途 22 KM')
+  await expect(page.locator('.sr-brand')).toContainText('最佳 · 03:40.00')
   await button('选择赛道').click()
+  await expect(page.locator('.sr-personal-best')).toContainText('03:40.00')
   await expect(page.locator('.sr-rules')).toBeHidden()
   await button('取消选择').click()
   await button('开始比赛').click()
@@ -174,5 +186,62 @@ test.describe('横屏双模式切换', () => {
     await expect(page.locator('.sr-total')).toBeHidden()
     await expect(page.locator('.sr-place')).toHaveText('第 1 名')
     await verifyLayout(page,['.sr-brand','.sr-storage','.sr-result','.sr-retirements'])
+  })
+})
+
+
+test('帮助可用键盘关闭并返回问号，试车使用车库当前草稿车型', async ({page},info) => {
+  const app = await menu(page)
+  const help = page.getByRole('button',{name:'操作说明'})
+  await help.focus()
+  await help.press('Enter')
+  const dialog = page.getByRole('dialog',{name:'操作说明'})
+  await expect(dialog.getByRole('button',{name:'关闭操作说明'})).toBeFocused()
+  await expect(dialog.getByRole('button',{name:'电脑'})).toHaveAttribute('aria-pressed','true')
+  await expect(dialog).toContainText('空格')
+  await expect(dialog).toContainText('0.8 秒')
+  await expect(dialog.getByRole('link')).toHaveAttribute('href','/audio-credits.html')
+  if (process.env.PROFILE_IMAGES) await page.screenshot({path:info.outputPath('help-desktop.png')})
+  await dialog.getByRole('button',{name:'手机和平板'}).click()
+  await expect(dialog).toContainText('从落指处向左或向右拖动')
+  await page.keyboard.press('Escape')
+  await expect(help).toBeFocused()
+  await page.getByRole('button',{name:'选择机车'}).click()
+  await page.getByRole('button',{name:'山鹰越野'}).click()
+  if (process.env.PROFILE_IMAGES) await page.screenshot({path:info.outputPath('garage-desktop.png')})
+  await page.getByRole('button',{name:'试车',exact:true}).click()
+  expect(await app.evaluate(f=>f.tested)).toEqual(['eagle'])
+  expect(await app.evaluate(f=>f.profile.settings.bike)).toBe('aurora')
+})
+
+test.describe('触屏帮助', () => {
+  test.use({hasTouch:true,isMobile:true,viewport:{width:390,height:844}})
+  test('竖屏横屏都可打开帮助，内容随转向和油门配置变化', async ({page},info) => {
+    const app = await menu(page)
+    await expect(page.getByRole('heading',{name:'请旋转至横屏'})).toBeVisible()
+    const help = page.getByRole('button',{name:'操作说明'})
+    if (process.env.PROFILE_IMAGES) await page.screenshot({path:info.outputPath('home-portrait.png')})
+    await help.tap()
+    const dialog = page.getByRole('dialog',{name:'操作说明'})
+    await expect(dialog.getByRole('button',{name:'手机和平板'})).toHaveAttribute('aria-pressed','true')
+    await expect(dialog).toContainText('自动给油')
+    await expect(dialog).toContainText('从落指处向左或向右拖动')
+    if (process.env.PROFILE_IMAGES) await page.screenshot({path:info.outputPath('help-portrait.png')})
+    await dialog.getByRole('button',{name:'关闭操作说明'}).tap()
+    await app.evaluate(f=>f.settings())
+    await page.setViewportSize({width:480,height:320})
+    await app.evaluate(f=>f.home())
+    if (process.env.PROFILE_IMAGES) await page.screenshot({path:info.outputPath('home-landscape.png')})
+    await help.tap()
+    await expect(dialog).toContainText('按住左侧油门')
+    await expect(dialog).toContainText('点按方向键微调')
+    if (process.env.PROFILE_IMAGES) await page.screenshot({path:info.outputPath('help-landscape.png')})
+    await dialog.getByRole('button',{name:'电脑'}).tap()
+    await expect(dialog).toContainText('Esc')
+    await dialog.getByRole('button',{name:'关闭操作说明'}).tap()
+    await page.getByRole('button',{name:'选择机车'}).tap()
+    if (process.env.PROFILE_IMAGES) await page.screenshot({path:info.outputPath('garage-landscape.png')})
+    await page.getByRole('button',{name:'试车',exact:true}).tap()
+    expect(await app.evaluate(f=>f.tested)).toEqual(['aurora'])
   })
 })

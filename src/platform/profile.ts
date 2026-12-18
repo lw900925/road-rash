@@ -4,14 +4,14 @@ import type { BikeId, Course, Difficulty, GameMode, RaceConfig, Result, Selectio
 /** 菜单保留上次竞速的赛程，组装无尽比赛时不传入。 */
 export interface Preferences extends Selection {
   mode:GameMode; difficulty:Difficulty; steering:SteeringMode; automatic:boolean
-  size:number; opacity:number; volume:number; muted:boolean
-  quality:'auto'|'light'|'full'; dynamicFov:boolean; shake:boolean; lowFlash:boolean
+  size:number; opacity:number; volume:number; muted:boolean; music:boolean; effects:boolean
+  quality:'auto'|'light'|'balanced'|'full'; dynamicFov:boolean; shake:boolean; lowFlash:boolean
   seenHelp:boolean
 }
 // 尺寸 80～120、透明度 35～100、音量 0～100，单位均为百分比。
 export const defaults:Readonly<Preferences>=Object.freeze({
   ...DEFAULT_SELECTION,mode:'race',difficulty:'standard',steering:'buttons',automatic:true,
-  size:100,opacity:100,volume:100,muted:false,quality:'auto',dynamicFov:true,shake:true,lowFlash:false,seenHelp:false
+  size:100,opacity:100,volume:100,muted:false,music:true,effects:true,quality:'auto',dynamicFov:true,shake:true,lowFlash:false,seenHelp:false
 })
 export interface RecordGroup {
   mode:GameMode; version:string; track:TrackId; difficulty:Difficulty; course?:Course; bike?:BikeId

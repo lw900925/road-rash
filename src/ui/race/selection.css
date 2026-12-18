@@ -7,6 +7,7 @@
 .sr-hud[data-theme=highland] { --track-color: #ef7030; }
 .sr-hud[data-theme=snow] { --track-color: #539bea; }
 
+.sr-hud[data-page=home] .sr-brand > span { display: none; }
 .sr-brand small {
   display: inline-flex;
   align-items: center;
@@ -71,6 +72,7 @@
   font-weight: 800;
   line-height: 1.15;
 }
+.sr-spec small { font: inherit; }
 .sr-spec b { color: var(--cream); font-size: 1.27em; font-weight: 800; }
 .sr-spec svg { width: 1.5em; color: #ff9d6a; }
 .sr-spec button::after {
@@ -221,6 +223,22 @@
 }
 .sr-ratings b { display: block; height: 100%; background: linear-gradient(90deg,#f95425,#ffc275); }
 .sr-ratings strong { width: 2em; text-align: right; font-size: 1.1em; font-style: italic; }
+.sr-test-bike { display: none; }
+[data-selection=garage] .sr-duration { display: none; }
+[data-selection=garage] .sr-test-bike {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .62em;
+  height: max(44px,2.65em);
+  padding-inline: 1.05em;
+  color: #fff2d9;
+  background: #1e1520e8;
+  border: 1px solid #ffbb8c95;
+  transform: skewX(-10deg);
+  font-weight: 800;
+}
+.sr-test-bike svg { width: 1.25em; color: #ffb579; transform: skewX(10deg); }
 .sr-duration { font-weight: 800; text-shadow: 0 1px 4px #080812; }
 .sr-accept-row { gap: .95em; white-space: nowrap; }
 .sr-hud .sr-accept { min-width: 0; width: 55%; padding-inline: .75em; margin-left: 1%; gap: .45em; }
@@ -322,6 +340,9 @@
   .sr-hud .sr-buttons { gap: .8em; }
   .sr-hud .sr-buttons .sr-back { font-size: 12px; }
   .sr-hud .sr-result .sr-primary { font-size: 15px; }
+}
+@media (max-width: 540px) and (orientation: landscape) {
+  .sr-home .sr-headline { width: min(100%, calc(100vw - var(--edge) - var(--far-edge) - 225px)); }
 }
 @media (orientation:portrait) {
   .sr-mobile .sr-select { visibility: hidden; }

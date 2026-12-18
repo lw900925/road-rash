@@ -17,6 +17,7 @@ async function fixture(page: Page) {
     await load('ui/controls/controls.css')
     const {createPanels}: typeof import('../src/ui/profile') = await load('ui/profile/index.ts')
     const {defaults}: typeof import('../src/platform/profile') = await load('platform/profile.ts')
+    const {ENDLESS_VERSION}: typeof import('../src/config/race') = await load('config/race.ts')
     const profile: Profile = {settings:{...defaults}, best:[], recent:[], count:0, distance:0}
     const calls = {closed:0, resumed:0, temporary:false}
     const resume = document.querySelector('button')!
@@ -34,6 +35,7 @@ async function fixture(page: Page) {
         {...circuit, bike:'aurora', time:584, rank:7}, {...circuit, time:584, rank:5},
         {...circuit, bike:'shadow', time:642.18, rank:5},
         {...endless, score:5900, distance:48250, combo:6},
+        {...endless, version:ENDLESS_VERSION, score:2100, distance:18400, combo:2},
         {...endless, track:'sunset', difficulty:'casual', score:112}
       ]
       profile.count = 29
@@ -55,16 +57,22 @@ test('设置及时生效，暂停面板不泄漏按键、恢复点击或重复�
   await dialog.getByRole('slider', {name:'按钮大小'}).press('End')
   await dialog.getByRole('slider', {name:'按钮透明度'}).press('Home')
   await dialog.getByRole('button', {name:'画面'}).click()
-  await dialog.getByRole('button', {name:'轻量'}).click()
+  await dialog.getByRole('button', {name:'均衡'}).click()
   for (const name of ['动态视野', '震屏', '低闪烁']) await dialog.getByRole('switch', {name}).click()
   await dialog.getByRole('button', {name:'声音'}).click()
+  const music = dialog.getByRole('switch', {name:'音乐',exact:true})
+  const effects = dialog.getByRole('switch', {name:'音效',exact:true})
+  await music.click()
+  await expect(effects).toHaveAttribute('aria-checked','true')
+  await effects.click()
+  await expect(music).toHaveAttribute('aria-checked','false')
   await dialog.getByRole('switch', {name:'静音'}).click()
   await app.evaluate(f => f.calls.temporary = true)
   await dialog.getByRole('slider', {name:'音量'}).press('ArrowLeft')
   await expect(dialog.getByRole('status')).toHaveText('设置仅在当前页面保留')
   expect(await app.evaluate(f => f.profile.settings)).toMatchObject({
-    steering:'stick', automatic:false, size:120, opacity:35, quality:'light',
-    dynamicFov:false, shake:false, lowFlash:true, muted:true, volume:99
+    steering:'stick', automatic:false, size:120, opacity:35, quality:'balanced',
+    dynamicFov:false, shake:false, lowFlash:true, muted:true, music:false, effects:false, volume:99
   })
   const box = (await page.locator('.ride-controls__toggle').boundingBox())!
   await page.mouse.click(box.x + 8, box.y + 8)
@@ -99,6 +107,9 @@ test('个人纪录按模式和车型区分，局部损坏不补零，未信任�
   await expect(dialog.locator('tbody tr').nth(1)).toContainText('极光战车09:44.00第 7 名')
   await dialog.getByRole('button', {name:'无尽乱斗'}).click()
   await expect(dialog.getByRole('cell', {name:'—'})).toHaveCount(2)
+  await expect(dialog.locator('article').first()).toContainText('现行规则 v5.0')
+  await expect(dialog.locator('article').first()).toContainText('210018.40 km2 次')
+  await expect(dialog.locator('article').nth(1)).toContainText('历史规则 v4.0')
   await expect(dialog).toContainText('590048.25 km6 次')
   await dialog.getByRole('button', {name:'最近比赛'}).click()
   await expect(dialog.locator('article')).toHaveCount(20)

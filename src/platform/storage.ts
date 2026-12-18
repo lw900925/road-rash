@@ -24,7 +24,7 @@ const validId=(v:unknown):v is string=>typeof v==='string' && !!v.trim()
 
 function settings(value:unknown):Preferences {
   const p=fields(value)
-  const bool=(key:'muted'|'automatic'|'dynamicFov'|'shake'|'lowFlash'|'seenHelp')=>
+  const bool=(key:'muted'|'music'|'effects'|'automatic'|'dynamicFov'|'shake'|'lowFlash'|'seenHelp')=>
     typeof p[key]==='boolean'?p[key]:defaults[key]
   return {
     mode:p.mode==='race'||p.mode==='endless'?p.mode:defaults.mode,
@@ -36,8 +36,8 @@ function settings(value:unknown):Preferences {
     size:inRange(p.size,80,120)?p.size:defaults.size,
     opacity:inRange(p.opacity,35,100)?p.opacity:defaults.opacity,
     volume:inRange(p.volume,0,100)?p.volume:defaults.volume,
-    quality:p.quality==='light'||p.quality==='full'||p.quality==='auto'?p.quality:defaults.quality,
-    muted:bool('muted'), automatic:bool('automatic'), dynamicFov:bool('dynamicFov'),
+    quality:p.quality==='light'||p.quality==='balanced'||p.quality==='full'||p.quality==='auto'?p.quality:defaults.quality,
+    muted:bool('muted'), music:bool('music'), effects:bool('effects'), automatic:bool('automatic'), dynamicFov:bool('dynamicFov'),
     shake:bool('shake'), lowFlash:bool('lowFlash'), seenHelp:bool('seenHelp')
   }
 }
