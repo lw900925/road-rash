@@ -1,6 +1,7 @@
 // 只提供 dist/。不读取调试快照，用菜单、播放器的实际进度和存档验证正式构建。
 import {strict as assert} from 'node:assert'
 import {createServer} from 'node:http'
+import {readdirSync,readFileSync} from 'node:fs'
 import {once} from 'node:events'
 import {chromium} from '@playwright/test'
 import {serveAssets} from './serve-assets.mjs'
@@ -19,10 +20,31 @@ try {
   })
   await page.addInitScript(()=>{
     const players=new Set(),contexts=new Set()
+    // 由响应跟踪到解码后的 AudioBuffer，再检查它真的进入播放状态。
+    const urls=new WeakMap(),played=new Set()
+    const bytes=Response.prototype.arrayBuffer
+    Response.prototype.arrayBuffer=async function(){
+      const data=await bytes.call(this)
+      urls.set(data,this.url)
+      return data
+    }
+    const start=AudioBufferSourceNode.prototype.start
+    AudioBufferSourceNode.prototype.start=function(...args){
+      const result=start.apply(this,args)
+      const url=urls.get(this.buffer)
+      if(url)played.add(new URL(url).pathname)
+      return result
+    }
+    window.played=played
     window.Audio=class extends Audio {
       constructor(...args){super(...args);players.add(this)}
     }
     window.AudioContext=class extends AudioContext {
+      async decodeAudioData(data,...args){
+        const result=await super.decodeAudioData(data,...args)
+        urls.set(result,urls.get(data))
+        return result
+      }
       constructor(...args){
         super(...args)
         contexts.add(this)
@@ -47,7 +69,13 @@ try {
   assert.deepEqual(responses,[])
   const tracks=['sunset','neon','highland','snow']
   const fleet=['flame','storm','shadow','eagle','aurora']
-  const rotations=['super-wreck-roadway','xenon-phoenix','construction','boss-battle-9-opening']
+  const rotations=[
+    [['sunset',179.7],['super-wreck-roadway',134.405],['pump',41.75]],
+    [['neon',179.8],['xenon-phoenix',124.8],['exhilarate',140.89]],
+    [['highland',168.8],['construction',191.8],['neolith',159.75]],
+    [['snow',108.99],['boss-battle-9-opening',16.991],['boss-battle-9-loop',42.477],['apex',315.07]]
+  ]
+  const idles=readdirSync('dist/assets').filter(name=>name.startsWith('idle-'))
   for(let i=0;i<10;i++){
     const track=tracks[i%4],bike=fleet[i%5],quality=['高画质','均衡','轻量'][i%3]
     await click(i%2?'无尽乱斗':'经典竞速')
@@ -61,13 +89,21 @@ try {
     await page.locator('.sr-select [data-bike='+bike+']').click()
     await playing('gearhead')
     await click('确认选择')
+    await page.evaluate(()=>window.played.clear())
     await click('开始比赛')
     await playing(track)
     await page.waitForFunction(()=>window.openContexts()===2)
+    const original=readFileSync('assets/audio/engines/'+bike+'/idle.mp3')
+    const file=idles.find(name=>readFileSync('dist/assets/'+name).equals(original))
+    assert.ok(file)
+    await page.waitForFunction(path=>window.played.has(path),'/assets/'+file,{timeout:5000})
     if(i<4){
       // 仅将媒体进度移到收尾处，赛车仍按正常时钟行驶。
-      await page.evaluate(t=>{window.playing()[0].currentTime=t},[178.7,178.8,167.8,107.99][i])
-      await playing(rotations[i])
+      const clips=rotations[i]
+      for(let j=0;j<clips.length;j++){
+        await page.evaluate(t=>{window.playing()[0].currentTime=t},clips[j][1]-1.1)
+        await playing(clips[(j+1)%clips.length][0])
+      }
     }
     await click('暂停')
     await page.waitForFunction(()=>window.playing().length===0)
