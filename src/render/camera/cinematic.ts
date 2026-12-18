@@ -36,7 +36,8 @@ export function createCinematic(camera:PerspectiveCamera,road:Road,source:Snapsh
   const reason=start.result?.reason
   const rider=start.riders[0], player=view.riders[0]
   const broken=reason==='broken', arrested=reason==='arrested'
-  const speed=broken?clamp(rider.speed||previousSpeed||5,2,39):Math.max(0,rider.speed)
+  const speed=broken?clamp(rider.speed||previousSpeed||5,2,39):
+    Math.max(0,rider.speed||(arrested?previousSpeed:0))
   const duration=broken ? 2.55 : arrested ? .85 : 11
   const side=rider.d>.7?1:-1
   const focus=new Vector3(), other=new Vector3()
@@ -55,7 +56,7 @@ export function createCinematic(camera:PerspectiveCamera,road:Road,source:Snapsh
   const parkings=pursuit.slice(0,3).map((p,slot)=>{
     // 两台近车在车身两侧留出落脚区，第三台留在后方。
     const d=rider.d+(slot===1?side:-side)*(slot===2?1.15:2.3)
-    const end=rider.s+[2.5,-1.8,-6][slot%3]
+    const end=rider.s+distance(speed,duration,duration)+[2.5,-1.8,-6][slot%3]
     const width=road.sample(end).width/2-.65
     return {id:p.id,end,d:clamp(d,-width,width),time:clamp(.9+Math.abs(p.s-end)/19+.16*slot,.9,3.1)}
   })

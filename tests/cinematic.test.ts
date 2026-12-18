@@ -65,7 +65,14 @@ it('损坏滑停后轮速和转速归零，被捕保持警摩在车手周围',()
   arrested.riders[0].speed=0
   arrested.police=[{...rider(101),s:43,d:-3,duty:'pursuit'},{...rider(102),s:47,d:3,duty:'pursuit'}]
   const capture=createCinematic(camera,straight,arrested,11)
+  const slowing=capture.update(.24,defaults,false).riders[0]
+  expect(slowing.s).toBeGreaterThan(arrested.riders[0].s)
+  expect(slowing.speed).toBeGreaterThan(0)
+  expect(slowing.speed).toBeLessThan(11)
   const posed=capture.update(4,defaults,false)
+  expect(posed.riders[0].speed).toBe(0)
+  expect(posed.riders[0].s).toBeCloseTo(arrested.riders[0].s+11*.85/2)
+  expect(arrested.riders[0].speed).toBe(0)
   expect(capture.info().cinematicShot).toBe('arrest')
   for(const p of posed.police){
     expect(p.speed).toBe(0)
