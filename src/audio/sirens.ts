@@ -3,7 +3,8 @@ import type { createSamples } from './samples'
 import { sirenLoop } from './synthesis'
 
 const RANGE=160
-const VOICES=2
+// 让近处警笛在吉他和胎噪中仍可辨认。两路同距离时相差 10 dB。
+const LEVELS=[.25,.079] as const
 const SAMPLE='sfx/police/siren'
 
 /** 两路循环，按接近速度、相对方位和道路遮挡调节。第三辆只有明显更近时才接替。 */
@@ -61,7 +62,7 @@ export function createSirens(ctx:AudioContext,master:GainNode,samples:ReturnType
       .map(v=>({v,offset:v.d-p.d,along:v.s-p.s,distance:Math.hypot(v.s-p.s,v.d-p.d,v.h-p.h)}))
       .filter(v=>v.distance<RANGE)
       .sort((a,b)=>a.distance-b.distance)
-    const count=Math.min(VOICES,audible.length)
+    const count=Math.min(LEVELS.length,audible.length)
     trim(count)
     if(count===0) return
     const sample=samples.get(SAMPLE,2)
@@ -86,7 +87,7 @@ export function createSirens(ctx:AudioContext,master:GainNode,samples:ReturnType
       // 辅声相对主声衰减约 10 dB，交接时让声像、音高与音量渐变。
       const attenuation=(1-distance/RANGE)/(1+distance/26)
       const blocked=road && !!road.sample(v.s).tunnel!==tunnel ? .40 : tunnel ? .76 : 1
-      const level=(i===0?.14:.044)*attenuation*blocked
+      const level=LEVELS[i]*attenuation*blocked
       const side=Math.max(-.88,Math.min(.88,offset/(2.25+distance*.058)))
       const radial=(v.speed-p.speed)*along/Math.max(1,distance)
       const doppler=Math.max(.85,Math.min(1.16,343/(343+radial)))

@@ -582,6 +582,13 @@ it('实录警笛按相对速度变调，最多两路，第三辆可以接替且�
   ctx.currentTime=.14
   sound.update(s,[])
   expect(sound.info()).toMatchObject({sirens:2,sampleSirens:2})
+  // 同距离、左右对称时只有一主一辅，第三辆不叠加第三路。
+  s.police[1].s=p.s-36
+  sound.update(s,[])
+  const [main,secondary]=[ctx.gains[4].gain.value,ctx.gains[5].gain.value]
+  expect(20*Math.log10(main/secondary)).toBeCloseTo(10,1)
+  s.police[1].s=p.s-48
+  sound.update(s,[])
   const [first,second]=ctx.sources.filter(x=>marker(x)===9)
   expect(first.playbackRate.value).toBeGreaterThan(1)
   expect(second.playbackRate.value).toBeLessThan(1)
