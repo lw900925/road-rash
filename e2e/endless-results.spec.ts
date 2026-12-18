@@ -50,6 +50,7 @@ for(const scenario of ['arrested','broken','temporary'] as const){
     await button('开始比赛').click()
     await page.waitForFunction(()=>window.__moto.state.phase==='racing')
     let braking=false, nextKick=0, next=0, paused=false, lastStep=-1
+    let waitingSince=0, brakeAfter=0
     const ledger:RaceEvent[]=[]
     for(;;){
       const {state:s,events,ahead}=await page.evaluate(()=>window.__moto as typeof window.__moto & {ahead:RoadSample})
@@ -140,7 +141,16 @@ for(const scenario of ['arrested','broken','temporary'] as const){
           paused=true
         }
       }else{
-        if(arrest&&s.police.some(c=>c.duty==='pursuit'&&Math.abs(c.s-p.s)<14))braking=true
+        if(arrest&&s.time>=brakeAfter&&s.police.some(c=>c.duty==='pursuit'&&Math.abs(c.s-p.s)<14))braking=true
+        // 有时警摩错过停车点，所在路段又不允许增援驶入。重新驶入下一段后再刹车。
+        if(braking&&p.speed<1&&!s.pursuit.arrest){
+          waitingSince||=s.time
+          if(s.time-waitingSince>8){
+            console.log('停车未进入施压，继续驾驶',p.s,s.police.map(c=>[c.duty,c.s-p.s,c.d-p.d]))
+            braking=false
+            brakeAfter=s.time+6
+          }
+        }else waitingSince=0
         if(!s.pursuit.stars)braking=false
         const obstacle=!arrest&&s.traffic.filter(c=>c.s>p.s&&c.s-p.s<(c.speed<0?230:135))
           .sort((a,b)=>(a.s-p.s)/Math.max(1,p.speed-a.speed)-(b.s-p.s)/Math.max(1,p.speed-b.speed))[0]
