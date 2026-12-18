@@ -46,7 +46,7 @@ it('抓地渐变在相邻块精确拼接，悬崖只在右侧下落，桥只保�
 
 it('临近隧道时平滑压暗，洞内停止降雨，离开后恢复环境光',()=>{
   const scene=new Scene(),root=new Group()
-  const climate=createClimate(root,scene,testRoad('neon'),true)
+  const climate=createClimate(root,scene,testRoad('neon'),'full')
   const s=initialRace(1,configFor(1))
   const light=root.children.find(o=>o instanceof HemisphereLight)!
   const rain=root.getObjectByName('雨丝')!
@@ -72,7 +72,7 @@ for(const track of ['sunset','highland','neon','snow'] as const)it(track+' 长�
   scene.fog=oldFog
   const s=initialRace(1,configFor(1,'standard',true,{track,course:'long',bike:'flame'}))
   const sizes:number[]=[]
-  for(const quality of ['full','light'] as const) {
+  for(const quality of ['full','balanced','light'] as const) {
     s.riders[0].s=0
     s.time=0
     const world=createWorld(scene,road,quality)
@@ -90,7 +90,7 @@ for(const track of ['sunset','highland','neon','snow'] as const)it(track+' 长�
     const particles=(flakes??drops) as Points<BufferGeometry,ShaderMaterial> | LineSegments<BufferGeometry,ShaderMaterial> | undefined
     let disposed=0
     if(particles){
-      sizes.push(particles.geometry.getAttribute('position').count)
+      sizes.push(particles.geometry.drawRange.count)
       particles.geometry.addEventListener('dispose',()=>disposed++)
       particles.material.addEventListener('dispose',()=>disposed++)
       expect(particles.material.uniforms.weather).toBe(uniforms.weather)
@@ -113,5 +113,34 @@ for(const track of ['sunset','highland','neon','snow'] as const)it(track+' 长�
     expect(scene.children).toHaveLength(0)
     expect(scene.fog).toBe(oldFog)
   }
-  if(sizes.length)expect(sizes[1]).toBeLessThan(sizes[0])
+  if(sizes.length){
+    expect(sizes[1]).toBeLessThan(sizes[0])
+    expect(sizes[2]).toBeLessThan(sizes[1])
+  }
+})
+
+
+it('行驶时切档复用天气缓冲区、材质和已加载的路面',()=>{
+  const scene=new Scene()
+  const world=createWorld(scene,testRoad('neon'),'full')
+  const s=initialRace(1,configFor(1))
+  world.update(s)
+  const deck=scene.getObjectByName('路面 0')
+  const weather=scene.getObjectByName('雨丝') as LineSegments
+  const geometry=weather.geometry
+  const full=geometry.drawRange.count
+  world.setQuality('light')
+  world.update(s,1/60)
+  expect(geometry.drawRange.count).toBeLessThan(full)
+  expect(geometry.drawRange.count).toBeGreaterThan(3000)
+  for(let i=0;i<180;i++)world.update(s,1/60)
+  expect(geometry.drawRange.count).toBe(1440)
+  expect(scene.getObjectByName('雨丝')).toBe(weather)
+  expect(weather.geometry).toBe(geometry)
+  expect(scene.getObjectByName('路面 0')).toBe(deck)
+  s.riders[0].s=120
+  world.update(s)
+  expect(world.stats().blocks).toBe(5)
+  expect(scene.getObjectByName('路面 0')).toBe(deck)
+  world.dispose()
 })

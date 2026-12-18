@@ -9,14 +9,14 @@ import { makeSurfaceMaterial, surface } from './surface'
 import { propMaterial } from './batch'
 import { scenery } from './props'
 import { signTexture } from './atlas'
+import { renderBudgets, type RenderQuality } from '../quality'
 
 const CHUNK = 120
-export function createWorld(scene:Scene,road:Road,quality:'full'|'light'='full') {
+export function createWorld(scene:Scene,road:Road,quality:RenderQuality='full') {
   const root=new Group()
   const track=road.track??'sunset'
   root.name=tracks[track].name
-  const detailed=quality==='full'
-  const climate=createClimate(root,scene,road,detailed)
+  const climate=createClimate(root,scene,road,quality)
   scene.add(root)
   const noise=noiseMap(),atlas=signTexture(track,road.length)
   const removeSky=addSky(root,noise,climate.air,track)
@@ -31,13 +31,13 @@ export function createWorld(scene:Scene,road:Road,quality:'full'|'light'='full')
     blocks.delete(id)
   }
   let block=-Infinity
-  function update(s:Snapshot){
+  function update(s:Snapshot,dt=0){
     const meters=s.riders[0].s
-    climate.update(s)
+    climate.update(s,dt)
     const next=Math.floor(meters/CHUNK)
     if(block===next)return
     block=next
-    const first=block-1, last=block+(detailed?4:3)
+    const first=block-1, last=block+renderBudgets[quality].chunks
     for(const id of blocks.keys()) if(id<first||id>last)release(id)
     for(let i=first;i<=last;i++) {
       if(blocks.has(i))continue
@@ -49,7 +49,7 @@ export function createWorld(scene:Scene,road:Road,quality:'full'|'light'='full')
         return {...point,center:{x:c.x-origin.x,y:c.y-origin.y,z:c.z-origin.z}}
       }}:road
       const deck=new Mesh(surface(local,start,end),asphalt)
-      const verge=new Mesh(scenery(local,start,end,detailed),props)
+      const verge=new Mesh(scenery(local,start,end,quality!=='light'),props)
       if(origin){
         deck.position.copy(origin)
         verge.position.copy(origin)
@@ -67,5 +67,10 @@ export function createWorld(scene:Scene,road:Road,quality:'full'|'light'='full')
     removeSky()
     noise.dispose();atlas.dispose();asphalt.dispose();props.dispose()
   }
-  return {update,dispose,stats:()=>({blocks:blocks.size,geometries:2*blocks.size+1+climate.geometries})}
+  function setQuality(next:RenderQuality){
+    // 雾和雨雪容量先随时间调整。现有道路块保留，车辆前进时才按新档补下一块。
+    quality=next
+    climate.setQuality(next)
+  }
+  return {update,dispose,setQuality,stats:()=>({blocks:blocks.size,geometries:2*blocks.size+1+climate.geometries})}
 }

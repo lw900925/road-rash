@@ -3,6 +3,7 @@ import {
   LineSegments, Points, ShaderMaterial, type Group, type Scene
 } from 'three'
 import type { Road, RoadSample, Snapshot, TrackId } from '../../core/types'
+import { renderBudgets, type RenderQuality } from '../quality'
 
 // 人物用 Three.js 的线性光照。道路和景物的自定义材质直接输出显示颜色，雾色需做同样的转换。
 const skies = {
@@ -20,17 +21,16 @@ export type Air = {
 const clamp = (x:number)=>Math.max(0, Math.min(1,x))
 
 /** 只在下雨、下雪的赛道各建一次。随机起点固定，位置由本局的模拟时间和里程决定。 */
-function precipitation(root:Group,track:TrackId,detailed:boolean,air:Air) {
+function precipitation(root:Group,track:TrackId,air:Air) {
   if(track!=='snow' && track!=='neon')return
   const rain=track==='neon'
-  const count=detailed?1850:720
   let seed=13419
   function random(){
     seed=(Math.imul(1664525,seed)+1013904223)>>>0
     return seed/4294967296
   }
   const positions:number[]=[]
-  for(let i=0;i<count;i++){
+  for(let i=0;i<renderBudgets.full.weather;i++){
     const x=random(),y=random(),z=random()
     positions.push(x,y,z)
     if(rain)positions.push(x,y,z)
@@ -87,7 +87,8 @@ function precipitation(root:Group,track:TrackId,detailed:boolean,air:Air) {
   drops.visible=false
   root.add(drops)
   return {
-    update(s:Snapshot,lane:RoadSample){
+    update(s:Snapshot,lane:RoadSample,count:number){
+      geometry.setDrawRange(0,Math.round(count)*(rain?2:1))
       time.value=s.time
       travel.value=lane.s
       drops.position.copy(lane.center)
@@ -98,7 +99,7 @@ function precipitation(root:Group,track:TrackId,detailed:boolean,air:Air) {
   }
 }
 
-export function createClimate(root:Group,scene:Scene,road:Road,detailed:boolean) {
+export function createClimate(root:Group,scene:Scene,road:Road,level:RenderQuality) {
   const track=road.track??'sunset'
   const palette=skies[track]
   const skyLight=new HemisphereLight(palette.sky,palette.ground,1.64)
@@ -111,12 +112,16 @@ export function createClimate(root:Group,scene:Scene,road:Road,detailed:boolean)
   const fog=new Fog(palette.haze,30,425)
   const clear=fog.color.clone(), overcast=new Color(palette.cloud), inside=new Color(0x272948)
   scene.fog=fog
-  const limit=detailed?465:340
+  let budget=renderBudgets[level]
+  let limit=budget.far, count=budget.weather
   const air:Air={
     mist:{value:new Color()},dusk:{value:0},weather:{value:0},shelter:{value:0},visibility:{value:limit}
   }
-  const particles=precipitation(root,track,detailed,air)
-  function update(s:Snapshot) {
+  const particles=precipitation(root,track,air)
+  function update(s:Snapshot,dt=0) {
+    const mix=dt>0?1-Math.exp(-dt*4):1
+    limit+=(budget.far-limit)*mix
+    count+=(budget.weather-count)*mix
     const meters=s.riders[0].s, lane=road.sample(meters)
     const t=road.endless ?
       .5-.5*Math.cos(Math.max(0,meters-700)*Math.PI/12000) :
@@ -133,18 +138,18 @@ export function createClimate(root:Group,scene:Scene,road:Road,detailed:boolean)
     }
     air.shelter.value=shade
     const sight=air.visibility.value=Math.min(limit,Math.max(65,lane.sight??limit))
-    fog.far=track==='sunset'&&lane.sight===undefined?425:sight
+    fog.far=track==='sunset'&&lane.sight===undefined?Math.min(425,sight):sight
     fog.color.copy(clear).lerp(overcast,track==='sunset'?dusk:storm).lerp(inside,shade)
     air.mist.value.copy(fog.color).convertLinearToSRGB()
     skyLight.intensity=1.64-dusk*.44-shade*.26
     sun.intensity=track==='neon'?1.62-.52*shade:2.26-dusk*1.28-storm*.96
     bounce.intensity=track==='neon'?1.16:.79
-    particles?.update(s,lane)
+    particles?.update(s,lane,count)
   }
   function dispose(){
     if(scene.fog===fog)scene.fog=oldFog
     particles?.dispose()
     sun.dispose();bounce.dispose();skyLight.dispose()
   }
-  return {air,update,dispose,geometries:particles?1:0}
+  return {air,update,dispose,setQuality(next:RenderQuality){budget=renderBudgets[next]},geometries:particles?1:0}
 }
