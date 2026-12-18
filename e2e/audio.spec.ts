@@ -1,4 +1,10 @@
-import { test,expect,type Page } from '@playwright/test'
+import { test,expect,type Page,type Request } from '@playwright/test'
+
+// WebKit 把播放器的 206 请求归类为 other。排除 Vite 提供 URL 的 JS 模块。
+function audioRequest(req:Request){
+  const url=new URL(req.url())
+  return /\.(mp3|m4a)$/.test(url.pathname)&&!url.searchParams.has('import')&&req.resourceType()!=='script'
+}
 
 type Probe = {
   music:{state:string;current:string|null;time:number;garage:boolean}
@@ -12,7 +18,7 @@ const read=(page:Page)=>page.evaluate(()=>{
 test('首屏无媒体请求，车库试车，山鹰高原发车、出拳与手动恢复',async({page})=>{
   const media:string[]=[], failures:string[]=[]
   page.on('request',r=>{
-    if(['media','fetch'].includes(r.resourceType())&&/\.(?:mp3|m4a)(?:\?|$)/.test(r.url()))
+    if(audioRequest(r))
       media.push(new URL(r.url()).pathname)
   })
   page.on('pageerror',e=>failures.push(e.message))
@@ -29,6 +35,8 @@ test('首屏无媒体请求，车库试车，山鹰高原发车、出拳与手�
   await button('试车').click()
   await expect.poll(async()=>(await read(page)).audio?.sampleEngineLayers).toBeGreaterThan(0)
   expect((await read(page)).music.garage).toBe(true)
+  await expect.poll(async()=>(await read(page)).music.garage).toBe(false)
+  await expect(button('试车')).toBeVisible()
   await button('确认选择').click()
   expect((await read(page)).audio).toBeUndefined()
   await button('开始比赛').click()
@@ -61,9 +69,14 @@ for(const [music,effects] of [[false,true],[true,false],[false,false]]) {
     const groups=new Set<string>()
     page.on('request',req=>{
       const group=new URL(req.url()).pathname.match(/\/assets\/audio\/(music|sfx|engines)\//)?.[1]
-      if(group&&['media','fetch'].includes(req.resourceType()))groups.add(group==='music'?'music':'effects')
+      if(group&&audioRequest(req))groups.add(group==='music'?'music':'effects')
     })
     await page.goto('/')
+    if(!effects){
+      await page.getByRole('button',{name:'选择机车'}).click()
+      expect((await read(page)).music.garage).toBe(false)
+      await page.locator('.sr-accept').click()
+    }
     await page.locator('.sr-home .sr-primary').click()
     await page.waitForFunction(()=>window.__moto.state.phase==='racing')
     expect(groups.has('music')).toBe(music)
@@ -76,7 +89,7 @@ for(const [music,effects] of [[false,true],[true,false],[false,false]]) {
 
 test('音频请求失败仍可驾驶和暂停',async({page})=>{
   await page.route(/\.(mp3|m4a)(\?|$)/,route=>
-    ['media','fetch'].includes(route.request().resourceType())?route.abort():route.continue())
+    audioRequest(route.request())?route.abort():route.continue())
   await page.goto('/')
   await page.locator('.sr-home .sr-primary').click()
   await page.keyboard.down('w')
@@ -84,4 +97,20 @@ test('音频请求失败仍可驾驶和暂停',async({page})=>{
   expect((await read(page)).audio?.sampleFailures).toBeGreaterThan(0)
   await page.keyboard.press('p')
   await expect(page.getByRole('button',{name:'恢复',exact:true})).toBeVisible()
+})
+
+test('主曲持续不可用时限制重试并接着播放本图备选',async({page})=>{
+  let attempts=0
+  await page.route(/sunset\.mp3(\?|$)/,route=>{
+    if(!audioRequest(route.request()))return route.continue()
+    attempts++
+    return route.fulfill({status:404,contentType:'text/plain',body:'missing'})
+  })
+  await page.goto('/')
+  await page.locator('.sr-home .sr-primary').click()
+  await expect.poll(async()=>{
+    const {music}=await read(page)
+    return music.state==='playing'&&music.time>.1?music.current:null
+  },{timeout:18000}).toBe('music/sunset/super-wreck-roadway')
+  expect(attempts).toBe(3)
 })

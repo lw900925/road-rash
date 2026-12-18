@@ -1,3 +1,4 @@
+import {coastDistance,coastDuration,coastStart,coastTime} from '../../config/coast'
 import {MathUtils, PerspectiveCamera, Vector3} from 'three'
 import type {Recovery, RaceState, Road, RoadSample, Snapshot} from '../../core/types'
 import type {Preferences} from '../../platform/profile'
@@ -14,10 +15,6 @@ const shots=[
 const firstShot=1.05
 const cycle=shots.reduce((sum,s)=>sum+s.length,0)
 
-function distance(speed:number,t:number,stop:number){
-  const until=Math.min(t,stop)
-  return speed*until*(1-until/(2*stop))
-}
 function slowRider(r:RaceState['riders'][number]){
   r.throttle=0
   r.boosting=false
@@ -36,9 +33,8 @@ export function createCinematic(camera:PerspectiveCamera,road:Road,source:Snapsh
   const reason=start.result?.reason
   const rider=start.riders[0], player=view.riders[0]
   const broken=reason==='broken', arrested=reason==='arrested'
-  const speed=broken?clamp(rider.speed||previousSpeed||5,2,39):
-    Math.max(0,rider.speed||(arrested?previousSpeed:0))
-  const duration=broken ? 2.55 : arrested ? .85 : 11
+  const speed=coastStart(reason,rider.speed,previousSpeed)
+  const duration=coastDuration(reason)||11
   const side=rider.d>.7?1:-1
   const focus=new Vector3(), other=new Vector3()
   let elapsed=0, shot:Shot='follow'
@@ -56,17 +52,13 @@ export function createCinematic(camera:PerspectiveCamera,road:Road,source:Snapsh
   const parkings=pursuit.slice(0,3).map((p,slot)=>{
     // 两台近车在车身两侧留出落脚区，第三台留在后方。
     const d=rider.d+(slot===1?side:-side)*(slot===2?1.15:2.3)
-    const end=rider.s+distance(speed,duration,duration)+[2.5,-1.8,-6][slot%3]
+    const end=rider.s+coastDistance(speed,duration,duration)+[2.5,-1.8,-6][slot%3]
     const width=road.sample(end).width/2-.65
     return {id:p.id,end,d:clamp(d,-width,width),time:clamp(.9+Math.abs(p.s-end)/19+.16*slot,.9,3.1)}
   })
-  const runDistance=(t:number)=>distance(speed,t,duration)
-  function clock(t:number){
-    // 损坏的开始阶段略放慢，随后恢复正常播放，滑停的时间和路程连续。
-    return broken?t-.42*(1-Math.exp(-t/.7)):t
-  }
+  const runDistance=(t:number)=>coastDistance(speed,t,duration)
   function locate(){
-    const t=clock(elapsed), progress=clamp(t/duration,0,1)
+    const t=coastTime(reason,elapsed), progress=clamp(t/duration,0,1)
     const traveled=runDistance(t)
     view.time=start.time+t
     player.s=rider.s+traveled
@@ -86,7 +78,7 @@ export function createCinematic(camera:PerspectiveCamera,road:Road,source:Snapsh
       sliding.elapsed=Math.min(t,sliding.duration)
       Object.assign(sliding.bike,{s:player.s,d:player.d,h:player.h,speed:player.speed,
         yaw:player.yaw+side*.63*smoothstep(t,0,1.5)})
-      const ps=rider.s+distance(speed*.7,t,1.25)
+      const ps=rider.s+coastDistance(speed*.7,t,1.25)
       const wd=road.sample(ps).width/2-.65
       Object.assign(sliding.person,{s:ps,h:player.h,speed:Math.max(0,speed*.7*(1-t/1.25)),
         d:clamp(rider.d-side*1.7*smoothstep(t,0,1.25),-wd,wd)})

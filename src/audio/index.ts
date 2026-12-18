@@ -1,3 +1,4 @@
+import {coastDistance,coastDuration,coastStart,coastTime} from '../config/coast'
 import { PLAYER, type BikeId, type RaceEvent, type Road, type Snapshot } from '../core/types'
 import { airLoop, rainLoop, synthesize } from './synthesis'
 import { createSirens } from './sirens'
@@ -211,15 +212,11 @@ function engineSound(ctx:AudioContext, initial:Snapshot, volume:number, samples:
     const p=s.riders[PLAYER], now=ctx.currentTime
     const active=s.phase==='countdown'||s.phase==='racing'
     const finish=s.result?.reason
-    // 与结算镜头使用相同的滑停时长和损坏慢放时钟。
-    const coast=finish==='finish'?11:finish==='broken'?2.55:finish==='arrested'?.85:0
-    const t=elapsed??0
-    const time=finish==='broken' ? t-.42*(1-Math.exp(-t/.7)) : t
-    const travelTime=Math.min(time,coast)
-    const rolling=elapsed!==undefined&&coast ? 1-travelTime/coast : 0
-    const startSpeed=Math.abs(p.speed)||motion.speed
-    const coastSpeed=finish==='broken' ? Math.min(39,Math.max(2,startSpeed||5)) : startSpeed
-    const travel=coast ? coastSpeed*travelTime*(1-travelTime/(2*coast)) : 0
+    const coast=coastDuration(finish)
+    const time=coastTime(finish,elapsed??0)
+    const rolling=coast ? 1-Math.min(1,time/coast) : 0
+    const coastSpeed=coastStart(finish,p.speed,motion.speed)
+    const travel=coastDistance(coastSpeed,time,coast)
     const passing=elapsed!==undefined&&coast>0&&time<Math.max(6,coast)
     const metersPerSecond=active&&!p.recovery ? Math.abs(p.speed) : coastSpeed*rolling
     const speed=Math.min(1,metersPerSecond/72)

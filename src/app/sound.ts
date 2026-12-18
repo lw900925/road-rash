@@ -28,13 +28,13 @@ export function createSound(initial:Preferences) {
     if(racing||silent())return
     effects??=createAudio()
     effects.setVolume(settings.volume)
-    effects.garage(bike)
+    effects.garage(bike,playing=>music.menu(playing))
   }
   function menu(bike?:BikeId) {
-    music.menu(!!bike)
-    if(bike===garageBike)return
-    if(!bike)release()
-    else {
+    if(!bike){
+      if(garageBike)release()
+      music.menu(false)
+    }else if(bike!==garageBike){
       garageBike=bike
       testBike(bike)
     }
