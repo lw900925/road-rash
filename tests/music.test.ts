@@ -6,7 +6,14 @@ import { poseSample } from './fixtures/race'
 
 class FakeMedia extends EventTarget {
   static all:FakeMedia[]=[]
-  src=''
+  static requests:string[]=[]
+  private url=''
+  get src(){return this.url}
+  set src(value:string){
+    this.url=value
+    this.error=null
+    if(value && !value.startsWith('data:')) FakeMedia.requests.push(value)
+  }
   currentTime=0
   readyState=4
   paused=true
@@ -21,7 +28,7 @@ class FakeMedia extends EventTarget {
   constructor(){super();FakeMedia.all.push(this)}
   getAttribute(){return this.src || null}
   removeAttribute(){this.src=''}
-  load(){this.currentTime=0}
+  load(){this.currentTime=0;this.error=null}
   async play(){
     this.playCount++
     if(this.rejectPlay) throw new DOMException('手势限制','NotAllowedError')
@@ -66,6 +73,7 @@ function media(track:string) {
 
 beforeEach(()=>{
   FakeMedia.all=[]
+  FakeMedia.requests=[]
   vi.stubGlobal('Audio',FakeMedia)
   vi.stubGlobal('AudioContext',FakeContext)
 })
@@ -250,5 +258,137 @@ it('媒体解码失败静音，手势拒绝只由下一次手势重试',async()=
   end(s,'abandon')
   m.update(s)
   expect(m.info()).toMatchObject({state:'finished',current:null})
+  m.dispose()
+})
+
+
+function mediaError(el:FakeMedia,code=4) {
+  el.error={code,message:'媒体无法加载'} as MediaError
+  el.dispatchEvent(new Event('error'))
+}
+
+it('Gearhead 有限退避，断网时不发请求，重新联网后可恢复',()=>{
+  vi.useFakeTimers()
+  const events=new EventTarget()
+  const connection={onLine:true}
+  vi.stubGlobal('navigator',connection)
+  vi.stubGlobal('addEventListener',events.addEventListener.bind(events))
+  vi.stubGlobal('removeEventListener',events.removeEventListener.bind(events))
+  const m=createMusic()
+  m.menu(false)
+  m.unlock()
+  const name='gearhead.mp3'
+  mediaError(media(name))
+  vi.advanceTimersByTime(999)
+  expect(FakeMedia.requests).toHaveLength(1)
+  vi.advanceTimersByTime(1)
+  mediaError(media(name))
+  vi.advanceTimersByTime(2999)
+  expect(FakeMedia.requests).toHaveLength(2)
+  vi.advanceTimersByTime(1)
+  mediaError(media(name))
+  vi.advanceTimersByTime(30_000)
+  expect(FakeMedia.requests).toHaveLength(3)
+
+  connection.onLine=false
+  m.configure(true,90)
+  vi.advanceTimersByTime(30_000)
+  expect(FakeMedia.requests).toHaveLength(3)
+  connection.onLine=true
+  events.dispatchEvent(new Event('online'))
+  vi.advanceTimersByTime(1000)
+  expect(m.info()).toMatchObject({state:'playing',current:'music/menu/gearhead'})
+  expect(FakeMedia.requests).toHaveLength(4)
+  m.dispose()
+  events.dispatchEvent(new Event('online'))
+  vi.advanceTimersByTime(30_000)
+  expect(FakeMedia.requests).toHaveLength(4)
+})
+
+it('单曲持续 404 时在余程充足的短赛切到可播放的轮播曲',()=>{
+  vi.useFakeTimers()
+  const m=createMusic(),s=race('neon','express')
+  m.start(s.config)
+  m.unlock()
+  m.update(s)
+  const name='/neon.mp3'
+  for(const delay of [1000,3000,1000]) {
+    mediaError(media(name))
+    vi.advanceTimersByTime(delay)
+  }
+  expect(FakeMedia.requests.filter(url=>url.includes(name))).toHaveLength(3)
+  expect(m.info()).toMatchObject({state:'playing',current:'music/neon/xenon-phoenix'})
+  m.dispose()
+})
+
+it('预加载失败时继续播放主曲，到换曲点才重试预加载失败的曲目',()=>{
+  vi.useFakeTimers()
+  const m=createMusic(),s=race('snow','quick')
+  m.start(s.config)
+  m.unlock()
+  const snow=media('/snow.mp3')
+  snow.currentTime=104
+  m.update(s)
+  const opening='boss-battle-9-opening'
+  mediaError(media(opening))
+  vi.advanceTimersByTime(10_000)
+  expect(FakeMedia.requests.filter(url=>url.includes(opening))).toHaveLength(1)
+  expect(m.info()).toMatchObject({state:'playing',current:'music/snow/snow'})
+  snow.currentTime=109
+  m.update(s)
+  vi.advanceTimersByTime(1000)
+  expect(FakeMedia.requests.filter(url=>url.includes(opening))).toHaveLength(2)
+  expect(m.info()).toMatchObject({state:'playing',current:'music/snow/boss-battle-9-opening'})
+  m.dispose()
+})
+
+it('暂停和关闭音乐冻结重试，进入冲刺或重开时清除旧重试',()=>{
+  vi.useFakeTimers()
+  const m=createMusic(),s=race('neon')
+  m.start(s.config)
+  m.unlock()
+  mediaError(media('/neon.mp3'))
+  vi.advanceTimersByTime(350)
+  m.pause()
+  vi.advanceTimersByTime(5000)
+  expect(FakeMedia.requests).toHaveLength(1)
+  m.resume()
+  vi.advanceTimersByTime(500)
+  m.configure(false,100)
+  vi.advanceTimersByTime(5000)
+  expect(FakeMedia.requests).toHaveLength(1)
+  m.configure(true,100)
+  vi.advanceTimersByTime(150)
+  expect(FakeMedia.requests).toHaveLength(2)
+  mediaError(media('/neon.mp3'))
+  s.riders[0].s=s.config.length-150
+  m.update(s)
+  vi.advanceTimersByTime(10_000)
+  expect(FakeMedia.requests).toHaveLength(2)
+  m.start(race('highland').config)
+  mediaError(media('/highland.mp3'))
+  m.start(race('sunset').config)
+  vi.advanceTimersByTime(10_000)
+  expect(m.info()).toMatchObject({state:'playing',current:'music/sunset/sunset'})
+  expect(FakeMedia.requests).toHaveLength(4)
+  m.dispose()
+})
+
+it('媒体持续缓冲时按失败退避并从停住的位置继续播放',()=>{
+  vi.useFakeTimers()
+  const m=createMusic(),s=race('highland','quick')
+  m.start(s.config)
+  m.unlock()
+  const el=media('/highland.mp3')
+  el.currentTime=35
+  el.readyState=2
+  el.dispatchEvent(new Event('waiting'))
+  vi.advanceTimersByTime(9999)
+  expect(m.info().state).toBe('buffering')
+  vi.advanceTimersByTime(1)
+  expect(m.info().state).toBe('unavailable')
+  el.readyState=4
+  vi.advanceTimersByTime(1000)
+  expect(m.info()).toMatchObject({state:'playing',time:35})
   m.dispose()
 })

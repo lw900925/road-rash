@@ -20,6 +20,9 @@ interface Deck {
 
 const PRELOAD_SECONDS=9
 const FINISH_GUARD_SECONDS=12
+const RETRY_DELAYS=[1000,3000] as const
+const STALL_MS=10_000
+const RECONNECT_COOLDOWN_MS=30_000
 const BASE_GAIN=.28
 const GARAGE_GAIN=.5
 const SPRINT_GAIN=.72
@@ -44,12 +47,114 @@ export function createMusic() {
   let disposed=false
   let unlocked=false
   let unavailable=false
+  const failures=new Map<string,number>()
+  let retryDelay:number|undefined
+  let retryDue=0
+  let retryTimer:ReturnType<typeof setTimeout>|undefined
+  let stallTimer:ReturnType<typeof setTimeout>|undefined
+  let lastReconnect=-Infinity
   let outroTimer:ReturnType<typeof setTimeout>|undefined
   let outroUntil=0
   let outroLeft=0
 
   const allowed=()=>enabled && volume>0
   const canPlay=()=>allowed() && unlocked && !paused && !disposed
+  const online=()=>globalThis.navigator?.onLine!==false
+  const canRetry=()=>scene==='menu' || (scene==='race' && !sprint)
+  const exhausted=(clip:MusicClip)=>(failures.get(clip.id)??0)>RETRY_DELAYS.length
+
+  function stopStall() {
+    if(stallTimer!==undefined) clearTimeout(stallTimer)
+    stallTimer=undefined
+  }
+
+  function holdRetry() {
+    if(retryTimer===undefined) return
+    clearTimeout(retryTimer)
+    retryTimer=undefined
+    retryDelay=Math.max(0,retryDue-performance.now())
+  }
+
+  function clearRetry() {
+    holdRetry()
+    retryDelay=undefined
+  }
+
+  function scheduleRetry() {
+    if(retryDelay===undefined || retryTimer!==undefined || !canPlay() || !canRetry() || !online()) return
+    retryDue=performance.now()+retryDelay
+    retryTimer=setTimeout(()=>{
+      retryTimer=undefined
+      retryDelay=undefined
+      if(!desired || !canPlay() || !canRetry()) return
+      if(!online()) {
+        retryDelay=0
+        return
+      }
+      if(!exhausted(desired.clip)) refresh()
+      else if(scene==='race' && plan) {
+        const next=nextIndex()
+        if(next===undefined) return
+        index=next
+        choose(plan.clips[index])
+      }
+    },retryDelay)
+  }
+
+  function reconnected() {
+    if(!desired || active || !unavailable || !canRetry()) return
+    if(retryDelay===undefined && exhausted(desired.clip)) {
+      // 网络状态反复变化时，单次连接恢复只开放一轮重试。
+      const now=performance.now()
+      if(now-lastReconnect<RECONNECT_COOLDOWN_MS) return
+      lastReconnect=now
+      failures.clear()
+      if(scene==='race' && plan) {
+        index=0
+        desired={clip:plan.first,from:plan.first.from}
+      }
+      retryDelay=RETRY_DELAYS[0]
+    }
+    refresh()
+  }
+
+  function recover(request:Request,position:number) {
+    stopStall()
+    reset(active)
+    active=undefined
+    if(scene==='outro') {
+      finish()
+      return
+    }
+    unavailable=true
+    if(!canRetry()) {
+      desired=undefined
+      return
+    }
+    const {clip,from}=request
+    desired={clip,from:position>from && position<clip.until-.25 ? position : from}
+    const count=(failures.get(clip.id)??0)+1
+    failures.set(clip.id,count)
+    // 每首最多两次重试；耗尽后只在有余程的比赛里尝试下一首。
+    retryDelay=RETRY_DELAYS[count-1] ?? (scene==='race' ? RETRY_DELAYS[0] : undefined)
+    scheduleRetry()
+  }
+
+  function failed(deck:Deck) {
+    if(!deck.request || deck.failed) return
+    deck.failed=true
+    if(deck===active) recover(deck.request,deck.el.currentTime)
+  }
+
+  function watchStall(deck:Deck) {
+    if(deck!==active || !deck.request || deck.blocked || stallTimer!==undefined ||
+      !canPlay() || deck.el.readyState>=3) return
+    const version=deck.version
+    stallTimer=setTimeout(()=>{
+      stallTimer=undefined
+      if(deck===active && deck.version===version && deck.el.readyState<3) failed(deck)
+    },STALL_MS)
+  }
 
   function gain(deck:Deck,level:number) {
     if(deck.level===level) return
@@ -101,6 +206,8 @@ export function createMusic() {
 
   function finish() {
     stopOutroTimer()
+    stopStall()
+    clearRetry()
     scene='finished'
     desired=undefined
     reset(active)
@@ -149,24 +256,42 @@ export function createMusic() {
       if(version!==deck.version) return
       deck.starting=false
       // Safari 可能要求另一场有效手势。平时由下一次 unlock 重试。
-      if(error.name==='NotAllowedError') deck.blocked=true
-      else if(error.name!=='AbortError') deck.failed=true
+      if(error.name==='NotAllowedError') {
+        deck.blocked=true
+        stopStall()
+      } else if(error.name!=='AbortError') failed(deck)
     })
+    watchStall(deck)
   }
 
   function refresh() {
     if(!canPlay() || !desired || !decks.length) return
     if(!active) {
+      if(retryDelay!==undefined) {
+        scheduleRetry()
+        return
+      }
+      if(exhausted(desired.clip)) return
+      if(!online()) {
+        unavailable=true
+        return
+      }
       const url=audioUrl(desired.clip.id)
       if(!url) {
-        unavailable=true
+        failures.set(desired.clip.id,RETRY_DELAYS.length)
+        recover(desired,desired.from)
         return
       }
       active=prepared?.request?.clip===desired.clip && prepared.request.from===desired.from ? prepared :
         decks.find(deck=>deck!==prepared)
       if(!active) return
-      if(active===prepared) prepared=undefined
-      else {
+      if(active===prepared) {
+        prepared=undefined
+        if(active.failed) {
+          recover(desired,desired.from)
+          return
+        }
+      } else {
         cancelPrepared()
         install(active,desired,url)
       }
@@ -177,6 +302,8 @@ export function createMusic() {
   }
 
   function choose(clip:MusicClip) {
+    stopStall()
+    clearRetry()
     const old=active
     const request={clip,from:clip.from}
     const url=audioUrl(clip.id)
@@ -192,7 +319,7 @@ export function createMusic() {
   }
 
   function prepare(clip:MusicClip) {
-    if(!active || prepared?.request?.clip===clip || active.request?.clip.id===clip.id) return
+    if(!active || !online() || prepared?.request?.clip===clip || active.request?.clip.id===clip.id) return
     const url=audioUrl(clip.id)
     if(!url) return
     cancelPrepared()
@@ -200,26 +327,32 @@ export function createMusic() {
     if(prepared) install(prepared,{clip,from:clip.from},url)
   }
 
-  function nextClip() {
-    return plan?.clips[(index+1)%plan.clips.length]
+  function nextIndex() {
+    const clips=plan?.clips
+    if(!clips) return
+    for(let step=1;step<=clips.length;step++) {
+      const candidate=(index+step)%clips.length
+      if(!exhausted(clips[candidate])) return candidate
+    }
   }
 
   function tick(deck:Deck,ended=false) {
     if(deck!==active || !deck.request || !canPlay() || deck.seeking) return
     gain(deck,level(deck))
     const remaining=deck.request.clip.until-deck.el.currentTime
-    const next=mayRotate ? nextClip() : undefined
-    if(next && remaining>0 && remaining<=PRELOAD_SECONDS) prepare(next)
+    const next=mayRotate ? nextIndex() : undefined
+    if(next!==undefined && plan && remaining>0 && remaining<=PRELOAD_SECONDS) prepare(plan.clips[next])
     if(!ended && remaining>0) return
 
     if(scene==='menu') choose(menuClip)
-    else if(scene==='race' && next && plan) {
-      index=(index+1)%plan.clips.length
-      choose(next)
+    else if(scene==='race' && next!==undefined && plan) {
+      index=next
+      choose(plan.clips[index])
     } else {
       if(scene==='outro') finish()
       else {
         desired=undefined
+        stopStall()
         reset(active)
         active=undefined
       }
@@ -255,9 +388,10 @@ export function createMusic() {
         deck.seeking=false
         tick(deck)
       })
-      el.addEventListener('error',()=>{
-        if(deck.request && el.error) deck.failed=true
-      })
+      el.addEventListener('error',()=>{if(el.error) failed(deck)})
+      el.addEventListener('waiting',()=>watchStall(deck))
+      el.addEventListener('stalled',()=>watchStall(deck))
+      el.addEventListener('playing',()=>{if(deck===active && el.readyState>=3) stopStall()})
       el.addEventListener('timeupdate',()=>tick(deck))
       el.addEventListener('ended',()=>{if(el.ended) tick(deck,true)})
       decks.push(deck)
@@ -277,11 +411,14 @@ export function createMusic() {
     for(const deck of decks) deck.blocked=false
     // play 必须同步在用户手势内。已经绑定歌曲的元素直接播放。
     refresh()
-    if(first) for(const deck of decks) {
-      if(deck.request) continue
-      deck.el.src=SILENCE
-      gain(deck,0)
-      void deck.el.play().then(()=>{if(!deck.request) deck.el.pause()},()=>{})
+    if(first) {
+      globalThis.addEventListener?.('online',reconnected)
+      for(const deck of decks) {
+        if(deck.request) continue
+        deck.el.src=SILENCE
+        gain(deck,0)
+        void deck.el.play().then(()=>{if(!deck.request) deck.el.pause()},()=>{})
+      }
     }
   }
 
@@ -289,6 +426,8 @@ export function createMusic() {
     enabled=value
     volume=Number.isFinite(percent) ? Math.max(0,Math.min(1,percent/100)) : 1
     if(!allowed()) {
+      holdRetry()
+      stopStall()
       if(scene==='outro') finish()
       else if(active) {
         if(desired && !active.seeking && !active.failed) {
@@ -302,6 +441,10 @@ export function createMusic() {
   }
 
   function enter(next:Scene) {
+    clearRetry()
+    stopStall()
+    failures.clear()
+    unavailable=false
     reset(active)
     active=undefined
     cancelPrepared()
@@ -331,6 +474,8 @@ export function createMusic() {
   }
 
   function wrapUp(s:Snapshot) {
+    clearRetry()
+    stopStall()
     if(s.result?.reason==='abandon' || !canPlay()) {
       finish()
       return
@@ -359,7 +504,6 @@ export function createMusic() {
       wrapUp(s)
       return
     }
-    if(!canPlay() || !active) return
     const rider=s.riders[PLAYER]
     const remaining=s.config.length-rider.s
     const secondsLeft=remaining/Math.max(28,rider.speed)
@@ -368,15 +512,19 @@ export function createMusic() {
     sprint=nearFinish
     mayRotate=!!plan?.canRotate && !nearFinish
     if(nearFinish) {
-      // 如果换曲请求在冲刺前还未开播，就释放它，避免网络恢复后抢终点提示。
-      if(active.request && (active.seeking || active.el.readyState<3) &&
-        active.el.currentTime<=active.request.from+.025) {
+      clearRetry()
+      // 冲刺前仍未开播的请求可以取消，避免网络恢复后抢终点提示。
+      const waiting=active?.request && (active.seeking || active.el.readyState<3) &&
+        active.el.currentTime<=active.request.from+.025
+      const pending=!active && desired && (unavailable || desired.from<=desired.clip.from+.025)
+      if(waiting || pending) {
         desired=undefined
+        stopStall()
         reset(active)
         active=undefined
       }
       if(prepared && prepared.request?.clip!==highlandFinish) cancelPrepared()
-      if(s.config.track==='highland' && secondsLeft<=FINISH_GUARD_SECONDS) prepare(highlandFinish)
+      if(canPlay() && s.config.track==='highland' && secondsLeft<=FINISH_GUARD_SECONDS) prepare(highlandFinish)
     }
     if(active) tick(active)
   }
@@ -384,6 +532,8 @@ export function createMusic() {
   function pause() {
     if(paused) return
     paused=true
+    holdRetry()
+    stopStall()
     if(outroTimer!==undefined) {
       outroLeft=Math.max(0,outroUntil-performance.now())
       stopOutroTimer()
@@ -406,6 +556,9 @@ export function createMusic() {
   function dispose() {
     if(disposed) return
     disposed=true
+    if(unlocked) globalThis.removeEventListener?.('online',reconnected)
+    clearRetry()
+    stopStall()
     stopOutroTimer()
     for(const deck of decks) {
       reset(deck)
