@@ -1,10 +1,10 @@
-# 公路摩托竞速 · 经典竞速与无尽乱斗
+# 亡命车手 · 经典竞速与无尽乱斗
 
-**[打开线上试玩站](https://road-rash.lw900925.chatgpt.site)** · [4.0 无尽实赛与本地纪录](docs/测试验收/记录/第四阶段-无尽挑战与本地记录.md) · [3.0 比赛、截图与实测数据](docs/测试验收/记录/第三阶段-赛道与机车.md) · [2.1 手机验收](docs/测试验收/记录/第二阶段-2.1-车队与缠斗.md)
+**[打开线上试玩站](https://road-rash.lw900925.chatgpt.site)** · [5.0 体验与发布记录](docs/测试验收/记录/第五阶段-体验打磨与发布验收.md) · [4.0 无尽实赛与本地纪录](docs/测试验收/记录/第四阶段-无尽挑战与本地记录.md) · [3.0 比赛、截图与实测数据](docs/测试验收/记录/第三阶段-赛道与机车.md) · [2.1 手机验收](docs/测试验收/记录/第二阶段-2.1-车队与缠斗.md)
 
 第一次横屏打开，点「开始比赛」就能以标准难度、烈焰街车跑夕阳公路 8 公里，从 29 人中的第 19 位起步。无需账号。手机默认按键转向和自动给油，也可以在首页选摇杆。
 
-点「选路」挑赛道和赛程，点「车库」比较属性，左右拖动车身查看外形。可以在两个页面间来回挑选，点「确认选择」一起生效，点关闭放弃这次更改。再赛会换一颗随机种子。同一浏览器再次打开时，会恢复上次确认的模式、赛道、车型、难度和操作设置。
+点首页 **？** 可以查电脑或手机的操作。触屏说明会跟随转向和油门设置，竖屏也能看。点「选路」挑赛道和赛程，点「车库」比较属性，左右拖动车身查看外形。切换机车会试听一小段发动机声，点「试车」可以重听。可以在两个页面间来回挑选，点「确认选择」一起生效，点关闭放弃这次更改。再赛会换一颗随机种子。同一浏览器再次打开时，会恢复上次确认的模式、赛道、车型、难度和操作设置。
 
 | 赛道 | 极速体验 | 快速竞速 | 经典长途 | 先试什么 |
 | --- | ---: | ---: | ---: | --- |
@@ -17,6 +17,8 @@
 
 ![雪山右侧扳手](docs/测试验收/记录/3.0截图/雪山右侧扳手.png)
 
+冲线时锁定成绩，骑手继续收油前行。背景镜头从跟拍切到路边、侧前和远景。关掉动态视野或震屏可以保持跟拍。结算按钮立即可用。
+
 ## 无尽乱斗
 
 在首页点「无尽乱斗」，选一个主题和一台机车就能发车。左上角显示得分和有效里程。「选路」里能看到计分规则和同主题、同难度的个人最高分。回到「经典竞速」时会保留原来的赛程。
@@ -24,15 +26,31 @@
 - 每跑满 100 米新路程得 10 分。惊险超车得 20 分，击倒车手得 50 分，击倒警摩得 80 分。5 秒内连续完成这些动作，倍率从 1 倍逐次加 0.25 倍，最高 2 倍，逐次向下取整。里程分独立计算。
 - 例如，跑出 300 米后惊险超车，再在 5 秒内击倒车手，共得 `30 + 20 + 62 = 112` 分。暂停冻结连击，摔车或超时会断连。普通命中不加分。
 - 每 2 公里提升一次对手和车流压力，8 公里后保持所选难度。**约每 8 公里一把扳手**，第一把在右侧，此后左右交替。接地且离扳手中心不超过 0.9 米才修车。刚上车的 2 秒保护期内无法拾取。最多补 25 点耐久，错过不补。
-- 车辆损坏或被捕后结算。没有固定终点、名次或限时。放弃、关闭或刷新进行中的比赛不写成绩。
+- 耐久耗尽时，车手倒地滑停，车队继续远去。被捕时，警摩在车手周围停靠，警笛渐弱。两种结果都会结算。没有固定终点、名次或限时。放弃、关闭或刷新进行中的比赛不写成绩。
 
 ![无尽乱斗选路与计分](docs/测试验收/记录/4.0截图/无尽选路.png)
 
 ## 设置和个人纪录
 
-首页和暂停页都能打开「设置」。可以调整触屏转向、自动油门、按钮大小与透明度、画质、动态视野、震屏、低闪烁、静音和音量。关闭比赛中的设置后仍停在暂停页，点上方「恢复」才能继续。
+首页和暂停页都能打开「设置」。可以调整触屏转向、自动油门、按钮大小与透明度、画质、动态视野、震屏、低闪烁、静音和音量。画质可选自动、高画质、均衡和轻量。音乐和音效默认分别开启，可以单独关闭。关闭比赛中的设置后仍停在暂停页，点上方「恢复」才能继续。
 
-「个人纪录」按规则版本、赛道和难度分组。竞速分赛程比较完赛用时和名次，还能按车型看。无尽分别记录最高分、最远里程和最长得分连击。最近比赛保留 20 场，累计场次和里程另计。成绩和设置只存在当前浏览器的当前站点，清除站点数据后会丢失。浏览器禁止写入或空间不足时会提示只在本页保留。
+**新旧最佳分别记录。** 侧踢命中后两台车会向两侧分开，出脚方也有小幅反冲。竞速和无尽因此都启用 5.0 规则。首页、选路和结算与当前规则的最佳成绩比较，「个人纪录」保留历史规则的成绩，按规则版本、赛道和难度分组。竞速分赛程比较完赛用时和名次，还能按车型看。无尽分别记录最高分、最远里程和最长得分连击。最近比赛保留 20 场，累计场次和里程另计。成绩和设置只存在当前浏览器的当前站点，清除站点数据后会丢失。浏览器禁止写入或空间不足时会提示只在本页保留。
+
+## 配乐、音效与致谢
+
+首次点击或按键后开启声音。首页、选路和车库播放 Kevin MacLeod 的《Gearhead》，试车发声时音乐自动降低。每场比赛先播放项目作者用 Gemini 生成的赛道主曲。长局按表中顺序继续轮播，重新发车从主曲开始。临近终点会避免刚切歌就结束。
+
+| 赛道主曲 | 轮播一 | 轮播二 |
+| --- | --- | --- |
+| 夕阳公路 | Super Wreck Roadway（保留呼喊） | Pump |
+| 霓虹都市 | Xenon Phoenix | Exhilarate |
+| 高原山地 | Construction | Neolith |
+| 雪山悬崖 | Boss Battle #9 Metal（开场和循环段） | Apex |
+
+- [OpenGameArt](https://opengameart.org/) 的 Umplix、continuum.mid 和 Bloo、nene 分别提供 Super Wreck Roadway、Xenon Phoenix 和 Boss Battle #9 Metal。Kevin MacLeod 的 [Incompetech](https://incompetech.com/) 提供主题曲以及 Pump、Exhilarate、Neolith。Alexander Nakarada 的 [CreatorChords](https://creatorchords.com/) 提供 Construction 和 Apex。
+- [Freesound](https://freesound.org/) 的 GS500E、Sportster、R6 和 Rocket 3 实录用于四款公路车。[OpenMCM2 Free Pack](https://github.com/crspytopgn/openmcm2/blob/main/freepack/CREDITS.md) 中 crspytopgn 录制的 YZ 系列用于山鹰越野。五车都有独立怠速、给油和收油采样。
+- 拳脚、武器、三段人声和事故声来自 Freesound 与 [BigSoundBank](https://bigsoundbank.com/)。挥空、命中、受击和落车分开触发。警笛由项目自制。三星追捕同时保留一主一辅两路警笛，按位置、速度、距离和隧道调整，第三辆靠近时可以接替。
+- 完整作品名、作者、许可链接与剪辑记录见 [AUDIO_CREDITS.md](AUDIO_CREDITS.md)，游戏内首页「？ → 音乐与音效署名」也能打开。感谢各位创作者。
 
 ## 在电脑上运行
 
@@ -46,11 +64,15 @@ npm run preview
 
 开发时使用 `npm run dev`。依赖版本由 `package-lock.json` 锁定。构建结果在 `dist/`，请通过 HTTP 打开。
 
+正式素材随 Git 保存在 `assets/audio/`。`music/` 按首页和四条赛道分组，`engines/` 按车型分组，`sfx/` 存放战斗、人声、事故和警笛。`src/audio/` 负责加载、播放与混音。无需另行下载或安装转码工具。
+
+配乐共 13 首、14 个文件，约 60.18 MB。四首主曲保留原始 192 kbps 立体声 MP3。54 个引擎和短音合计约 0.70 MB，单声道采样在播放时计算左右声像。首页首次交互前不请求媒体。短音按需解码，配乐由浏览器渐进播放，临近切歌才预取下一首。实际传输量取决于浏览器缓存和服务器对分段请求的支持。
+
 ## 用手机试玩
 
 手机直接打开[线上试玩站](https://road-rash.lw900925.chatgpt.site)，无需和电脑连接同一个 Wi-Fi。要试本地改动时，再将两台设备接入可信的同一局域网。在完成构建后运行 `npm run preview:lan`，手机新开标签页，横屏访问终端打印的地址。无需安装应用。
 
-预览服务仅提供启动时读取的 `dist/` 静态文件，默认优先使用 en1 的私有 IPv4 地址与 4173 端口。网卡不符时可用 `LAN_INTERFACE=en0 npm run preview:lan` 指定实际联网的网卡。按 Ctrl+C 停止，连续一小时无页面请求也会退出。更新代码后请重新构建、重启预览并刷新手机页面。
+预览服务只提供启动时登记的 `dist/` 静态文件，按需读取并支持单段 HTTP Range 请求，默认优先使用 en1 的私有 IPv4 地址与 4173 端口。网卡不符时可用 `LAN_INTERFACE=en0 npm run preview:lan` 指定实际联网的网卡。按 Ctrl+C 停止，连续一小时无页面请求也会退出。更新代码后请重新构建、重启预览并刷新手机页面。
 
 ## 操作
 
@@ -80,6 +102,9 @@ npm run preview
 
 | 命令 | 用途 |
 | --- | --- |
+| `node scripts/verify-audio.mjs` | 构建后核对音频字节、独立 URL、文件指纹及署名 |
+| `node scripts/check-release.mjs` | 构建后直接用 Chrome 跑正式分包，检查四图换曲和跨模式重开 10 局 |
+| `node --test scripts/serve-assets.test.mjs` | 检查预览服务的媒体类型、分段读取、越界和缓存 |
 | `npm run typecheck` | TypeScript 静态检查 |
 | `npm test` | 输入、物理、动作、资源释放、多种子整局及不同帧率回放 |
 | `npm run test:e2e` | 用本机安装的 Google Chrome 检查发车、暂停、模拟触控和图形降级 |
@@ -88,7 +113,7 @@ npm run preview
 | `ENDLESS_REAL=1 ENDLESS_CRASH=1 ENDLESS_SEED=4219 npm run test:e2e -- e2e/endless-live.spec.ts` | 按比赛时钟跑 30 分钟，方向键主动靠近车流直至一次摔车。按分钟采样，检查三种暂停和恢复 |
 | `FULL_RACE=1 npm run test:e2e` | 加跑约四分钟的实时键盘驾驶和三次重开，截图在 `test-results/` |
 | `STRESS=1 npm run test:e2e -- e2e/pressure.spec.ts` | 用正常输入跑出损坏、被捕和横屏惊险超车 |
-| `WEBKIT=1 npm run test:e2e -- e2e/race.spec.ts e2e/hud.spec.ts e2e/routes.spec.ts e2e/menu-layout.spec.ts e2e/modes.spec.ts e2e/profile-layout.spec.ts e2e/controls-layout.spec.ts` | 可选的 Playwright WebKit 触控回归，首次需运行 `npx playwright install webkit` |
+| `WEBKIT=1 npm run test:e2e -- e2e/audio.spec.ts e2e/race.spec.ts e2e/hud.spec.ts e2e/routes.spec.ts e2e/menu-layout.spec.ts e2e/modes.spec.ts e2e/profile-layout.spec.ts e2e/controls-layout.spec.ts` | 可选的 Playwright WebKit 触控回归，首次需运行 `npx playwright install webkit` |
 | `PACK_REPORT=1 PRESSURE_REPORT=1 npm test -- tests/race-density.test.ts --reporter=verbose` | 76 场键盘驾驶回放，输出分段密度、时长、速度差、超车和终局 |
 | `MOBILE_REPORT=1 npm test -- tests/mobile-race.test.ts --reporter=verbose` | 48 场自动给油、持续连踢、补给冲刺与巡航回放 |
 | `MATRIX_REPORT=1 npm test -- tests/route-matrix.test.ts --reporter=verbose --silent=false` | 60 种组合逐一驾驶，快速赛额外复跑两种子，共 100 场 |
@@ -100,6 +125,6 @@ npm run preview
 
 在页面地址追加 `?metrics`，完赛后可在本机浏览器控制台查看帧间隔、输入到绘制提交的时间、附近对手和资源计数。数据保留在当前页面内。开发环境额外提供只读快照供自动化观察。
 
-道路、机车、骑手、场景、字标和图标由项目代码生成。声音由 Web Audio 合成，渲染使用 Three.js。Vite 构建将 Three.js 和其核心模块分别打包。局域网预览对带指纹的 JS 与 CSS 使用长期私有缓存，HTML 每次重新获取。站点只提供静态资源，玩家成绩无需上传。
+道路、机车、骑手、场景、字标和图标由项目代码生成。Web Audio 混合实录采样和合成效果，渲染使用 Three.js。Vite 构建将 Three.js 和其核心模块分别打包。局域网预览对带指纹的音频、JS 与 CSS 使用长期私有缓存，HTML 每次重新获取。站点只提供静态资源，玩家成绩无需上传。
 
-[文档索引](docs/文档索引.md) · [任务进度](docs/实施计划/第四阶段-无尽挑战与本地记录/阶段任务.md) · [第二阶段实测和截图](docs/测试验收/记录/第二阶段-完整竞赛与追捕.md) · [第一阶段记录](docs/测试验收/记录/第一阶段-首场比赛.md)
+[文档索引](docs/文档索引.md) · [任务进度](docs/实施计划/第五阶段-体验打磨与发布验收/阶段任务.md) · [第二阶段实测和截图](docs/测试验收/记录/第二阶段-完整竞赛与追捕.md) · [第一阶段记录](docs/测试验收/记录/第一阶段-首场比赛.md)

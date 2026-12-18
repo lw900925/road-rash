@@ -1,0 +1,4021 @@
+{
+  "date": "2026-12-18",
+  "hardware": "Mac16,10 Apple M4 macOS 26.2",
+  "chrome": "159.0.8154.110",
+  "webkit": "27.2",
+  "node": "24.14.0",
+  "npm": "11.9.0",
+  "artifacts": [
+    {
+      "path": "assets/apex-BR0FiRUz.mp3",
+      "bytes": 10103519,
+      "sha256": "4634c7a7b1c0bc370e050a54882111a48f30ab6afa0d59c0f4506639d63cfd4a"
+    },
+    {
+      "path": "assets/bat-hit-BY8iocyy.mp3",
+      "bytes": 6948,
+      "sha256": "bd3bdda0af2675c8ff0c9978805ce620900f45987084618c40dfdcc966c13134"
+    },
+    {
+      "path": "assets/bat-swing-BES2g9KN.mp3",
+      "bytes": 5850,
+      "sha256": "91526890866389a7e7268d4f203daab6b5e88875f68b861ba2f4dd85a1f816f6"
+    },
+    {
+      "path": "assets/baton-hit-BmUTgQr-.mp3",
+      "bytes": 6216,
+      "sha256": "69850df5d1446c0554129415b3e32fb5634b77f4f4ba7255e8378ea0a14ad998"
+    },
+    {
+      "path": "assets/baton-swing-BVjm-zgO.mp3",
+      "bytes": 5850,
+      "sha256": "0841012435313df2a1ecddd5bb71b31e9ddec892baa05cd971ad3b2c2f0412ba"
+    },
+    {
+      "path": "assets/body-fall-H0E5suLm.mp3",
+      "bytes": 9873,
+      "sha256": "242826a3a2d3f8b3cc4a70082e2bb0ca285344fdb8298cb9dab47e81e9e87a33"
+    },
+    {
+      "path": "assets/boss-battle-9-loop-dY_o18LT.m4a",
+      "bytes": 1045077,
+      "sha256": "1ae2acda7b46b8db48c184c01c1315a0c46d3d256535ace5de899049290ad04b"
+    },
+    {
+      "path": "assets/boss-battle-9-opening-CCcPl1Jw.m4a",
+      "bytes": 423045,
+      "sha256": "fa3ed276181b2830b887c5d0c5aa07eb3fc068ab0a2987af1194990703a65655"
+    },
+    {
+      "path": "assets/chain-hit-CrLi5Ncu.mp3",
+      "bytes": 5485,
+      "sha256": "269d4c9509a9f31bbaff286b0006627c5e70bd4c1acf360160131d3f655c852c"
+    },
+    {
+      "path": "assets/chain-swing-Ct26FnHS.mp3",
+      "bytes": 6216,
+      "sha256": "186f40716d7b7689f94b3a9755c1979682fc18fcbce4ac13d4c4af21d7aa6665"
+    },
+    {
+      "path": "assets/collision-RBQHHF6n.mp3",
+      "bytes": 12799,
+      "sha256": "608e78da5a333b1cdcce0fa89df4dbf0418fce5541a69222b5f8e85ed5d28781"
+    },
+    {
+      "path": "assets/construction-Cc2XPLPY.mp3",
+      "bytes": 6482904,
+      "sha256": "3b2f7885ea6b42c6efc1b817cf5164a33dcb7c56a7b1d8e390f4350a1d91e021"
+    },
+    {
+      "path": "assets/exhilarate-CJnQIlrZ.mp3",
+      "bytes": 5821253,
+      "sha256": "3e50c832e0739479c6f0306661c9601e081738eef939630bb121e66195691b64"
+    },
+    {
+      "path": "assets/fall-s5mjczum.mp3",
+      "bytes": 17553,
+      "sha256": "049085301bf19d3dbbd903ef7c3f96585607bc728354c34dc0a0d72debb94727"
+    },
+    {
+      "path": "assets/gearhead-1GEymI9a.mp3",
+      "bytes": 5706366,
+      "sha256": "f7d2be0f03fefea2b33851cb67c2d4a5d57daebcad2aedc85850e531d941960f"
+    },
+    {
+      "path": "assets/grunt-KbXPC2xG.mp3",
+      "bytes": 4388,
+      "sha256": "c19b77af98f0a4b6e32adfe72e2f23774bf6e84c799c86d2f753904e52c7086e"
+    },
+    {
+      "path": "assets/high-off-BeZHRUTV.mp3",
+      "bytes": 8045,
+      "sha256": "4c7bdb4f66916c3def50651fe15d360105e5648032d1891573f15c5ec209ce33"
+    },
+    {
+      "path": "assets/high-off-CYFP-6UP.mp3",
+      "bytes": 6582,
+      "sha256": "322e963851e35d2642740d6089e8794c9f7d429d9b28b41230d8b84967127d4c"
+    },
+    {
+      "path": "assets/high-off-Cz57T8O4.mp3",
+      "bytes": 4753,
+      "sha256": "53e2e970408ab8b7001c1856b3f13fb763a5b4346b6773ccc6eb975d589a5af0"
+    },
+    {
+      "path": "assets/high-off-fd71Mikp.mp3",
+      "bytes": 24136,
+      "sha256": "d7e5c726fc2f266512310def80437ae7b8761cb940d8d8484d4f114d2fe9c5ab"
+    },
+    {
+      "path": "assets/high-off-nHKHAd6Q.mp3",
+      "bytes": 4022,
+      "sha256": "332c9b9a96fbbef1e8c410545581cb0e2e21dba13a99d836f2e5eb22f54bcf61"
+    },
+    {
+      "path": "assets/high-on-B2O6SHrn.mp3",
+      "bytes": 5485,
+      "sha256": "12564bfe99e1fbdd22af0752b525041a345bd9c56fa980d716fdb0fd64ca6136"
+    },
+    {
+      "path": "assets/high-on-B_-Ui2U9.mp3",
+      "bytes": 7313,
+      "sha256": "6e3965ea1c2f74c636cfa3e1a30677f7a37b9d9af88d2cb632b92982ca335c57"
+    },
+    {
+      "path": "assets/high-on-Bs9khr31.mp3",
+      "bytes": 10239,
+      "sha256": "24b37fe54e99809b09e8420855bd8a69a8d11331bdae7eac60b13928d1512958"
+    },
+    {
+      "path": "assets/high-on-C58IgTyl.mp3",
+      "bytes": 20479,
+      "sha256": "102f3b88f255518824bf4067f60691d54fbc9faa6c1f8b8a022ae8ec452303db"
+    },
+    {
+      "path": "assets/high-on-DszTtIMI.mp3",
+      "bytes": 8045,
+      "sha256": "6717b103b160154b3a2272659a89e4c243d49672c4c9c34a62a57d969c81e185"
+    },
+    {
+      "path": "assets/highland-DVSjb_2v.mp3",
+      "bytes": 4222051,
+      "sha256": "c564ab9b43b22dd702c76361a0a5608919b489a3f293e93316043ff5baf8449c"
+    },
+    {
+      "path": "assets/idle-BYS4bodU.mp3",
+      "bytes": 12433,
+      "sha256": "d6f901ecb7f57e6a018d05711f3820715e4102a9b588c78979198c16202cdff6"
+    },
+    {
+      "path": "assets/idle-BplwqM93.mp3",
+      "bytes": 18285,
+      "sha256": "22b422cbf98a301fdb4ad3de2240a62ff4c421bf5b8494b407bf13047f942369"
+    },
+    {
+      "path": "assets/idle-C0MCQJJa.mp3",
+      "bytes": 8045,
+      "sha256": "7733ac7b5a46247ca796e26bb2ba88aee192c8198b5017b7108b74b9d339f2dd"
+    },
+    {
+      "path": "assets/idle-Cohd3dzL.mp3",
+      "bytes": 11336,
+      "sha256": "e312ece6b4009f0e456b6aa5b34aba09fb08e87c92c0e58611ffc3f7d3b921a9"
+    },
+    {
+      "path": "assets/idle-D0ScdDVY.mp3",
+      "bytes": 9142,
+      "sha256": "a100662513a5a516d92c7fe4101eb1ce6cdaeafa6e3822fc615b02963d0af348"
+    },
+    {
+      "path": "assets/index-BUi-KC_T.js",
+      "bytes": 308564,
+      "sha256": "23a8901be906411b2a465336b50bed511fa703dceef018a30da70812ddf356cc"
+    },
+    {
+      "path": "assets/index-BaNvtAS8.css",
+      "bytes": 43980,
+      "sha256": "06e8e9f582a96d6c5cf2bb91cf5d76cf17243e2cb8c5f1234c80c6e4241179df"
+    },
+    {
+      "path": "assets/kick-hit-4FKTwqeq.mp3",
+      "bytes": 6216,
+      "sha256": "3496f87fcb76335793d9b1ec84391fd874a56a318066c3c740be8f4201f56658"
+    },
+    {
+      "path": "assets/kick-swing-DgNyZNgc.mp3",
+      "bytes": 5485,
+      "sha256": "4881a44259c005c40e48bfe923c6fa4fc05e9a8b4d25fffe0cef5ae70fcf4eb4"
+    },
+    {
+      "path": "assets/low-off-Bqy6zb_k.mp3",
+      "bytes": 6582,
+      "sha256": "26e334e19b0cdb2894b301e868c4e86f1a961742067434028fcc8a6f4b0e8665"
+    },
+    {
+      "path": "assets/low-off-CB-ypLhr.mp3",
+      "bytes": 9873,
+      "sha256": "23a4c0d1046591ec1fb4724e463ee8e3f93a919b5e0efef06bdd00b964dc9f31"
+    },
+    {
+      "path": "assets/low-off-Clo3duUI.mp3",
+      "bytes": 14262,
+      "sha256": "0bb3517a2eb2721915f11d110ebd256cb80f92cab0f8f8504d529454b04edff6"
+    },
+    {
+      "path": "assets/low-off-D63B87Nb.mp3",
+      "bytes": 4753,
+      "sha256": "71473c18423aca83e2e0bedbe531cce252767190ee11551145ca1f5dfbb5f644"
+    },
+    {
+      "path": "assets/low-off-DWr2A2qg.mp3",
+      "bytes": 8776,
+      "sha256": "eebd3f32a08e458dd716a8aa80529ad854f226c4430fa38a00756d497d5f3455"
+    },
+    {
+      "path": "assets/low-on-BOw8zp0o.mp3",
+      "bytes": 7313,
+      "sha256": "d3a11cbf16a7333bc4893471ea79f4b6b0abf6708d2b2bcd84700de4cf0fe1c2"
+    },
+    {
+      "path": "assets/low-on-ByG6RLd7.mp3",
+      "bytes": 8410,
+      "sha256": "2250ba75fae2e913642c402da01a52a52094f53fd6b12af3de30c5cf24e716f5"
+    },
+    {
+      "path": "assets/low-on-CNs4-ZM8.mp3",
+      "bytes": 5485,
+      "sha256": "ec745b2c1a83aa66e8c7663eb594eebb46d3ddfe87e873f02c73578bb994f7ef"
+    },
+    {
+      "path": "assets/low-on-CP3YrWkt.mp3",
+      "bytes": 23770,
+      "sha256": "03875cf4d345862a20bf23004f4955fb4bfd19d013a7335beb3fe518ae9a1fb2"
+    },
+    {
+      "path": "assets/low-on-C_pvRizU.mp3",
+      "bytes": 12433,
+      "sha256": "acd9ea5431759289f48479b92671f697a17d60fa4f0af54587d39abd172689d3"
+    },
+    {
+      "path": "assets/metal-scrape-CPy5It5n.mp3",
+      "bytes": 15725,
+      "sha256": "437d94369f561acb85f851d01513719e24fee3a9d8d9c7e33dd84019bc5e76b5"
+    },
+    {
+      "path": "assets/mid-off-Bb6UFX5o.mp3",
+      "bytes": 9873,
+      "sha256": "c1c30aad178eeeee9f995b1c49f14564ecb4447ed2abb704d7beda08be2f6c73"
+    },
+    {
+      "path": "assets/mid-off-D-1FoLBI.mp3",
+      "bytes": 4022,
+      "sha256": "0691c6c2d65e5f3d44ed90adf4606663f8704cfcec1753fd620c4ae6bb806d8c"
+    },
+    {
+      "path": "assets/mid-off-DVdhHm9q.mp3",
+      "bytes": 18285,
+      "sha256": "0ca1ac7e94a413155115c328eff87bfdaa57d1e7c3d8a8c0d37c09656f3b163d"
+    },
+    {
+      "path": "assets/mid-off-geaxXxtB.mp3",
+      "bytes": 5119,
+      "sha256": "9ed5bf73774577d12a74121995d61d5b032c88b4b6a7447673f311c99b714325"
+    },
+    {
+      "path": "assets/mid-off-lgciwg5s.mp3",
+      "bytes": 4753,
+      "sha256": "11a219380130c127416627b01939614f23f4ce55a4cc4d654a1467d3f1aedd70"
+    },
+    {
+      "path": "assets/mid-on-Bh7dDSFO.mp3",
+      "bytes": 4388,
+      "sha256": "526936ba38cb66f05f9554da2c606b0d5df06891d5f250ee1fbb9824b85c67b6"
+    },
+    {
+      "path": "assets/mid-on-CY10-4-V.mp3",
+      "bytes": 9142,
+      "sha256": "5f7f835b69e034cf6932722b4549b1bb55b5646a36f3e588f292d7dfeba20339"
+    },
+    {
+      "path": "assets/mid-on-CeAIAoHP.mp3",
+      "bytes": 5850,
+      "sha256": "96ff143bfff9c69394488425757380fd454ff49cc812ea131d8d66b054a36f6f"
+    },
+    {
+      "path": "assets/mid-on-Db1o4M7k.mp3",
+      "bytes": 9508,
+      "sha256": "f80c39825108751e9892d72f1b6206c03811605c8684dd3295ab5c3cde5e6f16"
+    },
+    {
+      "path": "assets/mid-on-Dxe13nob.mp3",
+      "bytes": 18285,
+      "sha256": "a5ba40106ec59591c0fe5632f02f8281420fdbb033ad6e278e4bfd6683e11017"
+    },
+    {
+      "path": "assets/neolith-D2aQQOwI.mp3",
+      "bytes": 6822640,
+      "sha256": "440d513d776e4971f38ac61bf9739179a46c7ff03030e576db5c98d2fa2f9122"
+    },
+    {
+      "path": "assets/neon-D3YpSmwe.mp3",
+      "bytes": 4380667,
+      "sha256": "04ef8e75f22183cde0e21398dbffdf24c8952dd75218c5e203fba62c95c08bcf"
+    },
+    {
+      "path": "assets/pain-oLZVnqVw.mp3",
+      "bytes": 5119,
+      "sha256": "c6d95e7122020cd26bda989d3f17c9ea497b44ed731b47c64105df4b44d95703"
+    },
+    {
+      "path": "assets/pump-BLCfO6DI.mp3",
+      "bytes": 1712778,
+      "sha256": "fe005ee2b20934e0ad0b54e60327a3d1f63354de40fa35f5002d22dbe7be6ca4"
+    },
+    {
+      "path": "assets/punch-hit-Dj3gGq6w.mp3",
+      "bytes": 5485,
+      "sha256": "f64db97e1bc5f9e69a7f02763c443f06731611be93dbfd788778b057b5e9366d"
+    },
+    {
+      "path": "assets/punch-swing-BAmjvlXm.mp3",
+      "bytes": 4753,
+      "sha256": "e2a73d89cb46db1ca07b8c9403716a4032f4ccb07de08d44910f446a796c9dbf"
+    },
+    {
+      "path": "assets/siren-DjMG3eHi.mp3",
+      "bytes": 195603,
+      "sha256": "5403709308a729a688103ea1c6ff95154edb84eb35d27540e32c6dee18db52c0"
+    },
+    {
+      "path": "assets/slide-C9KtZn9k.mp3",
+      "bytes": 13530,
+      "sha256": "d93b8a2ef62ad213a7e4753e296a09fd972d24738b25f1733732dc0a6d258e4e"
+    },
+    {
+      "path": "assets/snow-BfuiR4Xa.mp3",
+      "bytes": 2677901,
+      "sha256": "783b7a22aa063b1fd085985a1314399086fda7047d1e8426136a5adbc26a3874"
+    },
+    {
+      "path": "assets/sunset-Di5GAoTP.mp3",
+      "bytes": 4381920,
+      "sha256": "6663844aa7cc0aa8763687e11b33f326f9bc7c24f00066c241a0b62d9bee4acf"
+    },
+    {
+      "path": "assets/super-wreck-roadway-B_VhaxMK.m4a",
+      "bytes": 3315411,
+      "sha256": "65929245a732dcdf9178aba085451875d7b10b1b1b879cc96417dcc563e99965"
+    },
+    {
+      "path": "assets/three-Lg3CFi1C.js",
+      "bytes": 352382,
+      "sha256": "ea1be49434514a5aa72c7a4c155409f2825aef6334473eff9c4cb19e8f2c31d0"
+    },
+    {
+      "path": "assets/three-core-DPcGMYzH.js",
+      "bytes": 194911,
+      "sha256": "47f76194c335f5e9e1c2a44815052816cb4acc2197d9805e9d3c1018283ddb18"
+    },
+    {
+      "path": "assets/tire-skid-DrpeXXDD.mp3",
+      "bytes": 21576,
+      "sha256": "2abe7ff467b3c8a5f726d68b1e5d16780c7a893df3278c9713a26cdf4ffc221d"
+    },
+    {
+      "path": "assets/xenon-phoenix-DXqqODCP.mp3",
+      "bytes": 3081606,
+      "sha256": "80eb839b40f5919e1b14c74a7ebb3e5613312b43552eb74deb0bdb4174decfe1"
+    },
+    {
+      "path": "audio-credits.html",
+      "bytes": 20890,
+      "sha256": "aae72f1c17a7d742c1bad8b2fa3c678048d333e808b3af58cd68eb217eccd361"
+    },
+    {
+      "path": "index.html",
+      "bytes": 915,
+      "sha256": "a7d854c2272d4e8d97d0651c36d8f1f5dd4676da4df9201b869ed90451e799df"
+    }
+  ],
+  "networkLocal": [
+    {
+      "key": "home",
+      "title": "亡命车手 · 夕阳公路",
+      "requests": 5,
+      "transfer": 902262,
+      "mediaRequests": 0,
+      "mediaBytes": 0,
+      "active": [],
+      "sampleStarts": 0
+    },
+    {
+      "key": "race12",
+      "title": "亡命车手 · 夕阳公路",
+      "requests": 24,
+      "transfer": 4155506,
+      "mediaRequests": 19,
+      "mediaBytes": 3253244,
+      "active": [
+        [
+          "sunset-Di5GAoTP.mp3",
+          12.081941,
+          4
+        ]
+      ],
+      "sampleStarts": 19
+    }
+  ],
+  "longRoutes6e05d0a": [
+    {
+      "mode": "race",
+      "track": "snow",
+      "course": "long",
+      "bike": "aurora",
+      "length": 28000,
+      "resources": [
+        {
+          "s": 0,
+          "time": 0,
+          "quality": "light",
+          "targetFps": 30,
+          "draws": 98,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 54,
+          "blocks": 5,
+          "geometries": 80,
+          "textures": 3,
+          "calls": 124,
+          "triangles": 69830,
+          "width": 1055,
+          "height": 487,
+          "heap": 44152644
+        },
+        {
+          "s": 1000,
+          "time": 24.81666666666654,
+          "quality": "balanced",
+          "targetFps": 60,
+          "draws": 1080,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 58.941696906659544,
+          "blocks": 5,
+          "geometries": 286,
+          "textures": 3,
+          "calls": 138,
+          "triangles": 83687,
+          "width": 1266,
+          "height": 585,
+          "heap": 49749592
+        },
+        {
+          "s": 2000,
+          "time": 44.98333333333206,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 2290,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 58.9086225277764,
+          "blocks": 6,
+          "geometries": 350,
+          "textures": 3,
+          "calls": 120,
+          "triangles": 72672,
+          "width": 1266,
+          "height": 585,
+          "heap": 49331052
+        },
+        {
+          "s": 3000,
+          "time": 64.91666666666427,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 3485,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 58.89101602878053,
+          "blocks": 6,
+          "geometries": 364,
+          "textures": 3,
+          "calls": 99,
+          "triangles": 66542,
+          "width": 1266,
+          "height": 585,
+          "heap": 68989607
+        },
+        {
+          "s": 4000,
+          "time": 85.33333333332978,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 4710,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 57.921164789584495,
+          "blocks": 6,
+          "geometries": 343,
+          "textures": 3,
+          "calls": 68,
+          "triangles": 60264,
+          "width": 1266,
+          "height": 585,
+          "heap": 47162757
+        },
+        {
+          "s": 5000,
+          "time": 105.51666666666196,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 5921,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 59.10761640069203,
+          "blocks": 6,
+          "geometries": 348,
+          "textures": 3,
+          "calls": 70,
+          "triangles": 52037,
+          "width": 1266,
+          "height": 585,
+          "heap": 55149910
+        },
+        {
+          "s": 6000,
+          "time": 136.36666666666733,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 7772,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 58.11970892227514,
+          "blocks": 6,
+          "geometries": 384,
+          "textures": 3,
+          "calls": 49,
+          "triangles": 46612,
+          "width": 1266,
+          "height": 585,
+          "heap": 66439453
+        },
+        {
+          "s": 7000,
+          "time": 156.33333333334988,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 8967,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 57.89066386248109,
+          "blocks": 6,
+          "geometries": 384,
+          "textures": 3,
+          "calls": 48,
+          "triangles": 49656,
+          "width": 1266,
+          "height": 585,
+          "heap": 64495798
+        },
+        {
+          "s": 8000,
+          "time": 176.06666666669892,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 10151,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 58.698458386650316,
+          "blocks": 6,
+          "geometries": 385,
+          "textures": 3,
+          "calls": 82,
+          "triangles": 59928,
+          "width": 1266,
+          "height": 585,
+          "heap": 52289082
+        },
+        {
+          "s": 9000,
+          "time": 196.08333333338152,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 11352,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 59.08803241445512,
+          "blocks": 6,
+          "geometries": 423,
+          "textures": 3,
+          "calls": 101,
+          "triangles": 65522,
+          "width": 1266,
+          "height": 585,
+          "heap": 46035750
+        },
+        {
+          "s": 10000,
+          "time": 216.58333333339783,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 12570,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 58.11007957973426,
+          "blocks": 6,
+          "geometries": 407,
+          "textures": 3,
+          "calls": 69,
+          "triangles": 52164,
+          "width": 1266,
+          "height": 585,
+          "heap": 54852916
+        },
+        {
+          "s": 11000,
+          "time": 243.25000000008572,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 14171,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 59.24436989789386,
+          "blocks": 6,
+          "geometries": 408,
+          "textures": 3,
+          "calls": 70,
+          "triangles": 46543,
+          "width": 1266,
+          "height": 585,
+          "heap": 52425660
+        },
+        {
+          "s": 12000,
+          "time": 263.3333333334225,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 15376,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 57.90854560191656,
+          "blocks": 6,
+          "geometries": 407,
+          "textures": 3,
+          "calls": 46,
+          "triangles": 37762,
+          "width": 1266,
+          "height": 585,
+          "heap": 61337153
+        },
+        {
+          "s": 13000,
+          "time": 283.5500000000708,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 16589,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 57.917450537888854,
+          "blocks": 6,
+          "geometries": 407,
+          "textures": 3,
+          "calls": 37,
+          "triangles": 37168,
+          "width": 1266,
+          "height": 585,
+          "heap": 51037810
+        },
+        {
+          "s": 14000,
+          "time": 303.2666666667195,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 17771,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 58.0007520959077,
+          "blocks": 6,
+          "geometries": 407,
+          "textures": 3,
+          "calls": 35,
+          "triangles": 35582,
+          "width": 1266,
+          "height": 585,
+          "heap": 55212751
+        },
+        {
+          "s": 15000,
+          "time": 322.98333333336825,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 18954,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 57.96350830029291,
+          "blocks": 6,
+          "geometries": 407,
+          "textures": 3,
+          "calls": 44,
+          "triangles": 40944,
+          "width": 1266,
+          "height": 585,
+          "heap": 57662549
+        },
+        {
+          "s": 16000,
+          "time": 342.8000000000169,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 20143,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 57.96657712881794,
+          "blocks": 6,
+          "geometries": 407,
+          "textures": 3,
+          "calls": 47,
+          "triangles": 42712,
+          "width": 1266,
+          "height": 585,
+          "heap": 44993633
+        },
+        {
+          "s": 17000,
+          "time": 362.43333333333237,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 21321,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 57.96952238658182,
+          "blocks": 6,
+          "geometries": 407,
+          "textures": 3,
+          "calls": 42,
+          "triangles": 39084,
+          "width": 1266,
+          "height": 585,
+          "heap": 49985191
+        },
+        {
+          "s": 18000,
+          "time": 382.3499999999809,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 22516,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 57.93748676258748,
+          "blocks": 6,
+          "geometries": 407,
+          "textures": 3,
+          "calls": 41,
+          "triangles": 38758,
+          "width": 1266,
+          "height": 585,
+          "heap": 65366777
+        },
+        {
+          "s": 19000,
+          "time": 402.03333333329635,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 23695,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 57.97453702717222,
+          "blocks": 6,
+          "geometries": 411,
+          "textures": 3,
+          "calls": 43,
+          "triangles": 39155,
+          "width": 1266,
+          "height": 585,
+          "heap": 55526289
+        },
+        {
+          "s": 20000,
+          "time": 421.79999999994504,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 24881,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 57.932204692286994,
+          "blocks": 6,
+          "geometries": 394,
+          "textures": 3,
+          "calls": 37,
+          "triangles": 37662,
+          "width": 1266,
+          "height": 585,
+          "heap": 51023338
+        },
+        {
+          "s": 21000,
+          "time": 441.5166666665938,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 26064,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 58.14166919895085,
+          "blocks": 6,
+          "geometries": 395,
+          "textures": 3,
+          "calls": 40,
+          "triangles": 38828,
+          "width": 1266,
+          "height": 585,
+          "heap": 48861680
+        },
+        {
+          "s": 22000,
+          "time": 461.066666666576,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 27237,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 57.99917682648514,
+          "blocks": 6,
+          "geometries": 397,
+          "textures": 3,
+          "calls": 45,
+          "triangles": 41287,
+          "width": 1266,
+          "height": 585,
+          "heap": 64597756
+        },
+        {
+          "s": 23000,
+          "time": 480.63333333322487,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 28410,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 57.980391176961554,
+          "blocks": 6,
+          "geometries": 397,
+          "textures": 3,
+          "calls": 43,
+          "triangles": 42504,
+          "width": 1266,
+          "height": 585,
+          "heap": 51735689
+        },
+        {
+          "s": 24000,
+          "time": 500.19999999987374,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 29584,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 59.240624131609685,
+          "blocks": 6,
+          "geometries": 435,
+          "textures": 3,
+          "calls": 111,
+          "triangles": 60438,
+          "width": 1266,
+          "height": 585,
+          "heap": 57396359
+        },
+        {
+          "s": 25000,
+          "time": 519.9999999998557,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 30772,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 59.179562822264586,
+          "blocks": 6,
+          "geometries": 428,
+          "textures": 3,
+          "calls": 102,
+          "triangles": 61015,
+          "width": 1266,
+          "height": 585,
+          "heap": 64416194
+        },
+        {
+          "s": 26000,
+          "time": 545.7333333331657,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 32316,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 59.33426439146113,
+          "blocks": 6,
+          "geometries": 429,
+          "textures": 3,
+          "calls": 67,
+          "triangles": 48979,
+          "width": 1266,
+          "height": 585,
+          "heap": 47152903
+        },
+        {
+          "s": 27000,
+          "time": 565.466666666481,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 33500,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 58.1384283050544,
+          "blocks": 6,
+          "geometries": 395,
+          "textures": 3,
+          "calls": 38,
+          "triangles": 36090,
+          "width": 1266,
+          "height": 585,
+          "heap": 68539865
+        },
+        {
+          "s": 28000,
+          "time": 585.3012735172817,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 34690,
+          "cinematicShot": "follow",
+          "cinematicTime": 0,
+          "fov": 54,
+          "blocks": 6,
+          "geometries": 411,
+          "textures": 3,
+          "calls": 60,
+          "triangles": 46395,
+          "width": 1266,
+          "height": 585,
+          "heap": 63777434
+        }
+      ],
+      "seed": 906001437,
+      "version": "5.0",
+      "difficulty": "standard",
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 5,
+        "time": 585.3012735172817,
+        "distance": 28000,
+        "bestCombo": 4,
+        "policeKnockdowns": 59,
+        "knockdowns": 78,
+        "nearMisses": 0,
+        "maxStars": 3,
+        "retirements": [],
+        "hits": 298,
+        "crashes": 4,
+        "maxSpeed": 51.499736895340035
+      },
+      "audio": {
+        "short": 1,
+        "peakShort": 10,
+        "sirens": 0,
+        "peakSirens": 2,
+        "sampleSirens": 0,
+        "sampleShortPlays": 1081,
+        "sampleEngineLayers": 1,
+        "sampleLoads": 26,
+        "sampleFailures": 0
+      },
+      "music": {
+        "state": "finished",
+        "current": null,
+        "next": null,
+        "time": 0,
+        "garage": false
+      },
+      "draw": {
+        "frames": 34442,
+        "median": 16.699999999982538,
+        "p95": 16.79999999998836,
+        "slow": 5
+      },
+      "warmup": {
+        "frames": 150,
+        "median": 33.30000000000018,
+        "p95": 33.400000000001455,
+        "slow": 0
+      },
+      "inputToDrawMs": {
+        "frames": 2662,
+        "median": 9.400000095367432,
+        "p95": 17.40000009536743,
+        "slow": 0
+      },
+      "scenes": {
+        "wet": {
+          "frames": 15672,
+          "median": 16.699999999982538,
+          "p95": 16.70000000001164,
+          "slow": 4
+        },
+        "ice": {
+          "frames": 6962,
+          "median": 16.699999999982538,
+          "p95": 16.70000000001164,
+          "slow": 0
+        },
+        "landing": {
+          "frames": 0,
+          "median": null,
+          "p95": null,
+          "slow": 0
+        },
+        "tunnel": {
+          "frames": 0,
+          "median": null,
+          "p95": null,
+          "slow": 0
+        },
+        "weather": {
+          "frames": 34592,
+          "median": 16.699999999982538,
+          "p95": 16.79999999998836,
+          "slow": 5
+        },
+        "grid": {
+          "frames": 150,
+          "median": 33.30000000000018,
+          "p95": 33.400000000001455,
+          "slow": 0
+        },
+        "traffic": {
+          "frames": 3774,
+          "median": 16.69999999999709,
+          "p95": 16.79999999993015,
+          "slow": 0
+        },
+        "pursuit": {
+          "frames": 30940,
+          "median": 16.699999999982538,
+          "p95": 16.70000000006985,
+          "slow": 4
+        },
+        "threeStars": {
+          "frames": 25924,
+          "median": 16.699999999982538,
+          "p95": 16.70000000006985,
+          "slow": 4
+        },
+        "action": {
+          "frames": 4840,
+          "median": 16.699999999982538,
+          "p95": 16.799999999999272,
+          "slow": 0
+        },
+        "recovery": {
+          "frames": 814,
+          "median": 16.699999999982538,
+          "p95": 16.79999999993015,
+          "slow": 0
+        }
+      },
+      "peak": {
+        "traffic": 4,
+        "police": 3,
+        "stars": 3
+      },
+      "sections": [
+        {
+          "meanNearby": 6.139279684860183,
+          "seconds": 177.70000000003907,
+          "windows": 21,
+          "longestAlone": 0,
+          "longestQuiet": 43.966666666664175,
+          "secondsPerWindow": 8.461904761906622,
+          "meanDuration": 0.3380952380953002,
+          "meanRelativeSpeed": 1.9419551348416946,
+          "passes": 27,
+          "leaderGap": 759.7516763799213,
+          "recovery": 6.483333333332965
+        },
+        {
+          "meanNearby": 1.4485960645594884,
+          "seconds": 226.14999999991073,
+          "windows": 9,
+          "longestAlone": 45.033333333292376,
+          "longestQuiet": 129.64999999988208,
+          "secondsPerWindow": 25.12777777776786,
+          "meanDuration": 0.3500000000001522,
+          "meanRelativeSpeed": 1.7992340871275183,
+          "passes": 8,
+          "leaderGap": 947.8427220032645,
+          "recovery": 3.533333333336145
+        },
+        {
+          "meanNearby": 0.5043638535863418,
+          "seconds": 167.9012735173327,
+          "windows": 3,
+          "longestAlone": 55.2012735174352,
+          "longestQuiet": 63.683333333275414,
+          "secondsPerWindow": 55.967091172444235,
+          "meanDuration": 0.23333333333312112,
+          "meanRelativeSpeed": 4.201045283400597,
+          "passes": 4,
+          "leaderGap": 0,
+          "recovery": 3.53333333333012
+        }
+      ],
+      "render": {
+        "quality": "full",
+        "targetFps": 60,
+        "draws": 34690,
+        "cinematicShot": "follow",
+        "cinematicTime": 0,
+        "fov": 54,
+        "blocks": 6,
+        "geometries": 411,
+        "textures": 3,
+        "calls": 60,
+        "triangles": 46395,
+        "width": 1266,
+        "height": 585
+      },
+      "dropped": 16.666666666666668,
+      "caps": 1
+    },
+    {
+      "mode": "race",
+      "track": "neon",
+      "course": "express",
+      "bike": "shadow",
+      "length": 4000,
+      "resources": [
+        {
+          "s": 0,
+          "time": 0,
+          "quality": "light",
+          "targetFps": 30,
+          "draws": 98,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 54,
+          "blocks": 5,
+          "geometries": 80,
+          "textures": 3,
+          "calls": 124,
+          "triangles": 63288,
+          "width": 1055,
+          "height": 487,
+          "heap": 30097253
+        },
+        {
+          "s": 1000,
+          "time": 23.849999999999927,
+          "quality": "balanced",
+          "targetFps": 60,
+          "draws": 1049,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 57.98391311909838,
+          "blocks": 5,
+          "geometries": 276,
+          "textures": 3,
+          "calls": 82,
+          "triangles": 70571,
+          "width": 1266,
+          "height": 585,
+          "heap": 45666494
+        },
+        {
+          "s": 2000,
+          "time": 43.23333333333216,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 2207,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 59.15603534284051,
+          "blocks": 6,
+          "geometries": 316,
+          "textures": 3,
+          "calls": 93,
+          "triangles": 57789,
+          "width": 1266,
+          "height": 585,
+          "heap": 47205217
+        },
+        {
+          "s": 3000,
+          "time": 62.683333333331056,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 3372,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 58.77957750419188,
+          "blocks": 6,
+          "geometries": 351,
+          "textures": 4,
+          "calls": 119,
+          "triangles": 69725,
+          "width": 1266,
+          "height": 585,
+          "heap": 54035442
+        },
+        {
+          "s": 4000,
+          "time": 82.11333832656315,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 4537,
+          "cinematicShot": "follow",
+          "cinematicTime": 0,
+          "fov": 54,
+          "blocks": 6,
+          "geometries": 365,
+          "textures": 4,
+          "calls": 89,
+          "triangles": 59024,
+          "width": 1266,
+          "height": 585,
+          "heap": 40038430
+        }
+      ],
+      "seed": 3108135964,
+      "version": "5.0",
+      "difficulty": "standard",
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 2,
+        "time": 82.11333832656315,
+        "distance": 4000,
+        "bestCombo": 4,
+        "policeKnockdowns": 10,
+        "knockdowns": 17,
+        "nearMisses": 0,
+        "maxStars": 3,
+        "retirements": [],
+        "hits": 78,
+        "crashes": 0,
+        "maxSpeed": 52.00727391499469
+      },
+      "audio": {
+        "short": 2,
+        "peakShort": 10,
+        "sirens": 0,
+        "peakSirens": 2,
+        "sampleSirens": 0,
+        "sampleShortPlays": 270,
+        "sampleEngineLayers": 2,
+        "sampleLoads": 25,
+        "sampleFailures": 0
+      },
+      "music": {
+        "state": "playing",
+        "current": "music/neon/neon",
+        "next": null,
+        "time": 88.580794,
+        "garage": false
+      },
+      "draw": {
+        "frames": 4289,
+        "median": 16.69999999999709,
+        "p95": 33.29999999999927,
+        "slow": 1
+      },
+      "warmup": {
+        "frames": 150,
+        "median": 33.30000000000018,
+        "p95": 33.400000000000546,
+        "slow": 1
+      },
+      "inputToDrawMs": {
+        "frames": 284,
+        "median": 11.600000143051147,
+        "p95": 26.299999952316284,
+        "slow": 0
+      },
+      "scenes": {
+        "wet": {
+          "frames": 3886,
+          "median": 16.69999999999709,
+          "p95": 33.30000000000109,
+          "slow": 2
+        },
+        "ice": {
+          "frames": 0,
+          "median": null,
+          "p95": null,
+          "slow": 0
+        },
+        "landing": {
+          "frames": 0,
+          "median": null,
+          "p95": null,
+          "slow": 0
+        },
+        "tunnel": {
+          "frames": 696,
+          "median": 16.69999999999709,
+          "p95": 16.799999999995634,
+          "slow": 0
+        },
+        "weather": {
+          "frames": 3948,
+          "median": 16.69999999999709,
+          "p95": 33.30000000000109,
+          "slow": 2
+        },
+        "grid": {
+          "frames": 150,
+          "median": 33.30000000000018,
+          "p95": 33.400000000000546,
+          "slow": 1
+        },
+        "traffic": {
+          "frames": 1271,
+          "median": 16.69999999999709,
+          "p95": 16.799999999995634,
+          "slow": 0
+        },
+        "pursuit": {
+          "frames": 3789,
+          "median": 16.69999999999709,
+          "p95": 16.799999999995634,
+          "slow": 1
+        },
+        "threeStars": {
+          "frames": 2594,
+          "median": 16.69999999999709,
+          "p95": 16.799999999995634,
+          "slow": 0
+        },
+        "action": {
+          "frames": 1156,
+          "median": 16.69999999999709,
+          "p95": 33.30000000000291,
+          "slow": 0
+        },
+        "recovery": {
+          "frames": 0,
+          "median": null,
+          "p95": null,
+          "slow": 0
+        }
+      },
+      "peak": {
+        "traffic": 5,
+        "police": 3,
+        "stars": 3
+      },
+      "sections": [
+        {
+          "meanNearby": 19.897111913357254,
+          "seconds": 27.699999999999708,
+          "windows": 11,
+          "longestAlone": 0,
+          "longestQuiet": 5.9666666666663275,
+          "secondsPerWindow": 2.5181818181817914,
+          "meanDuration": 0.41363636363637274,
+          "meanRelativeSpeed": 2.4636798579851633,
+          "passes": 15,
+          "leaderGap": 82.9046852466663,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 4.052150537634409,
+          "seconds": 30.99999999999824,
+          "windows": 4,
+          "longestAlone": 0,
+          "longestQuiet": 15.133333333332473,
+          "secondsPerWindow": 7.74999999999956,
+          "meanDuration": 0.9374999999999485,
+          "meanRelativeSpeed": 1.112621738648268,
+          "passes": 3,
+          "leaderGap": 56.07435900558039,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 0.7816057558624799,
+          "seconds": 23.413338326565203,
+          "windows": 2,
+          "longestAlone": 9.61333832656598,
+          "longestQuiet": 18.91333832656546,
+          "secondsPerWindow": 11.706669163282601,
+          "meanDuration": 0.38333333333331154,
+          "meanRelativeSpeed": 0.1847967943022564,
+          "passes": 0,
+          "leaderGap": 0,
+          "recovery": 0
+        }
+      ],
+      "render": {
+        "quality": "full",
+        "targetFps": 60,
+        "draws": 4537,
+        "cinematicShot": "follow",
+        "cinematicTime": 0,
+        "fov": 54,
+        "blocks": 6,
+        "geometries": 365,
+        "textures": 4,
+        "calls": 89,
+        "triangles": 59024,
+        "width": 1266,
+        "height": 585
+      },
+      "dropped": 83.33333333333334,
+      "caps": 1
+    },
+    {
+      "mode": "race",
+      "track": "highland",
+      "course": "express",
+      "bike": "eagle",
+      "length": 4000,
+      "resources": [
+        {
+          "s": 0,
+          "time": 0,
+          "quality": "light",
+          "targetFps": 30,
+          "draws": 98,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 54,
+          "blocks": 5,
+          "geometries": 79,
+          "textures": 3,
+          "calls": 123,
+          "triangles": 70290,
+          "width": 1055,
+          "height": 487,
+          "heap": 38619591
+        },
+        {
+          "s": 1000,
+          "time": 24.9333333333332,
+          "quality": "balanced",
+          "targetFps": 60,
+          "draws": 1086,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 58.956123253239745,
+          "blocks": 5,
+          "geometries": 279,
+          "textures": 3,
+          "calls": 164,
+          "triangles": 91641,
+          "width": 1266,
+          "height": 585,
+          "heap": 44570164
+        },
+        {
+          "s": 2000,
+          "time": 45.68333333333202,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 2330,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 57.86236978234685,
+          "blocks": 6,
+          "geometries": 358,
+          "textures": 3,
+          "calls": 65,
+          "triangles": 55490,
+          "width": 1266,
+          "height": 585,
+          "heap": 44811374
+        },
+        {
+          "s": 3000,
+          "time": 65.84999999999755,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 3537,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 57.80017336097516,
+          "blocks": 6,
+          "geometries": 373,
+          "textures": 3,
+          "calls": 50,
+          "triangles": 45939,
+          "width": 1266,
+          "height": 585,
+          "heap": 52522236
+        },
+        {
+          "s": 4000,
+          "time": 85.71365335460347,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 4727,
+          "cinematicShot": "follow",
+          "cinematicTime": 0,
+          "fov": 54,
+          "blocks": 6,
+          "geometries": 372,
+          "textures": 3,
+          "calls": 88,
+          "triangles": 57319,
+          "width": 1266,
+          "height": 585,
+          "heap": 43180034
+        }
+      ],
+      "seed": 4261812186,
+      "version": "5.0",
+      "difficulty": "standard",
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 6,
+        "time": 85.71365335460347,
+        "distance": 4000,
+        "bestCombo": 4,
+        "policeKnockdowns": 3,
+        "knockdowns": 11,
+        "nearMisses": 0,
+        "maxStars": 3,
+        "retirements": [],
+        "hits": 65,
+        "crashes": 0,
+        "maxSpeed": 51.230360429499065
+      },
+      "audio": {
+        "short": 1,
+        "peakShort": 10,
+        "sirens": 0,
+        "peakSirens": 2,
+        "sampleSirens": 0,
+        "sampleShortPlays": 211,
+        "sampleEngineLayers": 1,
+        "sampleLoads": 23,
+        "sampleFailures": 0
+      },
+      "music": {
+        "state": "buffering",
+        "current": "music/highland/highland",
+        "next": null,
+        "time": 169.63,
+        "garage": false
+      },
+      "draw": {
+        "frames": 4479,
+        "median": 16.69999999999709,
+        "p95": 33.29999999999927,
+        "slow": 1
+      },
+      "warmup": {
+        "frames": 150,
+        "median": 33.30000000000018,
+        "p95": 33.400000000000546,
+        "slow": 0
+      },
+      "inputToDrawMs": {
+        "frames": 323,
+        "median": 11.399999856948853,
+        "p95": 26.100000143051147,
+        "slow": 0
+      },
+      "scenes": {
+        "wet": {
+          "frames": 0,
+          "median": null,
+          "p95": null,
+          "slow": 0
+        },
+        "ice": {
+          "frames": 0,
+          "median": null,
+          "p95": null,
+          "slow": 0
+        },
+        "landing": {
+          "frames": 327,
+          "median": 16.69999999999709,
+          "p95": 16.79999999998836,
+          "slow": 0
+        },
+        "tunnel": {
+          "frames": 0,
+          "median": null,
+          "p95": null,
+          "slow": 0
+        },
+        "weather": {
+          "frames": 0,
+          "median": null,
+          "p95": null,
+          "slow": 0
+        },
+        "grid": {
+          "frames": 150,
+          "median": 33.30000000000018,
+          "p95": 33.400000000000546,
+          "slow": 0
+        },
+        "traffic": {
+          "frames": 529,
+          "median": 16.69999999999709,
+          "p95": 16.79999999998836,
+          "slow": 0
+        },
+        "pursuit": {
+          "frames": 3962,
+          "median": 16.69999999999709,
+          "p95": 16.79999999998836,
+          "slow": 0
+        },
+        "threeStars": {
+          "frames": 473,
+          "median": 16.69999999999709,
+          "p95": 16.79999999998836,
+          "slow": 0
+        },
+        "action": {
+          "frames": 888,
+          "median": 16.69999999999709,
+          "p95": 33.39999999999782,
+          "slow": 0
+        },
+        "recovery": {
+          "frames": 0,
+          "median": null,
+          "p95": null,
+          "slow": 0
+        }
+      },
+      "peak": {
+        "traffic": 2,
+        "police": 3,
+        "stars": 3
+      },
+      "sections": [
+        {
+          "meanNearby": 21.859025787965628,
+          "seconds": 29.083333333332963,
+          "windows": 11,
+          "longestAlone": 0,
+          "longestQuiet": 5.416666666666648,
+          "secondsPerWindow": 2.6439393939393603,
+          "meanDuration": 0.8015151515151312,
+          "meanRelativeSpeed": 1.4633026187958054,
+          "passes": 11,
+          "leaderGap": 147.25475261955762,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 8.947368421052914,
+          "seconds": 32.61666666666481,
+          "windows": 7,
+          "longestAlone": 0,
+          "longestQuiet": 13.066666666665924,
+          "secondsPerWindow": 4.659523809523544,
+          "meanDuration": 0.3142857142856964,
+          "meanRelativeSpeed": 2.0221775255148926,
+          "passes": 7,
+          "leaderGap": 174.34679635406746,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 2.9003078231983612,
+          "seconds": 24.013653354605687,
+          "windows": 2,
+          "longestAlone": 0,
+          "longestQuiet": 14.533333333332514,
+          "secondsPerWindow": 12.006826677302843,
+          "meanDuration": 0.8666666666666174,
+          "meanRelativeSpeed": 0.9955881033070209,
+          "passes": 1,
+          "leaderGap": 0,
+          "recovery": 0
+        }
+      ],
+      "render": {
+        "quality": "full",
+        "targetFps": 60,
+        "draws": 4727,
+        "cinematicShot": "follow",
+        "cinematicTime": 0,
+        "fov": 54,
+        "blocks": 6,
+        "geometries": 372,
+        "textures": 3,
+        "calls": 88,
+        "triangles": 57319,
+        "width": 1266,
+        "height": 585
+      },
+      "dropped": 0,
+      "caps": 0
+    }
+  ],
+  "replays6e05d0a": [
+    {
+      "track": "sunset",
+      "course": "express",
+      "bike": "storm",
+      "fps": 60,
+      "steps": 5435,
+      "events": 1914,
+      "kicks": 26,
+      "wrenches": 0,
+      "time": 87.56888559094259,
+      "rank": 9
+    },
+    {
+      "track": "sunset",
+      "course": "express",
+      "bike": "storm",
+      "fps": 30,
+      "steps": 5435,
+      "events": 1914,
+      "kicks": 26,
+      "wrenches": 0,
+      "time": 87.56888559094259,
+      "rank": 9
+    },
+    {
+      "track": "sunset",
+      "course": "express",
+      "bike": "storm",
+      "fps": 120,
+      "steps": 5435,
+      "events": 1914,
+      "kicks": 26,
+      "wrenches": 0,
+      "time": 87.56888559094259,
+      "rank": 9
+    },
+    {
+      "track": "neon",
+      "course": "express",
+      "bike": "shadow",
+      "fps": 60,
+      "steps": 5495,
+      "events": 2512,
+      "kicks": 20,
+      "wrenches": 0,
+      "time": 88.57908329450156,
+      "rank": 20
+    },
+    {
+      "track": "neon",
+      "course": "express",
+      "bike": "shadow",
+      "fps": 30,
+      "steps": 5495,
+      "events": 2512,
+      "kicks": 20,
+      "wrenches": 0,
+      "time": 88.57908329450156,
+      "rank": 20
+    },
+    {
+      "track": "neon",
+      "course": "express",
+      "bike": "shadow",
+      "fps": 120,
+      "steps": 5495,
+      "events": 2512,
+      "kicks": 20,
+      "wrenches": 0,
+      "time": 88.57908329450156,
+      "rank": 20
+    },
+    {
+      "track": "highland",
+      "course": "express",
+      "bike": "eagle",
+      "fps": 60,
+      "steps": 5399,
+      "events": 1454,
+      "kicks": 23,
+      "wrenches": 0,
+      "time": 86.9803946597138,
+      "rank": 8
+    },
+    {
+      "track": "highland",
+      "course": "express",
+      "bike": "eagle",
+      "fps": 30,
+      "steps": 5399,
+      "events": 1454,
+      "kicks": 23,
+      "wrenches": 0,
+      "time": 86.9803946597138,
+      "rank": 8
+    },
+    {
+      "track": "highland",
+      "course": "express",
+      "bike": "eagle",
+      "fps": 120,
+      "steps": 5399,
+      "events": 1454,
+      "kicks": 23,
+      "wrenches": 0,
+      "time": 86.9803946597138,
+      "rank": 8
+    },
+    {
+      "track": "snow",
+      "course": "long",
+      "bike": "aurora",
+      "fps": 60,
+      "steps": 36703,
+      "events": 5081,
+      "kicks": 42,
+      "wrenches": 2,
+      "time": 608.7006181062801,
+      "rank": 14
+    },
+    {
+      "track": "snow",
+      "course": "long",
+      "bike": "aurora",
+      "fps": 30,
+      "steps": 36703,
+      "events": 5081,
+      "kicks": 42,
+      "wrenches": 2,
+      "time": 608.7006181062801,
+      "rank": 14
+    },
+    {
+      "track": "snow",
+      "course": "long",
+      "bike": "aurora",
+      "fps": 120,
+      "steps": 36703,
+      "events": 5081,
+      "kicks": 42,
+      "wrenches": 2,
+      "time": 608.7006181062801,
+      "rank": 14
+    }
+  ],
+  "combinations6e05d0a": {
+    "mobile-data": 48,
+    "route-data": 100,
+    "endless-data": 60,
+    "route-map": 12
+  },
+  "race3a6cb65": [
+    {
+      "mode": "race",
+      "track": "sunset",
+      "course": "quick",
+      "bike": "flame",
+      "length": 8000,
+      "resources": [
+        {
+          "s": 0,
+          "time": 0,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 178,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 54,
+          "blocks": 6,
+          "geometries": 105,
+          "textures": 3,
+          "calls": 159,
+          "triangles": 93734,
+          "width": 1280,
+          "height": 720,
+          "heap": 33845597
+        },
+        {
+          "s": 1000,
+          "time": 30.433333333332886,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 2001,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 58.825056594577326,
+          "blocks": 6,
+          "geometries": 361,
+          "textures": 3,
+          "calls": 88,
+          "triangles": 73625,
+          "width": 1280,
+          "height": 720,
+          "heap": 40056852
+        },
+        {
+          "s": 2000,
+          "time": 51.549999999998356,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 3268,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 58.17320673174821,
+          "blocks": 6,
+          "geometries": 381,
+          "textures": 3,
+          "calls": 119,
+          "triangles": 75515,
+          "width": 1280,
+          "height": 720,
+          "heap": 35520058
+        },
+        {
+          "s": 3000,
+          "time": 72.6333333333305,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 4534,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 58.794606222754204,
+          "blocks": 6,
+          "geometries": 410,
+          "textures": 3,
+          "calls": 135,
+          "triangles": 89074,
+          "width": 1280,
+          "height": 720,
+          "heap": 48000686
+        },
+        {
+          "s": 4000,
+          "time": 99.68333333332896,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 6157,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 59.483208757084135,
+          "blocks": 6,
+          "geometries": 395,
+          "textures": 3,
+          "calls": 105,
+          "triangles": 74788,
+          "width": 1280,
+          "height": 720,
+          "heap": 54677792
+        },
+        {
+          "s": 5000,
+          "time": 120.7666666666611,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 7422,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 58.70036777781807,
+          "blocks": 6,
+          "geometries": 395,
+          "textures": 3,
+          "calls": 107,
+          "triangles": 72552,
+          "width": 1280,
+          "height": 720,
+          "heap": 51449317
+        },
+        {
+          "s": 6000,
+          "time": 146.850000000009,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 8987,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 56.79847342050063,
+          "blocks": 6,
+          "geometries": 414,
+          "textures": 3,
+          "calls": 72,
+          "triangles": 63929,
+          "width": 1280,
+          "height": 720,
+          "heap": 66699814
+        },
+        {
+          "s": 7000,
+          "time": 168.91666666669323,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 10311,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 59.53991264238631,
+          "blocks": 6,
+          "geometries": 378,
+          "textures": 3,
+          "calls": 74,
+          "triangles": 57410,
+          "width": 1280,
+          "height": 720,
+          "heap": 47569454
+        },
+        {
+          "s": 8000,
+          "time": 187.12265692835567,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 11404,
+          "cinematicShot": "follow",
+          "cinematicTime": 0,
+          "fov": 54,
+          "blocks": 6,
+          "geometries": 363,
+          "textures": 3,
+          "calls": 45,
+          "triangles": 52946,
+          "width": 1280,
+          "height": 720,
+          "heap": 53557157
+        }
+      ],
+      "seed": 956197601,
+      "version": "5.0",
+      "difficulty": "standard",
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 23,
+        "time": 187.12265692835567,
+        "distance": 8000,
+        "bestCombo": 4,
+        "policeKnockdowns": 22,
+        "knockdowns": 26,
+        "nearMisses": 0,
+        "maxStars": 3,
+        "retirements": [],
+        "hits": 117,
+        "crashes": 3,
+        "maxSpeed": 71
+      },
+      "audio": {
+        "short": 1,
+        "peakShort": 10,
+        "sirens": 0,
+        "peakSirens": 2,
+        "sampleSirens": 0,
+        "sampleShortPlays": 448,
+        "sampleEngineLayers": 2,
+        "sampleLoads": 25,
+        "sampleFailures": 0
+      },
+      "music": {
+        "state": "finished",
+        "current": null,
+        "next": null,
+        "time": 0,
+        "garage": false
+      },
+      "draw": {
+        "frames": 10926,
+        "median": 16.69999999999709,
+        "p95": 16.70000000001164,
+        "slow": 1
+      },
+      "warmup": {
+        "frames": 301,
+        "median": 16.699999999999818,
+        "p95": 16.700000000000728,
+        "slow": 0
+      },
+      "inputToDrawMs": {
+        "frames": 675,
+        "median": 9.799999952316284,
+        "p95": 16.40000009536743,
+        "slow": 0
+      },
+      "scenes": {
+        "wet": {
+          "frames": 0,
+          "median": null,
+          "p95": null,
+          "slow": 0
+        },
+        "ice": {
+          "frames": 0,
+          "median": null,
+          "p95": null,
+          "slow": 0
+        },
+        "landing": {
+          "frames": 0,
+          "median": null,
+          "p95": null,
+          "slow": 0
+        },
+        "tunnel": {
+          "frames": 0,
+          "median": null,
+          "p95": null,
+          "slow": 0
+        },
+        "weather": {
+          "frames": 0,
+          "median": null,
+          "p95": null,
+          "slow": 0
+        },
+        "grid": {
+          "frames": 301,
+          "median": 16.699999999999818,
+          "p95": 16.700000000000728,
+          "slow": 0
+        },
+        "traffic": {
+          "frames": 1210,
+          "median": 16.69999999999709,
+          "p95": 16.79999999998836,
+          "slow": 0
+        },
+        "pursuit": {
+          "frames": 9285,
+          "median": 16.69999999999709,
+          "p95": 16.70000000001164,
+          "slow": 0
+        },
+        "threeStars": {
+          "frames": 6971,
+          "median": 16.69999999999709,
+          "p95": 16.70000000001164,
+          "slow": 0
+        },
+        "action": {
+          "frames": 2050,
+          "median": 16.69999999999709,
+          "p95": 16.79999999998836,
+          "slow": 1
+        },
+        "recovery": {
+          "frames": 634,
+          "median": 16.69999999999709,
+          "p95": 16.70000000001164,
+          "slow": 0
+        }
+      },
+      "peak": {
+        "traffic": 4,
+        "police": 3,
+        "stars": 3
+      },
+      "sections": [
+        {
+          "meanNearby": 10.044890726520874,
+          "seconds": 56.43333333333141,
+          "windows": 7,
+          "longestAlone": 11.683333333332673,
+          "longestQuiet": 17.599999999999003,
+          "secondsPerWindow": 8.061904761904488,
+          "meanDuration": 0.4261904761904735,
+          "meanRelativeSpeed": 2.21665771778149,
+          "passes": 12,
+          "leaderGap": 467.26243312521456,
+          "recovery": 3.5333333333331325
+        },
+        {
+          "meanNearby": 2.4308865586273547,
+          "seconds": 69.93333333333396,
+          "windows": 6,
+          "longestAlone": 0.8833333333332831,
+          "longestQuiet": 22.34999999999873,
+          "secondsPerWindow": 11.65555555555566,
+          "meanDuration": 0.4027777777778046,
+          "meanRelativeSpeed": 2.185439434131328,
+          "passes": 9,
+          "leaderGap": 949.8644268158268,
+          "recovery": 3.499999999999801
+        },
+        {
+          "meanNearby": 2.1936936406732035,
+          "seconds": 50.18932359502122,
+          "windows": 2,
+          "longestAlone": 6.455990261653085,
+          "longestQuiet": 17.833333333347525,
+          "secondsPerWindow": 25.09466179751061,
+          "meanDuration": 0.4500000000003581,
+          "meanRelativeSpeed": 6.413748923963707,
+          "passes": 4,
+          "leaderGap": 0,
+          "recovery": 3.533333333336145
+        }
+      ],
+      "render": {
+        "quality": "full",
+        "targetFps": 60,
+        "draws": 11404,
+        "cinematicShot": "follow",
+        "cinematicTime": 0,
+        "fov": 54,
+        "blocks": 6,
+        "geometries": 363,
+        "textures": 3,
+        "calls": 45,
+        "triangles": 52946,
+        "width": 1280,
+        "height": 720
+      },
+      "dropped": 16.666666666666668,
+      "caps": 1
+    },
+    {
+      "mode": "race",
+      "track": "sunset",
+      "course": "quick",
+      "bike": "flame",
+      "length": 8000,
+      "resources": [
+        {
+          "s": 0,
+          "time": 0,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 179,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 54,
+          "blocks": 6,
+          "geometries": 105,
+          "textures": 3,
+          "calls": 159,
+          "triangles": 93734,
+          "width": 1280,
+          "height": 720,
+          "heap": 34406092
+        },
+        {
+          "s": 1000,
+          "time": 30.433333333332886,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 2004,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 57.50915955268582,
+          "blocks": 6,
+          "geometries": 342,
+          "textures": 3,
+          "calls": 92,
+          "triangles": 73959,
+          "width": 1280,
+          "height": 720,
+          "heap": 36485895
+        }
+      ],
+      "seed": 1504592573,
+      "version": "5.0",
+      "difficulty": "standard",
+      "result": {
+        "raceId": 1,
+        "reason": "broken",
+        "rank": null,
+        "time": 55.78828664600779,
+        "distance": 1647.7404446654143,
+        "bestCombo": 0,
+        "policeKnockdowns": 0,
+        "knockdowns": 0,
+        "nearMisses": 0,
+        "maxStars": 1,
+        "retirements": [
+          {
+            "id": 0,
+            "reason": "broken"
+          }
+        ],
+        "hits": 0,
+        "crashes": 3,
+        "maxSpeed": 47.634289688300115
+      },
+      "audio": {
+        "short": 4,
+        "peakShort": 4,
+        "sirens": 0,
+        "peakSirens": 0,
+        "sampleSirens": 0,
+        "sampleShortPlays": 21,
+        "sampleEngineLayers": 4,
+        "sampleLoads": 19,
+        "sampleFailures": 0
+      },
+      "music": {
+        "state": "playing",
+        "current": "music/sunset/sunset",
+        "next": null,
+        "time": 58.723265,
+        "garage": false
+      },
+      "draw": {
+        "frames": 3047,
+        "median": 16.69999999999709,
+        "p95": 16.700000000004366,
+        "slow": 0
+      },
+      "warmup": {
+        "frames": 301,
+        "median": 16.699999999999818,
+        "p95": 16.799999999999272,
+        "slow": 0
+      },
+      "inputToDrawMs": {
+        "frames": 45,
+        "median": 4.3999998569488525,
+        "p95": 9.799999952316284,
+        "slow": 0
+      },
+      "scenes": {
+        "wet": {
+          "frames": 0,
+          "median": null,
+          "p95": null,
+          "slow": 0
+        },
+        "ice": {
+          "frames": 0,
+          "median": null,
+          "p95": null,
+          "slow": 0
+        },
+        "landing": {
+          "frames": 0,
+          "median": null,
+          "p95": null,
+          "slow": 0
+        },
+        "tunnel": {
+          "frames": 0,
+          "median": null,
+          "p95": null,
+          "slow": 0
+        },
+        "weather": {
+          "frames": 0,
+          "median": null,
+          "p95": null,
+          "slow": 0
+        },
+        "grid": {
+          "frames": 301,
+          "median": 16.699999999999818,
+          "p95": 16.799999999999272,
+          "slow": 0
+        },
+        "traffic": {
+          "frames": 1052,
+          "median": 16.69999999999709,
+          "p95": 16.799999999995634,
+          "slow": 0
+        },
+        "pursuit": {
+          "frames": 0,
+          "median": null,
+          "p95": null,
+          "slow": 0
+        },
+        "threeStars": {
+          "frames": 0,
+          "median": null,
+          "p95": null,
+          "slow": 0
+        },
+        "action": {
+          "frames": 0,
+          "median": null,
+          "p95": null,
+          "slow": 0
+        },
+        "recovery": {
+          "frames": 626,
+          "median": 16.69999999999709,
+          "p95": 16.799999999995634,
+          "slow": 0
+        }
+      },
+      "peak": {
+        "traffic": 4,
+        "police": 0,
+        "stars": 1
+      },
+      "sections": [
+        {
+          "meanNearby": 11.400960164989128,
+          "seconds": 45.338286646008385,
+          "windows": 5,
+          "longestAlone": 6.666666666666288,
+          "longestQuiet": 13.216666666665919,
+          "secondsPerWindow": 9.067657329201676,
+          "meanDuration": 1.1533333333333329,
+          "meanRelativeSpeed": 1.756643448451532,
+          "passes": 10,
+          "leaderGap": 1012.0740180279033,
+          "recovery": 10.449999999999406
+        },
+        {
+          "meanNearby": 0,
+          "seconds": 0,
+          "windows": 0,
+          "longestAlone": 0,
+          "longestQuiet": 0,
+          "secondsPerWindow": null,
+          "meanDuration": 0,
+          "meanRelativeSpeed": 0,
+          "passes": 0,
+          "leaderGap": 0,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 0,
+          "seconds": 0,
+          "windows": 0,
+          "longestAlone": 0,
+          "longestQuiet": 0,
+          "secondsPerWindow": null,
+          "meanDuration": 0,
+          "meanRelativeSpeed": 0,
+          "passes": 0,
+          "leaderGap": 0,
+          "recovery": 0
+        }
+      ],
+      "render": {
+        "quality": "full",
+        "targetFps": 60,
+        "draws": 3526,
+        "cinematicShot": "slide",
+        "cinematicTime": 0,
+        "fov": 54,
+        "blocks": 6,
+        "geometries": 343,
+        "textures": 3,
+        "calls": 42,
+        "triangles": 46658,
+        "width": 1280,
+        "height": 720
+      },
+      "dropped": 0,
+      "caps": 0
+    },
+    {
+      "mode": "race",
+      "track": "sunset",
+      "course": "quick",
+      "bike": "flame",
+      "length": 8000,
+      "resources": [
+        {
+          "s": 0,
+          "time": 0,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 180,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 54,
+          "blocks": 6,
+          "geometries": 105,
+          "textures": 3,
+          "calls": 159,
+          "triangles": 93734,
+          "width": 1280,
+          "height": 720,
+          "heap": 29791888
+        },
+        {
+          "s": 1000,
+          "time": 30.21666666666623,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 1992,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 57.43877051935602,
+          "blocks": 6,
+          "geometries": 386,
+          "textures": 3,
+          "calls": 70,
+          "triangles": 66107,
+          "width": 1280,
+          "height": 720,
+          "heap": 35150432
+        },
+        {
+          "s": 2000,
+          "time": 50.09999999999844,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 3185,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 58.33416509840557,
+          "blocks": 6,
+          "geometries": 388,
+          "textures": 3,
+          "calls": 108,
+          "triangles": 73530,
+          "width": 1280,
+          "height": 720,
+          "heap": 36055934
+        },
+        {
+          "s": 3000,
+          "time": 69.616666666664,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 4356,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 59.66259802172285,
+          "blocks": 6,
+          "geometries": 403,
+          "textures": 3,
+          "calls": 139,
+          "triangles": 84743,
+          "width": 1280,
+          "height": 720,
+          "heap": 48619651
+        }
+      ],
+      "seed": 2001192923,
+      "version": "5.0",
+      "difficulty": "standard",
+      "result": {
+        "raceId": 1,
+        "reason": "arrested",
+        "rank": null,
+        "time": 96.63333333332913,
+        "distance": 3943.9601231593824,
+        "bestCombo": 3,
+        "policeKnockdowns": 1,
+        "knockdowns": 2,
+        "nearMisses": 0,
+        "maxStars": 3,
+        "retirements": [
+          {
+            "id": 0,
+            "reason": "arrested"
+          }
+        ],
+        "hits": 24,
+        "crashes": 2,
+        "maxSpeed": 51.66936290026117
+      },
+      "audio": {
+        "short": 1,
+        "peakShort": 9,
+        "sirens": 2,
+        "peakSirens": 2,
+        "sampleSirens": 2,
+        "sampleShortPlays": 120,
+        "sampleEngineLayers": 1,
+        "sampleLoads": 24,
+        "sampleFailures": 0
+      },
+      "music": {
+        "state": "playing",
+        "current": "music/sunset/sunset",
+        "next": null,
+        "time": 99.607317,
+        "garage": false
+      },
+      "draw": {
+        "frames": 5498,
+        "median": 16.69999999999709,
+        "p95": 16.79999999998836,
+        "slow": 0
+      },
+      "warmup": {
+        "frames": 301,
+        "median": 16.699999999999818,
+        "p95": 16.700000000000728,
+        "slow": 0
+      },
+      "inputToDrawMs": {
+        "frames": 129,
+        "median": 5.099999904632568,
+        "p95": 11.200000047683716,
+        "slow": 0
+      },
+      "scenes": {
+        "wet": {
+          "frames": 0,
+          "median": null,
+          "p95": null,
+          "slow": 0
+        },
+        "ice": {
+          "frames": 0,
+          "median": null,
+          "p95": null,
+          "slow": 0
+        },
+        "landing": {
+          "frames": 0,
+          "median": null,
+          "p95": null,
+          "slow": 0
+        },
+        "tunnel": {
+          "frames": 0,
+          "median": null,
+          "p95": null,
+          "slow": 0
+        },
+        "weather": {
+          "frames": 0,
+          "median": null,
+          "p95": null,
+          "slow": 0
+        },
+        "grid": {
+          "frames": 301,
+          "median": 16.699999999999818,
+          "p95": 16.700000000000728,
+          "slow": 0
+        },
+        "traffic": {
+          "frames": 1200,
+          "median": 16.69999999999709,
+          "p95": 16.70000000001164,
+          "slow": 0
+        },
+        "pursuit": {
+          "frames": 2471,
+          "median": 16.69999999999709,
+          "p95": 16.79999999998836,
+          "slow": 0
+        },
+        "threeStars": {
+          "frames": 351,
+          "median": 16.69999999999709,
+          "p95": 16.70000000001164,
+          "slow": 0
+        },
+        "action": {
+          "frames": 880,
+          "median": 16.69999999999709,
+          "p95": 16.799999999999272,
+          "slow": 0
+        },
+        "recovery": {
+          "frames": 376,
+          "median": 16.69999999999709,
+          "p95": 16.70000000001164,
+          "slow": 0
+        }
+      },
+      "peak": {
+        "traffic": 5,
+        "police": 3,
+        "stars": 3
+      },
+      "sections": [
+        {
+          "meanNearby": 11.450643776824293,
+          "seconds": 54.36666666666486,
+          "windows": 12,
+          "longestAlone": 0,
+          "longestQuiet": 21.26666666666546,
+          "secondsPerWindow": 4.530555555555405,
+          "meanDuration": 0.30138888888889115,
+          "meanRelativeSpeed": 4.887224865284401,
+          "passes": 19,
+          "leaderGap": 361.59418431197264,
+          "recovery": 3.5333333333331325
+        },
+        {
+          "meanNearby": 7.928240740740658,
+          "seconds": 35.99999999999796,
+          "windows": 5,
+          "longestAlone": 0,
+          "longestQuiet": 9.816666666666109,
+          "secondsPerWindow": 7.1999999999995925,
+          "meanDuration": 0.35333333333331324,
+          "meanRelativeSpeed": 3.9497070553308777,
+          "passes": 13,
+          "leaderGap": 749.7670143039613,
+          "recovery": 2.733333333333178
+        },
+        {
+          "meanNearby": 0,
+          "seconds": 0,
+          "windows": 0,
+          "longestAlone": 0,
+          "longestQuiet": 0,
+          "secondsPerWindow": null,
+          "meanDuration": 0,
+          "meanRelativeSpeed": 0,
+          "passes": 0,
+          "leaderGap": 0,
+          "recovery": 0
+        }
+      ],
+      "render": {
+        "quality": "full",
+        "targetFps": 60,
+        "draws": 5979,
+        "cinematicShot": "arrest",
+        "cinematicTime": 0,
+        "fov": 54,
+        "blocks": 6,
+        "geometries": 436,
+        "textures": 4,
+        "calls": 88,
+        "triangles": 67819,
+        "width": 1280,
+        "height": 720
+      },
+      "dropped": 0,
+      "caps": 0
+    }
+  ],
+  "endless3a6cb65": [
+    {
+      "config": {
+        "seed": 4219,
+        "version": "5.0",
+        "mode": "endless",
+        "track": "sunset",
+        "bike": "flame",
+        "length": 0,
+        "difficulty": "standard",
+        "chase": true,
+        "transferChance": 0.5,
+        "rivals": 28
+      },
+      "result": {
+        "raceId": 1,
+        "reason": "arrested",
+        "rank": null,
+        "time": 119.10946086700663,
+        "score": 787,
+        "distance": 4589.864024422517,
+        "bestCombo": 3,
+        "policeKnockdowns": 0,
+        "knockdowns": 6,
+        "nearMisses": 0,
+        "maxStars": 2,
+        "retirements": [
+          {
+            "id": 0,
+            "reason": "arrested"
+          }
+        ],
+        "hits": 44,
+        "crashes": 1,
+        "maxSpeed": 51.78992370374681
+      },
+      "points": 787,
+      "best": 3,
+      "paused": true,
+      "temporary": false
+    },
+    {
+      "config": {
+        "seed": 4219,
+        "version": "5.0",
+        "mode": "endless",
+        "track": "sunset",
+        "bike": "shadow",
+        "length": 0,
+        "difficulty": "challenge",
+        "chase": true,
+        "transferChance": 0.5,
+        "rivals": 28
+      },
+      "result": {
+        "raceId": 1,
+        "reason": "broken",
+        "rank": null,
+        "time": 34.874797725951616,
+        "score": 120,
+        "distance": 1262.0225789375218,
+        "bestCombo": 0,
+        "policeKnockdowns": 0,
+        "knockdowns": 0,
+        "nearMisses": 0,
+        "maxStars": 0,
+        "retirements": [
+          {
+            "id": 0,
+            "reason": "broken"
+          }
+        ],
+        "hits": 0,
+        "crashes": 1,
+        "maxSpeed": 52.00992659044246
+      },
+      "points": 120,
+      "best": 0,
+      "paused": true,
+      "temporary": false
+    },
+    {
+      "config": {
+        "seed": 4219,
+        "version": "5.0",
+        "mode": "endless",
+        "track": "sunset",
+        "bike": "shadow",
+        "length": 0,
+        "difficulty": "challenge",
+        "chase": true,
+        "transferChance": 0.5,
+        "rivals": 28
+      },
+      "result": {
+        "raceId": 1,
+        "reason": "broken",
+        "rank": null,
+        "time": 33.90846975580929,
+        "score": 120,
+        "distance": 1214.088011785871,
+        "bestCombo": 0,
+        "policeKnockdowns": 0,
+        "knockdowns": 0,
+        "nearMisses": 0,
+        "maxStars": 0,
+        "retirements": [
+          {
+            "id": 0,
+            "reason": "broken"
+          }
+        ],
+        "hits": 0,
+        "crashes": 1,
+        "maxSpeed": 52.01037286720916
+      },
+      "points": 120,
+      "best": 0,
+      "paused": true,
+      "temporary": true
+    }
+  ],
+  "twelveStarts3a6cb65": [
+    {
+      "track": "sunset",
+      "course": "express",
+      "bike": "flame",
+      "listeners": 190,
+      "geometries": 79,
+      "textures": 3,
+      "sirens": 0
+    },
+    {
+      "track": "neon",
+      "course": "express",
+      "bike": "storm",
+      "listeners": 190,
+      "geometries": 80,
+      "textures": 3,
+      "sirens": 0
+    },
+    {
+      "track": "highland",
+      "course": "express",
+      "bike": "shadow",
+      "listeners": 190,
+      "geometries": 79,
+      "textures": 3,
+      "sirens": 0
+    },
+    {
+      "track": "snow",
+      "course": "express",
+      "bike": "eagle",
+      "listeners": 190,
+      "geometries": 80,
+      "textures": 3,
+      "sirens": 0
+    },
+    {
+      "track": "sunset",
+      "course": "quick",
+      "bike": "aurora",
+      "listeners": 190,
+      "geometries": 79,
+      "textures": 3,
+      "sirens": 0
+    },
+    {
+      "track": "neon",
+      "course": "quick",
+      "bike": "flame",
+      "listeners": 190,
+      "geometries": 80,
+      "textures": 3,
+      "sirens": 0
+    },
+    {
+      "track": "highland",
+      "course": "quick",
+      "bike": "storm",
+      "listeners": 190,
+      "geometries": 79,
+      "textures": 3,
+      "sirens": 0
+    },
+    {
+      "track": "snow",
+      "course": "quick",
+      "bike": "shadow",
+      "listeners": 190,
+      "geometries": 80,
+      "textures": 3,
+      "sirens": 0
+    },
+    {
+      "track": "sunset",
+      "course": "long",
+      "bike": "eagle",
+      "listeners": 190,
+      "geometries": 79,
+      "textures": 3,
+      "sirens": 0
+    },
+    {
+      "track": "neon",
+      "course": "long",
+      "bike": "aurora",
+      "listeners": 190,
+      "geometries": 80,
+      "textures": 3,
+      "sirens": 0
+    },
+    {
+      "track": "highland",
+      "course": "long",
+      "bike": "flame",
+      "listeners": 190,
+      "geometries": 79,
+      "textures": 3,
+      "sirens": 0
+    },
+    {
+      "track": "snow",
+      "course": "long",
+      "bike": "storm",
+      "listeners": 190,
+      "geometries": 80,
+      "textures": 3,
+      "sirens": 0
+    }
+  ],
+  "production3a6cb65": [
+    {
+      "mode": "race",
+      "track": "sunset",
+      "course": "quick",
+      "bike": "flame",
+      "length": 8000,
+      "resources": [
+        {
+          "s": 0,
+          "time": 0,
+          "quality": "light",
+          "targetFps": 30,
+          "draws": 94,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 54,
+          "blocks": 5,
+          "geometries": 79,
+          "textures": 3,
+          "calls": 123,
+          "triangles": 68296,
+          "width": 1055,
+          "height": 487,
+          "heap": 20355505
+        },
+        {
+          "s": 1000,
+          "time": 30.283333333332894,
+          "quality": "balanced",
+          "targetFps": 60,
+          "draws": 1431,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 57.270588656085835,
+          "blocks": 5,
+          "geometries": 367,
+          "textures": 3,
+          "calls": 62,
+          "triangles": 56389,
+          "width": 1266,
+          "height": 585,
+          "heap": 28469617
+        },
+        {
+          "s": 2000,
+          "time": 50.31666666666509,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 2633,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 58.15229348909333,
+          "blocks": 6,
+          "geometries": 373,
+          "textures": 3,
+          "calls": 66,
+          "triangles": 57595,
+          "width": 1266,
+          "height": 585,
+          "heap": 29050194
+        },
+        {
+          "s": 3000,
+          "time": 77.3499999999969,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 4254,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 58.32055013262779,
+          "blocks": 6,
+          "geometries": 389,
+          "textures": 3,
+          "calls": 121,
+          "triangles": 87635,
+          "width": 1266,
+          "height": 585,
+          "heap": 40879769
+        },
+        {
+          "s": 4000,
+          "time": 101.96666666666216,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 5731,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 57.78056901154954,
+          "blocks": 6,
+          "geometries": 391,
+          "textures": 3,
+          "calls": 73,
+          "triangles": 66086,
+          "width": 1266,
+          "height": 585,
+          "heap": 28530028
+        },
+        {
+          "s": 5000,
+          "time": 125.4333333333275,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 7139,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 58.57955262380634,
+          "blocks": 6,
+          "geometries": 391,
+          "textures": 3,
+          "calls": 95,
+          "triangles": 69028,
+          "width": 1266,
+          "height": 585,
+          "heap": 33591466
+        },
+        {
+          "s": 6000,
+          "time": 146.23333333334185,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 8387,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 59.49443396301951,
+          "blocks": 6,
+          "geometries": 391,
+          "textures": 3,
+          "calls": 70,
+          "triangles": 62789,
+          "width": 1266,
+          "height": 585,
+          "heap": 32584495
+        },
+        {
+          "s": 7000,
+          "time": 170.28333333336099,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 9825,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 58.108767879676705,
+          "blocks": 6,
+          "geometries": 407,
+          "textures": 3,
+          "calls": 117,
+          "triangles": 74417,
+          "width": 1266,
+          "height": 585,
+          "heap": 43992701
+        },
+        {
+          "s": 8000,
+          "time": 194.96538924308544,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 11305,
+          "cinematicShot": "follow",
+          "cinematicTime": 0,
+          "fov": 54,
+          "blocks": 6,
+          "geometries": 422,
+          "textures": 3,
+          "calls": 88,
+          "triangles": 66877,
+          "width": 1266,
+          "height": 585,
+          "heap": 55200258
+        }
+      ],
+      "seed": 633937797,
+      "version": "5.0",
+      "difficulty": "casual",
+      "result": {
+        "raceId": 1,
+        "reason": "finish",
+        "rank": 25,
+        "time": 194.96538924308544,
+        "distance": 8000,
+        "bestCombo": 1,
+        "policeKnockdowns": 3,
+        "knockdowns": 3,
+        "nearMisses": 0,
+        "maxStars": 3,
+        "retirements": [],
+        "hits": 12,
+        "crashes": 2,
+        "maxSpeed": 51.963239912530476
+      },
+      "audio": {
+        "short": 2,
+        "peakShort": 10,
+        "sirens": 2,
+        "peakSirens": 2,
+        "sampleSirens": 2,
+        "sampleShortPlays": 224,
+        "sampleEngineLayers": 2,
+        "sampleLoads": 22,
+        "sampleFailures": 0
+      },
+      "music": {
+        "state": "playing",
+        "current": "music/sunset/super-wreck-roadway",
+        "next": null,
+        "time": 18.245333,
+        "garage": false
+      },
+      "draw": {
+        "frames": 11059,
+        "median": 16.69999999999709,
+        "p95": 16.80000000000291,
+        "slow": 0
+      },
+      "warmup": {
+        "frames": 151,
+        "median": 33.30000000000018,
+        "p95": 33.400000000000546,
+        "slow": 0
+      },
+      "inputToDrawMs": {
+        "frames": 123,
+        "median": 9,
+        "p95": 17.700000047683716,
+        "slow": 0
+      },
+      "scenes": {
+        "wet": {
+          "frames": 0,
+          "median": null,
+          "p95": null,
+          "slow": 0
+        },
+        "ice": {
+          "frames": 0,
+          "median": null,
+          "p95": null,
+          "slow": 0
+        },
+        "landing": {
+          "frames": 0,
+          "median": null,
+          "p95": null,
+          "slow": 0
+        },
+        "tunnel": {
+          "frames": 0,
+          "median": null,
+          "p95": null,
+          "slow": 0
+        },
+        "weather": {
+          "frames": 0,
+          "median": null,
+          "p95": null,
+          "slow": 0
+        },
+        "grid": {
+          "frames": 151,
+          "median": 33.30000000000018,
+          "p95": 33.400000000000546,
+          "slow": 0
+        },
+        "traffic": {
+          "frames": 1512,
+          "median": 16.69999999999709,
+          "p95": 16.799999999995634,
+          "slow": 0
+        },
+        "pursuit": {
+          "frames": 8292,
+          "median": 16.69999999999709,
+          "p95": 16.70000000001164,
+          "slow": 0
+        },
+        "threeStars": {
+          "frames": 1134,
+          "median": 16.699999999982538,
+          "p95": 16.70000000001164,
+          "slow": 0
+        },
+        "action": {
+          "frames": 1903,
+          "median": 16.69999999999709,
+          "p95": 16.80000000000291,
+          "slow": 0
+        },
+        "recovery": {
+          "frames": 424,
+          "median": 16.69999999999709,
+          "p95": 16.799999999999272,
+          "slow": 0
+        }
+      },
+      "peak": {
+        "traffic": 4,
+        "police": 3,
+        "stars": 3
+      },
+      "sections": [
+        {
+          "meanNearby": 11.79236641221433,
+          "seconds": 54.58333333333152,
+          "windows": 9,
+          "longestAlone": 0,
+          "longestQuiet": 19.116666666665584,
+          "secondsPerWindow": 6.064814814814613,
+          "meanDuration": 0.42037037037037844,
+          "meanRelativeSpeed": 4.580081063272875,
+          "passes": 18,
+          "leaderGap": 347.1323951751633,
+          "recovery": 3.5333333333331325
+        },
+        {
+          "meanNearby": 3.006947459835187,
+          "seconds": 76.76666666667117,
+          "windows": 6,
+          "longestAlone": 0,
+          "longestQuiet": 22.333333333332064,
+          "secondsPerWindow": 12.794444444445196,
+          "meanDuration": 1.6583333333338193,
+          "meanRelativeSpeed": 1.3757974103898003,
+          "passes": 11,
+          "leaderGap": 1136.4538100995806,
+          "recovery": 3.5333333333331396
+        },
+        {
+          "meanNearby": 2.176861244038207,
+          "seconds": 56.54872257641648,
+          "windows": 1,
+          "longestAlone": 0,
+          "longestQuiet": 51.533333333374344,
+          "secondsPerWindow": 56.54872257641648,
+          "meanDuration": 0.3333333333335986,
+          "meanRelativeSpeed": 8.823041867265053,
+          "passes": 3,
+          "leaderGap": 0,
+          "recovery": 0
+        }
+      ],
+      "render": {
+        "quality": "full",
+        "targetFps": 60,
+        "draws": 11305,
+        "cinematicShot": "follow",
+        "cinematicTime": 0,
+        "fov": 54,
+        "blocks": 6,
+        "geometries": 422,
+        "textures": 3,
+        "calls": 88,
+        "triangles": 66877,
+        "width": 1266,
+        "height": 585
+      },
+      "dropped": 0,
+      "caps": 0
+    },
+    {
+      "mode": "endless",
+      "track": "sunset",
+      "bike": "flame",
+      "length": 0,
+      "resources": [
+        {
+          "s": 0,
+          "time": 0,
+          "quality": "light",
+          "targetFps": 30,
+          "draws": 95,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 54,
+          "blocks": 5,
+          "geometries": 79,
+          "textures": 3,
+          "calls": 123,
+          "triangles": 71460,
+          "width": 1055,
+          "height": 487,
+          "heap": 21951276
+        },
+        {
+          "s": 1000,
+          "time": 25.099999999999856,
+          "quality": "balanced",
+          "targetFps": 60,
+          "draws": 1122,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 58.93265464700326,
+          "blocks": 5,
+          "geometries": 266,
+          "textures": 3,
+          "calls": 168,
+          "triangles": 100582,
+          "width": 1266,
+          "height": 585,
+          "heap": 41537371
+        },
+        {
+          "s": 2000,
+          "time": 47.233333333331935,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 2450,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 58.70903212525916,
+          "blocks": 6,
+          "geometries": 313,
+          "textures": 3,
+          "calls": 180,
+          "triangles": 107124,
+          "width": 1266,
+          "height": 585,
+          "heap": 42283440
+        },
+        {
+          "s": 3000,
+          "time": 68.64999999999739,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 3734,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 55.279247873310766,
+          "blocks": 6,
+          "geometries": 330,
+          "textures": 3,
+          "calls": 209,
+          "triangles": 122505,
+          "width": 1266,
+          "height": 585,
+          "heap": 44934318
+        },
+        {
+          "s": 4000,
+          "time": 94.74999999999591,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 5300,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 58.93704576965519,
+          "blocks": 6,
+          "geometries": 371,
+          "textures": 3,
+          "calls": 96,
+          "triangles": 66679,
+          "width": 1266,
+          "height": 585,
+          "heap": 32142804
+        },
+        {
+          "s": 5000,
+          "time": 122.21666666666101,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 6948,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 57.92292093795987,
+          "blocks": 6,
+          "geometries": 401,
+          "textures": 4,
+          "calls": 85,
+          "triangles": 69231,
+          "width": 1266,
+          "height": 585,
+          "heap": 41773533
+        }
+      ],
+      "seed": 2527923416,
+      "version": "5.0",
+      "difficulty": "challenge",
+      "result": {
+        "raceId": 1,
+        "reason": "arrested",
+        "rank": null,
+        "time": 131.25918215918162,
+        "score": 620,
+        "distance": 5223.053002780547,
+        "bestCombo": 1,
+        "policeKnockdowns": 0,
+        "knockdowns": 2,
+        "nearMisses": 0,
+        "maxStars": 1,
+        "retirements": [
+          {
+            "id": 0,
+            "reason": "arrested"
+          }
+        ],
+        "hits": 15,
+        "crashes": 2,
+        "maxSpeed": 51.77702243303749
+      },
+      "audio": {
+        "short": 1,
+        "peakShort": 7,
+        "sirens": 1,
+        "peakSirens": 1,
+        "sampleSirens": 1,
+        "sampleShortPlays": 155,
+        "sampleEngineLayers": 1,
+        "sampleLoads": 22,
+        "sampleFailures": 0
+      },
+      "music": {
+        "state": "playing",
+        "current": "music/sunset/sunset",
+        "next": null,
+        "time": 134.231813,
+        "garage": false
+      },
+      "draw": {
+        "frames": 7245,
+        "median": 16.69999999999709,
+        "p95": 16.80000000000291,
+        "slow": 0
+      },
+      "warmup": {
+        "frames": 150,
+        "median": 33.30000000000018,
+        "p95": 33.400000000000546,
+        "slow": 0
+      },
+      "inputToDrawMs": {
+        "frames": 57,
+        "median": 11.400000095367432,
+        "p95": 14.200000047683716,
+        "slow": 0
+      },
+      "scenes": {
+        "wet": {
+          "frames": 0,
+          "median": null,
+          "p95": null,
+          "slow": 0
+        },
+        "ice": {
+          "frames": 0,
+          "median": null,
+          "p95": null,
+          "slow": 0
+        },
+        "landing": {
+          "frames": 355,
+          "median": 16.69999999999709,
+          "p95": 16.79999999998836,
+          "slow": 0
+        },
+        "tunnel": {
+          "frames": 0,
+          "median": null,
+          "p95": null,
+          "slow": 0
+        },
+        "weather": {
+          "frames": 0,
+          "median": null,
+          "p95": null,
+          "slow": 0
+        },
+        "grid": {
+          "frames": 150,
+          "median": 33.30000000000018,
+          "p95": 33.400000000000546,
+          "slow": 0
+        },
+        "traffic": {
+          "frames": 1537,
+          "median": 16.69999999999709,
+          "p95": 16.70000000001164,
+          "slow": 0
+        },
+        "pursuit": {
+          "frames": 1829,
+          "median": 16.69999999999709,
+          "p95": 16.79999999998836,
+          "slow": 0
+        },
+        "threeStars": {
+          "frames": 0,
+          "median": null,
+          "p95": null,
+          "slow": 0
+        },
+        "action": {
+          "frames": 812,
+          "median": 16.69999999999709,
+          "p95": 33.29999999999927,
+          "slow": 0
+        },
+        "recovery": {
+          "frames": 376,
+          "median": 16.69999999999709,
+          "p95": 16.70000000001164,
+          "slow": 0
+        }
+      },
+      "peak": {
+        "traffic": 3,
+        "police": 1,
+        "stars": 1
+      },
+      "sections": [
+        {
+          "meanNearby": 21.65301800211765,
+          "seconds": 47.21666666666527,
+          "windows": 17,
+          "longestAlone": 0,
+          "longestQuiet": 7.900000000000123,
+          "secondsPerWindow": 2.7774509803920746,
+          "meanDuration": 1.8392156862744524,
+          "meanRelativeSpeed": 1.0661065154416665,
+          "passes": 17,
+          "leaderGap": 625.6392602594221,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 7.754763752996894,
+          "seconds": 77.77584882585005,
+          "windows": 32,
+          "longestAlone": 1.1425154925192658,
+          "longestQuiet": 9.899999999999437,
+          "secondsPerWindow": 2.430495275807814,
+          "meanDuration": 0.8223958333332899,
+          "meanRelativeSpeed": 2.286739907703638,
+          "passes": 21,
+          "leaderGap": 574.2047371965891,
+          "recovery": 6.2666666666663104
+        },
+        {
+          "meanNearby": 0,
+          "seconds": 0,
+          "windows": 0,
+          "longestAlone": 0,
+          "longestQuiet": 0,
+          "secondsPerWindow": null,
+          "meanDuration": 0,
+          "meanRelativeSpeed": 0,
+          "passes": 0,
+          "leaderGap": 0,
+          "recovery": 0
+        }
+      ],
+      "render": {
+        "quality": "full",
+        "targetFps": 60,
+        "draws": 7491,
+        "cinematicShot": "arrest",
+        "cinematicTime": 0,
+        "fov": 54,
+        "blocks": 6,
+        "geometries": 428,
+        "textures": 4,
+        "calls": 90,
+        "triangles": 72585,
+        "width": 1266,
+        "height": 585
+      },
+      "dropped": 0,
+      "caps": 0
+    }
+  ],
+  "productionTiers3a6cb65": [
+    {
+      "quality": "full",
+      "start": {
+        "frames": 494,
+        "median": 16.7,
+        "p95": 16.7,
+        "slow": 0
+      },
+      "warm": {
+        "frames": 748,
+        "median": 16.7,
+        "p95": 16.7,
+        "slow": 0
+      },
+      "limit": 25
+    },
+    {
+      "quality": "balanced",
+      "start": {
+        "frames": 495,
+        "median": 16.7,
+        "p95": 16.7,
+        "slow": 0
+      },
+      "warm": {
+        "frames": 748,
+        "median": 16.7,
+        "p95": 16.8,
+        "slow": 0
+      },
+      "limit": 25
+    },
+    {
+      "quality": "light",
+      "start": {
+        "frames": 246,
+        "median": 33.3,
+        "p95": 33.4,
+        "slow": 0
+      },
+      "warm": {
+        "frames": 374,
+        "median": 33.3,
+        "p95": 33.4,
+        "slow": 0
+      },
+      "limit": 50
+    }
+  ],
+  "releaseRestarts64649a9": [
+    {
+      "ordinal": "1",
+      "track": "sunset",
+      "bike": "flame",
+      "quality": "高画质",
+      "mode": "race",
+      "listeners": "183"
+    },
+    {
+      "ordinal": "2",
+      "track": "neon",
+      "bike": "storm",
+      "quality": "均衡",
+      "mode": "endless",
+      "listeners": "183"
+    },
+    {
+      "ordinal": "3",
+      "track": "highland",
+      "bike": "shadow",
+      "quality": "轻量",
+      "mode": "race",
+      "listeners": "183"
+    },
+    {
+      "ordinal": "4",
+      "track": "snow",
+      "bike": "eagle",
+      "quality": "高画质",
+      "mode": "endless",
+      "listeners": "183"
+    },
+    {
+      "ordinal": "5",
+      "track": "sunset",
+      "bike": "aurora",
+      "quality": "均衡",
+      "mode": "race",
+      "listeners": "183"
+    },
+    {
+      "ordinal": "6",
+      "track": "neon",
+      "bike": "flame",
+      "quality": "轻量",
+      "mode": "endless",
+      "listeners": "183"
+    },
+    {
+      "ordinal": "7",
+      "track": "highland",
+      "bike": "storm",
+      "quality": "高画质",
+      "mode": "race",
+      "listeners": "183"
+    },
+    {
+      "ordinal": "8",
+      "track": "snow",
+      "bike": "shadow",
+      "quality": "均衡",
+      "mode": "endless",
+      "listeners": "183"
+    },
+    {
+      "ordinal": "9",
+      "track": "sunset",
+      "bike": "eagle",
+      "quality": "轻量",
+      "mode": "race",
+      "listeners": "183"
+    },
+    {
+      "ordinal": "10",
+      "track": "neon",
+      "bike": "aurora",
+      "quality": "高画质",
+      "mode": "endless",
+      "listeners": "183"
+    }
+  ],
+  "finalChase64649a9": [
+    {
+      "mode": "race",
+      "track": "sunset",
+      "course": "quick",
+      "bike": "flame",
+      "length": 8000,
+      "resources": [
+        {
+          "s": 0,
+          "time": 0,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 180,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 54,
+          "blocks": 6,
+          "geometries": 105,
+          "textures": 3,
+          "calls": 159,
+          "triangles": 93734,
+          "width": 1280,
+          "height": 720,
+          "heap": 28539078
+        },
+        {
+          "s": 1000,
+          "time": 30.79999999999953,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 2027,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 58.57711018596921,
+          "blocks": 6,
+          "geometries": 332,
+          "textures": 3,
+          "calls": 92,
+          "triangles": 73963,
+          "width": 1280,
+          "height": 720,
+          "heap": 35171671
+        },
+        {
+          "s": 2000,
+          "time": 50.56666666666508,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 3213,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 57.99218036387047,
+          "blocks": 6,
+          "geometries": 336,
+          "textures": 3,
+          "calls": 111,
+          "triangles": 75948,
+          "width": 1280,
+          "height": 720,
+          "heap": 35668378
+        },
+        {
+          "s": 3000,
+          "time": 70.06666666666398,
+          "quality": "full",
+          "targetFps": 60,
+          "draws": 4383,
+          "cinematicShot": null,
+          "cinematicTime": 0,
+          "fov": 57.98694553632515,
+          "blocks": 6,
+          "geometries": 335,
+          "textures": 3,
+          "calls": 103,
+          "triangles": 71980,
+          "width": 1280,
+          "height": 720,
+          "heap": 44337608
+        }
+      ],
+      "seed": 2557821001,
+      "version": "5.0",
+      "difficulty": "standard",
+      "result": {
+        "raceId": 1,
+        "reason": "arrested",
+        "rank": null,
+        "time": 82.05333333332997,
+        "distance": 3402.0447892556685,
+        "bestCombo": 3,
+        "policeKnockdowns": 2,
+        "knockdowns": 2,
+        "nearMisses": 0,
+        "maxStars": 3,
+        "retirements": [
+          {
+            "id": 0,
+            "reason": "arrested"
+          }
+        ],
+        "hits": 18,
+        "crashes": 1,
+        "maxSpeed": 51.6627507637988
+      },
+      "audio": {
+        "short": 1,
+        "peakShort": 9,
+        "sirens": 1,
+        "peakSirens": 2,
+        "sampleSirens": 1,
+        "sampleShortPlays": 109,
+        "sampleEngineLayers": 1,
+        "sampleLoads": 23,
+        "sampleFailures": 0
+      },
+      "music": {
+        "state": "playing",
+        "current": "music/sunset/sunset",
+        "next": null,
+        "time": 85.034376,
+        "garage": false
+      },
+      "draw": {
+        "frames": 4624,
+        "median": 16.69999999999709,
+        "p95": 16.70000000001164,
+        "slow": 0
+      },
+      "warmup": {
+        "frames": 301,
+        "median": 16.699999999999818,
+        "p95": 16.700000000000728,
+        "slow": 0
+      },
+      "inputToDrawMs": {
+        "frames": 91,
+        "median": 5.200000047683716,
+        "p95": 11.700000047683716,
+        "slow": 0
+      },
+      "scenes": {
+        "wet": {
+          "frames": 0,
+          "median": null,
+          "p95": null,
+          "slow": 0
+        },
+        "ice": {
+          "frames": 0,
+          "median": null,
+          "p95": null,
+          "slow": 0
+        },
+        "landing": {
+          "frames": 0,
+          "median": null,
+          "p95": null,
+          "slow": 0
+        },
+        "tunnel": {
+          "frames": 0,
+          "median": null,
+          "p95": null,
+          "slow": 0
+        },
+        "weather": {
+          "frames": 0,
+          "median": null,
+          "p95": null,
+          "slow": 0
+        },
+        "grid": {
+          "frames": 301,
+          "median": 16.699999999999818,
+          "p95": 16.700000000000728,
+          "slow": 0
+        },
+        "traffic": {
+          "frames": 1205,
+          "median": 16.69999999999709,
+          "p95": 16.70000000001164,
+          "slow": 0
+        },
+        "pursuit": {
+          "frames": 1637,
+          "median": 16.69999999999709,
+          "p95": 16.70000000001164,
+          "slow": 0
+        },
+        "threeStars": {
+          "frames": 142,
+          "median": 16.69999999999709,
+          "p95": 16.70000000001164,
+          "slow": 0
+        },
+        "action": {
+          "frames": 816,
+          "median": 16.69999999999709,
+          "p95": 16.70000000001164,
+          "slow": 0
+        },
+        "recovery": {
+          "frames": 212,
+          "median": 16.700000000000728,
+          "p95": 16.799999999999272,
+          "slow": 0
+        }
+      },
+      "peak": {
+        "traffic": 5,
+        "police": 3,
+        "stars": 3
+      },
+      "sections": [
+        {
+          "meanNearby": 10.35471124620077,
+          "seconds": 54.8333333333315,
+          "windows": 7,
+          "longestAlone": 2.6333333333331836,
+          "longestQuiet": 22.733333333332045,
+          "secondsPerWindow": 7.833333333333072,
+          "meanDuration": 0.35238095238095923,
+          "meanRelativeSpeed": 5.539460643680425,
+          "passes": 16,
+          "leaderGap": 386.48631959824843,
+          "recovery": 3.5333333333331325
+        },
+        {
+          "meanNearby": 6.060934421615571,
+          "seconds": 23.68666666666534,
+          "windows": 6,
+          "longestAlone": 0,
+          "longestQuiet": 6.349999999999646,
+          "secondsPerWindow": 3.9477777777775565,
+          "meanDuration": 0.336111111111092,
+          "meanRelativeSpeed": 6.789474538232009,
+          "passes": 7,
+          "leaderGap": 568.4141483585386,
+          "recovery": 0
+        },
+        {
+          "meanNearby": 0,
+          "seconds": 0,
+          "windows": 0,
+          "longestAlone": 0,
+          "longestQuiet": 0,
+          "secondsPerWindow": null,
+          "meanDuration": 0,
+          "meanRelativeSpeed": 0,
+          "passes": 0,
+          "leaderGap": 0,
+          "recovery": 0
+        }
+      ],
+      "render": {
+        "quality": "full",
+        "targetFps": 60,
+        "draws": 5105,
+        "cinematicShot": "arrest",
+        "cinematicTime": 0,
+        "fov": 54,
+        "blocks": 6,
+        "geometries": 366,
+        "textures": 4,
+        "calls": 82,
+        "triangles": 67588,
+        "width": 1280,
+        "height": 720
+      },
+      "dropped": 0,
+      "caps": 0
+    }
+  ]
+}
