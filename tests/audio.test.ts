@@ -52,11 +52,22 @@ class FakeAudio {
   createGain(){const gain=new AudioUnit();this.gains.push(gain);return gain}
   createBufferSource(){const src=new AudioUnit();this.sources.push(src);return src}
   createStereoPanner(){const pan=new AudioUnit();this.pans.push(pan);return pan}
+  async decodeAudioData(data:ArrayBuffer){
+    const marker=new Uint8Array(data)[0]
+    return {duration:1,marker}
+  }
   async resume(){this.state='running'}
   async suspend(){this.state='suspended'}
   async close(){this.state='closed'}
 }
-afterEach(()=>vi.unstubAllGlobals())
+const audioUrl=vi.hoisted(()=>vi.fn<(id:string)=>string|undefined>())
+vi.mock('../src/audio/catalog',()=>({audioUrl}))
+
+afterEach(()=>{
+  vi.unstubAllGlobals()
+  vi.useRealTimers()
+  audioUrl.mockReset()
+})
 
 it('系统音频缺失或被拒绝时允许无声运行',()=>{
   for(const backend of [undefined,class {constructor(){throw new Error('disabled')}}]) {
@@ -85,7 +96,7 @@ it('一次动作只发一次音，补算多步保持时序，他人冲线不播�
   expect(ctx.pans.at(-1)!.pan.value).toBeGreaterThan(0)
   sound.update(s,Array.from({length:30},(_,i)=>event('hit',i+4)))
   expect(ctx.sources.filter(x=>x.running)).toHaveLength(13)
-  expect(sound.info()).toEqual({short:10,peakShort:10,sirens:0,peakSirens:0})
+  expect(sound.info()).toMatchObject({short:10,peakShort:10,sirens:0,peakSirens:0})
   const last=ctx.sources.at(-1)!
   last.running=false
   last.onended!()
@@ -289,7 +300,7 @@ it('警笛最多两路，随警摩靠近、换侧和撤离衰减与转向，暂�
     sound.update(s,[])
   }
   expect(ctx.sources).toHaveLength(5)
-  expect(sound.info()).toEqual({short:0,peakShort:0,sirens:2,peakSirens:2})
+  expect(sound.info()).toMatchObject({short:0,peakShort:0,sirens:2,peakSirens:2})
   s.police[0].duty='leaving'
   c.retired='broken'
   sound.update(s,[])
@@ -314,7 +325,7 @@ it('警笛最多两路，随警摩靠近、换侧和撤离衰减与转向，暂�
   expect(ctx.sources.every(src=>!src.running&&src.disconnected)).toBe(true)
   expect(ctx.pans.every(pan=>pan.disconnected)).toBe(true)
   expect(ctx.gains.every(gain=>gain.disconnected)).toBe(true)
-  expect(sound.info()).toEqual({short:0,peakShort:0,sirens:0,peakSirens:0})
+  expect(sound.info()).toMatchObject({short:0,peakShort:0,sirens:0,peakSirens:0})
 })
 
 it('五台车在相同转速有不同的排气波形，挂挡和转速仍由模拟决定',()=>{
@@ -428,4 +439,176 @@ it('高原桥面风声增强，雪山风随风雪变化，冰上转向胎噪更�
   expect(storm.gain.value).toBe(0)
   sound.dispose()
   expect(ctx.sources.every(src=>!src.running&&src.disconnected)).toBe(true)
+})
+
+
+function localSamples(ids:Record<string,number>) {
+  vi.stubGlobal('AudioContext',FakeAudio)
+  audioUrl.mockImplementation(id=>Object.hasOwn(ids,id)?'/audio/'+id:undefined)
+  const fetch=vi.fn(async (url:string)=>new Response(Uint8Array.of(ids[url.slice('/audio/'.length)])))
+  vi.stubGlobal('fetch',fetch)
+  return fetch
+}
+
+function marker(node:AudioUnit) {
+  return (node.buffer as (AudioBuffer & {marker?:number})|undefined)?.marker
+}
+
+it('山鹰从怠速录音过渡到给油和收油，重复渲染复用声源，冲线后收油滑行',async()=>{
+  const fetch=localSamples({
+    'engines/eagle/idle':1,'engines/eagle/low-on':2,'engines/eagle/mid-on':3,
+    'engines/eagle/mid-off':4,'engines/eagle/low-off':5
+  })
+  const s=poseSample(), p=s.riders[0], sound=createAudio(straight)
+  p.bike='eagle'
+  sound.unlock()
+  const ctx=FakeAudio.instance
+  sound.update(s,[])
+  await vi.waitFor(()=>expect(sound.info().sampleLoads).toBe(1))
+  sound.update(s,[])
+  expect(ctx.sources.filter(x=>x.running).map(marker)).toContain(1)
+  p.rpm=5500
+  p.throttle=1
+  sound.update(s,[])
+  await vi.waitFor(()=>expect(sound.info().sampleLoads).toBe(2))
+  ctx.currentTime=.29
+  sound.update(s,[])
+  expect(sound.info().sampleEngineLayers).toBe(1)
+  expect(ctx.sources.filter(x=>x.running).map(marker)).toContain(3)
+  const prev=ctx.sources.length
+  for(let i=0;i<90;i++) sound.update(s,[])
+  expect(ctx.sources).toHaveLength(prev)
+  p.throttle=0
+  sound.update(s,[])
+  await vi.waitFor(()=>expect(sound.info().sampleLoads).toBe(3))
+  ctx.currentTime=.58
+  sound.update(s,[])
+  expect(ctx.sources.filter(x=>x.running).map(marker)).toContain(4)
+  s.phase='finished'
+  s.result={...result,reason:'finish'}
+  sound.update(s,[event('finish',8)])
+  sound.finish(s,1)
+  expect(ctx.gains[2].gain.value).toBeGreaterThan(0)
+  sound.finish(s,6.2)
+  expect(ctx.gains[2].gain.value).toBe(0)
+  expect(sound.info().short).toBe(1)
+  expect(fetch.mock.calls.every(([url])=>url.includes('/eagle/'))).toBe(true)
+  sound.dispose()
+})
+
+const result={
+  raceId:1,time:500,distance:10000,rank:1,hits:0,crashes:0,maxSpeed:40,knockdowns:0,
+  nearMisses:0,maxStars:0,bestCombo:0,policeKnockdowns:0,retirements:[]
+}
+
+it('短音只在新事件起播，解码失败使用合成，静音期间取消请求且不会追播',async()=>{
+  const fetch=localSamples({'sfx/combat/punch-hit':5,'sfx/combat/punch-swing':6,'sfx/voices/grunt':7})
+  const s=poseSample(), sound=createAudio()
+  sound.unlock()
+  const ctx=FakeAudio.instance
+  const press={...event('action',1),kind:'short' as const,actionId:1}
+  const miss={...event('miss',2),kind:'short' as const,actionId:1}
+  sound.update(s,[press,miss])
+  await vi.waitFor(()=>expect(sound.info().sampleLoads).toBe(1))
+  sound.update(s,[press,miss])
+  expect(sound.info()).toMatchObject({short:1,sampleShortPlays:0})
+  sound.update(s,[{...press,step:3,actionId:2}])
+  expect(marker(ctx.sources.at(-1)!)).toBe(6)
+  fetch.mockImplementationOnce(async()=>new Response(null,{status:404}))
+  sound.update(s,[{...event('hit',4),target:1}])
+  await vi.waitFor(()=>expect(sound.info()).toMatchObject({sampleFailures:1,sampleLoads:2}))
+  sound.update(s,[{...event('hit',5),target:1}])
+  expect(marker(ctx.sources.at(-1)!)).toBe(7)
+  sound.update(s,[{...event('hit',6),target:1}])
+  expect(marker(ctx.sources.at(-1)!)).toBeUndefined()
+  expect(sound.info().sampleShortPlays).toBe(2)
+  sound.setMuted(true)
+  sound.update(s,[{...press,step:7}])
+  const before=fetch.mock.calls.length
+  sound.setMuted(false)
+  sound.update(s,[{...press,step:7}])
+  expect(fetch.mock.calls).toHaveLength(before)
+  expect(sound.info().short).toBe(0)
+  sound.dispose()
+})
+
+it('静音取消尚未完成的请求，重新开启允许按需读取，废弃请求不会写入缓冲',async()=>{
+  const fetch=localSamples({'engines/eagle/idle':8})
+  let pending:AbortSignal|undefined
+  let resolve:((response:Response)=>void)|undefined
+  const blocked=vi.fn((_url:string,init:RequestInit)=>{
+    pending=init.signal??undefined
+    return new Promise<Response>(done=>{resolve=done})
+  })
+  vi.stubGlobal('fetch',blocked)
+  const s=poseSample(), sound=createAudio()
+  s.riders[0].bike='eagle'
+  sound.setMuted(true)
+  sound.unlock()
+  sound.update(s,[])
+  expect(blocked).not.toHaveBeenCalled()
+  sound.setMuted(false)
+  sound.update(s,[])
+  expect(blocked).toHaveBeenCalledTimes(1)
+  sound.pause()
+  expect(pending?.aborted).toBe(true)
+  resolve?.(new Response(Uint8Array.of(9)))
+  vi.stubGlobal('fetch',fetch)
+  sound.unlock()
+  sound.update(s,[])
+  await vi.waitFor(()=>expect(sound.info().sampleLoads).toBe(1))
+  expect(sound.info().sampleFailures).toBe(0)
+  sound.update(s,[])
+  expect(marker(FakeAudio.instance.sources.at(-1)!)).toBe(8)
+  sound.dispose()
+})
+
+it('实录警笛按相对速度变调，最多两路，第三辆可以接替且秒切静音',async()=>{
+  localSamples({'sfx/police/siren':9})
+  const s=poseSample(), p=s.riders[0], sound=createAudio(straight)
+  const units=[[-36,-2,55],[-48,2,30],[-150,2,60]]
+  s.pursuit.stars=3
+  s.police=units.map(([distance,offset,speed],i)=>({...p,id:100+i,style:'police',duty:'pursuit',
+    s:p.s+distance,d:p.d+offset,speed}))
+  sound.unlock()
+  const ctx=FakeAudio.instance
+  sound.update(s,[])
+  await vi.waitFor(()=>expect(sound.info().sampleLoads).toBe(1))
+  ctx.currentTime=.06
+  sound.update(s,[])
+  ctx.currentTime=.14
+  sound.update(s,[])
+  expect(sound.info()).toMatchObject({sirens:2,sampleSirens:2})
+  const [first,second]=ctx.sources.filter(x=>marker(x)===9)
+  expect(first.playbackRate.value).toBeGreaterThan(1)
+  expect(second.playbackRate.value).toBeLessThan(1)
+  s.police[2].s=p.s-2
+  sound.update(s,[])
+  expect(ctx.pans[0].pan.value).toBeGreaterThan(0)
+  expect(ctx.sources.filter(x=>x.running&&marker(x)===9)).toHaveLength(2)
+  sound.setMuted(true)
+  expect(sound.info()).toMatchObject({sirens:0,sampleSirens:0})
+  expect([first,second].every(x=>!x.running&&x.disconnected)).toBe(true)
+  sound.dispose()
+})
+
+it('车库连续切车时立即释放前一车型，怠速到收油后自行停止',async()=>{
+  vi.useFakeTimers({toFake:['setInterval','clearInterval','performance']})
+  localSamples({'engines/eagle/idle':10,'engines/storm/idle':11,'engines/storm/mid-on':12})
+  const sound=createAudio()
+  sound.garage('eagle')
+  const ctx=FakeAudio.instance
+  const eagle=ctx.sources[0]
+  sound.garage('storm')
+  expect(eagle.running).toBe(false)
+  expect(eagle.disconnected).toBe(true)
+  await vi.waitFor(()=>expect(sound.info().sampleLoads).toBe(2))
+  vi.advanceTimersByTime(100)
+  expect(ctx.sources.filter(x=>x.running).map(marker)).toContain(11)
+  vi.advanceTimersByTime(1000)
+  expect(ctx.sources[1].playbackRate.value).toBeGreaterThan(2)
+  vi.advanceTimersByTime(2100)
+  expect(ctx.sources.every(x=>!x.running&&x.disconnected)).toBe(true)
+  expect(sound.info().sampleEngineLayers).toBe(0)
+  sound.dispose()
 })

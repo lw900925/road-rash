@@ -1,60 +1,96 @@
-import { PLAYER, type Snapshot } from '../core/types'
+import { PLAYER, type Road, type Snapshot } from '../core/types'
+import type { createSamples } from './samples'
 import { sirenLoop } from './synthesis'
 
 const RANGE=160
 const VOICES=2
+const SAMPLE='sfx/police/siren'
 
-/** 两个循环声源跟随最近的两辆警摩。距离排序变化时平滑移动声像，避免每帧重建节点。 */
-export function createSirens(ctx:AudioContext, master:GainNode) {
-  const buffer=sirenLoop(ctx)
-  function start(index:number) {
-    const source=ctx.createBufferSource(), gain=ctx.createGain()
-    const pan=ctx.createStereoPanner?.()
-    source.buffer=buffer
-    source.loop=true
-    source.playbackRate.value=index===0?1:.972
-    gain.gain.value=0
-    source.connect(gain)
-    if(pan) gain.connect(pan).connect(master)
-    else gain.connect(master)
-    source.start()
-    return {source,gain,pan}
-  }
-
+/** 两路循环，按接近速度、相对方位和道路遮挡调节。第三辆只有明显更近时才接替。 */
+export function createSirens(ctx:AudioContext,master:GainNode,samples:ReturnType<typeof createSamples>,road?:Road) {
+  let fallback:AudioBuffer|undefined
   const voices:ReturnType<typeof start>[]=[]
   let peak=0
+
+  function play(buffer:AudioBuffer,gain:GainNode,index:number) {
+    const source=ctx.createBufferSource()
+    source.buffer=buffer
+    source.loop=true
+    source.connect(gain)
+    source.start(0,index===0?0:buffer.duration*.37 || 0)
+    return source
+  }
+
+  function start(index:number,sample:AudioBuffer|undefined,id:number) {
+    const gain=ctx.createGain(), pan=ctx.createStereoPanner?.()
+    gain.gain.value=0
+    if(pan) gain.connect(pan).connect(master)
+    else gain.connect(master)
+    const source=play(sample??(fallback??=sirenLoop(ctx)),gain,index)
+    return {source,gain,pan,id,recorded:!!sample,switchAt:0,handoffUntil:0}
+  }
+
+  function stop(source:AudioBufferSourceNode){
+    source.stop()
+    source.disconnect()
+  }
   function trim(count=0) {
     while(voices.length>count) {
       const {source,gain,pan}=voices.pop()!
-      source.stop()
-      source.disconnect()
+      stop(source)
       gain.disconnect()
       pan?.disconnect()
     }
   }
-  function update(s:Snapshot) {
-    if(s.phase!=='racing'||!s.police.length) {
+  function update(s:Snapshot,tunnel:boolean,elapsed?:number) {
+    const arrested=elapsed!==undefined && s.result?.reason==='arrested' && elapsed<2.4
+    if((s.phase!=='racing'&&!arrested)||!s.police.length) {
       trim()
       return
     }
     const p=s.riders[PLAYER]
     const audible=s.police
       .filter(v=>v.duty==='pursuit'&&!v.recovery&&!v.retired)
-      .map(v=>({offset:v.d-p.d,distance:Math.hypot(v.s-p.s,v.d-p.d,v.h-p.h)}))
+      .map(v=>({v,offset:v.d-p.d,along:v.s-p.s,distance:Math.hypot(v.s-p.s,v.d-p.d,v.h-p.h)}))
       .filter(v=>v.distance<RANGE)
       .sort((a,b)=>a.distance-b.distance)
     const count=Math.min(VOICES,audible.length)
     trim(count)
+    if(count===0) return
+    const sample=samples.get(SAMPLE,2)
+    const now=ctx.currentTime
     for(let i=0;i<count;i++) {
-      const {offset,distance}=audible[i]
-      const voice=voices[i]??(voices[i]=start(i))
-      // 远处声像逐渐居中。第二辆音量较低，保留驾驶反馈的空间。
-      const level=(i===0 ? .13 : .07)*(1-distance/RANGE)/(1+distance/26)
+      const held=audible.findIndex(candidate=>candidate.v.id===voices[i]?.id)
+      const index=held>=0 && audible[held].distance<=audible[0].distance*1.18+5 ? held : 0
+      const {v,offset,along,distance}=audible.splice(index,1)[0]
+      const voice=voices[i]??(voices[i]=start(i,sample,v.id))
+      if(v.id!==voice.id) voice.handoffUntil=now+.26
+      voice.id=v.id
+      if(sample&&!voice.recorded) {
+        if(!voice.switchAt) voice.switchAt=now+.075
+        if(now<voice.switchAt) {
+          voice.gain.gain.setTargetAtTime(0,now,.018)
+          continue
+        }
+        stop(voice.source)
+        voice.source=play(sample,voice.gain,i)
+        voice.recorded=true
+      }
+      // 辅声相对主声衰减约 10 dB，交接时让声像、音高与音量渐变。
+      const attenuation=(1-distance/RANGE)/(1+distance/26)
+      const blocked=road && !!road.sample(v.s).tunnel!==tunnel ? .40 : tunnel ? .76 : 1
+      const level=(i===0?.14:.044)*attenuation*blocked*(arrested?.55*(1-elapsed!/2.4):1)
       const side=Math.max(-.88,Math.min(.88,offset/(2.25+distance*.058)))
-      voice.gain.gain.setTargetAtTime(level,ctx.currentTime,.04)
-      voice.pan?.pan.setTargetAtTime(side,ctx.currentTime,.05)
+      const radial=arrested ? 0 : (v.speed-p.speed)*along/Math.max(1,distance)
+      const doppler=Math.max(.85,Math.min(1.16,343/(343+radial)))
+      const time=now<voice.handoffUntil?.085:.05
+      voice.source.playbackRate.setTargetAtTime(doppler*(i===0?1:.972),now,time)
+      voice.gain.gain.setTargetAtTime(level,now,time)
+      voice.pan?.pan.setTargetAtTime(side,now,time)
     }
     peak=Math.max(peak,count)
   }
-  return {update,silence:()=>trim(),info:()=>({sirens:voices.length,peakSirens:peak})}
+  return {update,silence:()=>trim(),info:()=>({
+    sirens:voices.length,peakSirens:peak,sampleSirens:voices.filter(v=>v.recorded).length
+  })}
 }
