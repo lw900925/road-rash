@@ -13,9 +13,10 @@ const commonClips=[
 ]
 type Cue = Parameters<typeof synthesize>[1]
 type Samples = ReturnType<typeof createSamples>
+type Motion = {speed:number;rpm:number}
 const emptyInfo={short:0,peakShort:0,sirens:0,peakSirens:0,sampleShortPlays:0,sampleEngineLayers:0,sampleSirens:0}
 
-function engineSound(ctx:AudioContext, initial:Snapshot, volume:number, samples:Samples, road?:Road) {
+function engineSound(ctx:AudioContext, initial:Snapshot, volume:number, samples:Samples, motion:Motion, road?:Road) {
   const track=initial.config.track
   const master = ctx.createGain()
   master.gain.value = 0
@@ -45,7 +46,7 @@ function engineSound(ctx:AudioContext, initial:Snapshot, volume:number, samples:
   const sirens=createSirens(ctx,master,samples,road)
   const nearby=createNearby(ctx,master)
   const voices=new Map<number,{source:AudioBufferSourceNode;until:number;fall:boolean}>()
-  let sampleShortPlays=0, warmed=false, terminalSlide=false
+  let sampleShortPlays=0, warmed=false
   let warmAt=.35, warmIndex=0
   let peakShort=0
   const clips=new Map<Cue,AudioBuffer>()
@@ -56,7 +57,6 @@ function engineSound(ctx:AudioContext, initial:Snapshot, volume:number, samples:
   let boosted=false
   let shiftUntil=0
   let reset=true
-  let lastSpeed=0, lastRpm=1200
 
   function release(source:AudioBufferSourceNode) {
     source.onended=null
@@ -145,7 +145,10 @@ function engineSound(ctx:AudioContext, initial:Snapshot, volume:number, samples:
     switch(e.type) {
       case 'abandon':case 'rise':case 'run':case 'heat':case 'chase':return
       case 'finish':case 'broken':case 'arrested':
-        if(e.source===PLAYER) play(e.type,0,undefined,1,3)
+        if(e.source===PLAYER) {
+          play(e.type,0,undefined,1,3)
+          if(e.type==='broken'&&s.result?.reason==='broken') play('skid',0,'sfx/crashes/slide',.65,2)
+        }
         return
       case 'knockdown':
         if(e.source===PLAYER) {
@@ -208,16 +211,17 @@ function engineSound(ctx:AudioContext, initial:Snapshot, volume:number, samples:
     const p=s.riders[PLAYER], now=ctx.currentTime
     const active=s.phase==='countdown'||s.phase==='racing'
     const finish=s.result?.reason
-    const coast=finish==='finish'?6:finish==='broken'?1.85:0
-    const travelTime=Math.min(elapsed??0,coast)
+    // 与结算镜头使用相同的滑停时长和损坏慢放时钟。
+    const coast=finish==='finish'?11:finish==='broken'?2.55:finish==='arrested'?.85:0
+    const t=elapsed??0
+    const time=finish==='broken' ? t-.42*(1-Math.exp(-t/.7)) : t
+    const travelTime=Math.min(time,coast)
     const rolling=elapsed!==undefined&&coast ? 1-travelTime/coast : 0
-    const travel=coast ? lastSpeed*travelTime*(1-travelTime/(2*coast)) : 0
-    const passing=elapsed!==undefined && coast>0 && elapsed<6
-    if(active&&!p.recovery) {
-      lastSpeed=Math.abs(p.speed)
-      lastRpm=p.rpm
-    }
-    const metersPerSecond=active&&!p.recovery ? lastSpeed : lastSpeed*rolling
+    const startSpeed=Math.abs(p.speed)||motion.speed
+    const coastSpeed=finish==='broken' ? Math.min(39,Math.max(2,startSpeed||5)) : startSpeed
+    const travel=coast ? coastSpeed*travelTime*(1-travelTime/(2*coast)) : 0
+    const passing=elapsed!==undefined&&coast>0&&time<Math.max(6,coast)
+    const metersPerSecond=active&&!p.recovery ? Math.abs(p.speed) : coastSpeed*rolling
     const speed=Math.min(1,metersPerSecond/72)
     const load=!active || p.brake || p.recovery ? 0 : Math.max(p.throttle,p.boosting?.95:0)
     if (!reset && active && !p.recovery && lastGear && lastGear!==p.gear) {
@@ -241,16 +245,12 @@ function engineSound(ctx:AudioContext, initial:Snapshot, volume:number, samples:
       samples.get('sfx/'+commonClips[warmIndex++],0)
       warmAt=s.time+.27
     }
-    if(elapsed!==undefined && finish==='broken' && !terminalSlide) {
-      terminalSlide=true
-      if(elapsed<.35) play('skid',0,'sfx/crashes/slide',.65,2)
-    }
     sirens.update(s,tunnel,elapsed)
-    nearby.update(s,metersPerSecond,(active&&!p.recovery)||passing,elapsed,travel)
+    nearby.update(s,metersPerSecond,(active&&!p.recovery)||passing,time,travel)
     lastGear=p.gear
     boosted=p.boosting
-    const shifting=now<shiftUntil
-    const rpm=p.recovery ? 1100 : Math.max(1000,Math.min(12800,active?p.rpm+(p.boosting?340:0):1200+rolling*Math.max(0,lastRpm-1200)))
+    const shifting=active&&now<shiftUntil
+    const rpm=p.recovery ? 1100 : Math.max(1000,Math.min(12800,active?p.rpm+(p.boosting?340:0):1200+rolling*Math.max(0,motion.rpm-1200)))
     const set=(param:AudioParam,value:number,tc=.042)=>{
       if(reset) {
         param.cancelScheduledValues(now)
@@ -258,12 +258,12 @@ function engineSound(ctx:AudioContext, initial:Snapshot, volume:number, samples:
       } else param.setTargetAtTime(value,now,tc)
     }
     const amount=active ? p.recovery ? .036 : (.19+.11*load+.085*speed)*(shifting ? .6 : 1)
-      : finish==='finish' ? (.075+.18*speed)*rolling : 0
+      : ((finish==='broken'?.048:.075)+.18*speed)*rolling
     motor.update(rpm,shifting?load*.18:load,shifting,amount,reset)
     // 近车的风切由两车实际间距和相对速度控制，同速并行不重复触发。
     let pass=0
     if((active&&!p.recovery)||passing) for(const car of s.traffic) {
-      const along=(car.s+car.speed*(elapsed??0)-p.s-travel)/4, across=(car.d-p.d)/3
+      const along=(car.s+car.speed*time-p.s-travel)/4, across=(car.d-p.d)/3
       if(Math.abs(along)>4 || Math.abs(across)>2) continue
       const relative=Math.min(1,Math.abs(metersPerSecond-car.speed)/65)
       pass=Math.max(pass,relative/(1+along*along+across*across))
@@ -275,7 +275,8 @@ function engineSound(ctx:AudioContext, initial:Snapshot, volume:number, samples:
     const turning=Math.min(1,Math.abs(p.lean)*1.5+Math.abs(p.skid)*.12)
     const spray=wet ? .11+.045*turning : ice ? .024+.14*turning : 0
     set(tire.filter.frequency,(ice?2280:wet?1430:550)+speed*1180,.08)
-    set(tire.gain.gain,p.h>.03 ? 0 : speed*(.026+spray+.38*p.brake+Math.min(.22,Math.abs(p.skid)*.08)))
+    const brake=finish==='broken'?.65:finish==='arrested'?.28:p.brake
+    set(tire.gain.gain,p.h>.03&&active ? 0 : speed*(.026+spray+.38*brake+Math.min(.22,Math.abs(p.skid)*.08)))
     if(echo) set(echo.gain.gain,(active||rolling>0)&&tunnel ? .43 : 0,.09)
     if(weather) {
       const intensity=lane?.weather??0
@@ -331,13 +332,14 @@ function engineSound(ctx:AudioContext, initial:Snapshot, volume:number, samples:
   return {event,update,silence,dispose,info,setVolume}
 }
 
-function garageSound(ctx:AudioContext,bike:BikeId,samples:Samples,volume:number) {
+function garageSound(ctx:AudioContext,bike:BikeId,samples:Samples,volume:number,onPlaying?:(active:boolean)=>void) {
   const master=ctx.createGain()
   master.gain.value=.67*volume
   master.connect(ctx.destination)
   const motor=createEngine(ctx,bike,master,samples)
   const start=performance.now()
   let timer:ReturnType<typeof setInterval>|undefined
+  let playing=false
 
   function stop(){
     if(timer===undefined)return
@@ -346,6 +348,7 @@ function garageSound(ctx:AudioContext,bike:BikeId,samples:Samples,volume:number)
     motor.dispose()
     master.disconnect()
     samples.pause()
+    if(playing) onPlaying?.(false)
   }
   function tick(){
     const t=(performance.now()-start)/1000
@@ -356,10 +359,15 @@ function garageSound(ctx:AudioContext,bike:BikeId,samples:Samples,volume:number)
     const rev=Math.min(rise,release)
     const load=t<1.37 ? .12+.79*rise : .046
     motor.update(1200+7200*rev,load,false,(.25+.16*rev)*Math.min(1,(2.9-t)*3.2))
+    if(!playing) {
+      playing=true
+      onPlaying?.(true)
+    }
   }
   for(const band of ['idle','low-on','mid-on','high-on','mid-off','low-off']) motor.prepare(band)
   timer=setInterval(tick,32)
-  tick()
+  try { tick() }
+  catch (error) { stop(); throw error }
   return {
     stop,count:()=>timer===undefined?0:motor.count(),
     setVolume(level:number) { master.gain.setTargetAtTime(.67*level,ctx.currentTime,.012) }
@@ -373,7 +381,8 @@ export function createAudio(road?:Road) {
   let graph:ReturnType<typeof engineSound>|undefined
   let trial:ReturnType<typeof garageSound>|undefined
   let muted=false, paused=true, disposed=false
-  let lastStars=0,volume=1
+  let lastStars=0,volume=1,terminalRace:number|undefined
+  const motion:Motion={speed:0,rpm:1200}
 
   function stopTrial() {
     trial?.stop()
@@ -421,10 +430,15 @@ export function createAudio(road?:Road) {
     }),
     update(state:Snapshot,events:readonly RaceEvent[]) {
       if(disposed) return
+      const p=state.riders[PLAYER]
+      if(state.phase==='racing'&&!p.recovery) {
+        motion.speed=Math.abs(p.speed)
+        motion.rpm=p.rpm
+      }
       // 首个快照确定本局车型与赛道，音频上下文仍在玩家手势内解锁。
       if(ctx && samples && !graph && !paused && !muted){
         stopTrial()
-        try { graph=engineSound(ctx,state,volume,samples,road) }
+        try { graph=engineSound(ctx,state,volume,samples,motion,road) }
         catch { close() }
       }
       const sound=audible()
@@ -434,17 +448,21 @@ export function createAudio(road?:Road) {
         if(e.type==='stars') lastStars=e.value??lastStars
       })
       lastStars=state.pursuit.stars
-      sound?.update(state)
+      if(!state.result) sound?.update(state)
+      else if(terminalRace!==state.raceId) {
+        terminalRace=state.raceId
+        sound?.update(state,0)
+      }
     },
     finish(state:Snapshot,elapsed:number){
       audible()?.update(state,elapsed)
     },
-    garage(bike:BikeId){
+    garage(bike:BikeId,onPlaying?:(active:boolean)=>void){
       if(disposed||muted)return
       stopTrial()
       unlock()
       if(ctx && samples && !graph) {
-        try { trial=garageSound(ctx,bike,samples,volume) }
+        try { trial=garageSound(ctx,bike,samples,volume,onPlaying) }
         catch { close() }
       }
     },

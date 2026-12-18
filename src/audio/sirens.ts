@@ -27,7 +27,7 @@ export function createSirens(ctx:AudioContext,master:GainNode,samples:ReturnType
     if(pan) gain.connect(pan).connect(master)
     else gain.connect(master)
     const source=play(sample??(fallback??=sirenLoop(ctx)),gain,index)
-    return {source,gain,pan,id,recorded:!!sample,switchAt:0,handoffUntil:0}
+    return {source,gain,pan,id,recorded:!!sample,switchAt:0,handoffUntil:0,level:0}
   }
 
   function stop(source:AudioBufferSourceNode){
@@ -43,8 +43,15 @@ export function createSirens(ctx:AudioContext,master:GainNode,samples:ReturnType
     }
   }
   function update(s:Snapshot,tunnel:boolean,elapsed?:number) {
-    const arrested=elapsed!==undefined && s.result?.reason==='arrested' && elapsed<2.4
-    if((s.phase!=='racing'&&!arrested)||!s.police.length) {
+    if(elapsed!==undefined) {
+      const tail=s.result?.reason==='arrested'?2.4:1.15
+      if(elapsed>=tail) trim()
+      else for(const voice of voices) {
+        voice.gain.gain.setTargetAtTime(voice.level*(1-elapsed/tail),ctx.currentTime,.07)
+      }
+      return
+    }
+    if(s.phase!=='racing'||!s.police.length) {
       trim()
       return
     }
@@ -79,12 +86,13 @@ export function createSirens(ctx:AudioContext,master:GainNode,samples:ReturnType
       // 辅声相对主声衰减约 10 dB，交接时让声像、音高与音量渐变。
       const attenuation=(1-distance/RANGE)/(1+distance/26)
       const blocked=road && !!road.sample(v.s).tunnel!==tunnel ? .40 : tunnel ? .76 : 1
-      const level=(i===0?.14:.044)*attenuation*blocked*(arrested?.55*(1-elapsed!/2.4):1)
+      const level=(i===0?.14:.044)*attenuation*blocked
       const side=Math.max(-.88,Math.min(.88,offset/(2.25+distance*.058)))
-      const radial=arrested ? 0 : (v.speed-p.speed)*along/Math.max(1,distance)
+      const radial=(v.speed-p.speed)*along/Math.max(1,distance)
       const doppler=Math.max(.85,Math.min(1.16,343/(343+radial)))
       const time=now<voice.handoffUntil?.085:.05
       voice.source.playbackRate.setTargetAtTime(doppler*(i===0?1:.972),now,time)
+      voice.level=level
       voice.gain.gain.setTargetAtTime(level,now,time)
       voice.pan?.pan.setTargetAtTime(side,now,time)
     }

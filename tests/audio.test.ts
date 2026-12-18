@@ -75,6 +75,9 @@ it('系统音频缺失或被拒绝时允许无声运行',()=>{
     const sound=createAudio()
     sound.unlock()
     sound.update(poseSample(),[event('start',1)])
+    const playing=vi.fn()
+    sound.garage('eagle',playing)
+    expect(playing).not.toHaveBeenCalled()
     sound.pause()
     sound.dispose()
   }
@@ -489,7 +492,7 @@ it('山鹰从怠速录音过渡到给油和收油，重复渲染复用声源，�
   sound.update(s,[event('finish',8)])
   sound.finish(s,1)
   expect(ctx.gains[2].gain.value).toBeGreaterThan(0)
-  sound.finish(s,6.2)
+  sound.finish(s,11.2)
   expect(ctx.gains[2].gain.value).toBe(0)
   expect(sound.info().short).toBe(1)
   expect(fetch.mock.calls.every(([url])=>url.includes('/eagle/'))).toBe(true)
@@ -596,10 +599,12 @@ it('车库连续切车时立即释放前一车型，怠速到收油后自行停�
   vi.useFakeTimers({toFake:['setInterval','clearInterval','performance']})
   localSamples({'engines/eagle/idle':10,'engines/storm/idle':11,'engines/storm/mid-on':12})
   const sound=createAudio()
-  sound.garage('eagle')
+  const mode=vi.fn()
+  sound.garage('eagle',mode)
   const ctx=FakeAudio.instance
   const eagle=ctx.sources[0]
-  sound.garage('storm')
+  sound.garage('storm',mode)
+  expect(mode.mock.calls).toEqual([[true],[false],[true]])
   expect(eagle.running).toBe(false)
   expect(eagle.disconnected).toBe(true)
   await vi.waitFor(()=>expect(sound.info().sampleLoads).toBe(2))
@@ -610,5 +615,83 @@ it('车库连续切车时立即释放前一车型，怠速到收油后自行停�
   vi.advanceTimersByTime(2100)
   expect(ctx.sources.every(x=>!x.running&&x.disconnected)).toBe(true)
   expect(sound.info().sampleEngineLayers).toBe(0)
+  expect(mode.mock.calls).toEqual([[true],[false],[true],[false]])
+  sound.garage('eagle',mode)
+  sound.setMuted(true)
+  sound.dispose()
+  expect(mode.mock.calls.slice(4)).toEqual([[true],[false]])
+})
+
+
+it('浏览器拒绝运行音频上下文时不报告试车已经开始',()=>{
+  class BlockedAudio extends FakeAudio {
+    async resume(){throw new Error('blocked')}
+  }
+  vi.stubGlobal('AudioContext',BlockedAudio)
+  vi.useFakeTimers({toFake:['setInterval','clearInterval','performance']})
+  const sound=createAudio(), mode=vi.fn()
+  sound.garage('eagle',mode)
+  vi.advanceTimersByTime(3300)
+  expect(mode).not.toHaveBeenCalled()
+  expect(FakeAudio.instance.sources.every(x=>x.disconnected)).toBe(true)
+  sound.dispose()
+})
+
+it.each([
+  ['finish',5,11],
+  ['broken',1.5,2.98],
+  ['arrested',.4,.85]
+] as const)('终局 %s 首帧延续警笛与引擎，随后按镜头时钟滑停', (reason,midpoint,stopTime)=>{
+  vi.stubGlobal('AudioContext',FakeAudio)
+  const s=poseSample(), p=s.riders[0]
+  const sample=vi.fn(straight.sample)
+  const sound=createAudio({...straight,sample})
+  p.h=0
+  p.rpm=6300
+  s.police=[{...p,id:100,style:'police',duty:'pursuit',s:p.s-8,d:p.d+1}]
+  sound.unlock()
+  sound.update(s,[])
+  const ctx=FakeAudio.instance
+  const [,motor,wind,tire,siren]=ctx.gains
+  const police=ctx.sources[3]
+  const sirenLevel=siren.gain.value
+  s.phase='finished'
+  s.result={...result,reason}
+  if(reason!=='finish')p.speed=0
+  const outcome=event(reason,1)
+  sound.update(s,[outcome])
+  expect(police.running).toBe(true)
+  expect(siren.gain.value).toBeCloseTo(sirenLevel)
+  expect(wind.gain.value).toBeGreaterThan(0)
+  expect(motor.gain.value).toBeGreaterThan(0)
+  expect(tire.gain.value).toBeGreaterThan(0)
+  const short=sound.info().short
+  expect(short).toBe(reason==='broken'?2:1)
+  const initialWind=wind.gain.value
+  sound.finish(s,.25)
+  expect(police.running).toBe(true)
+  expect(siren.gain.value).toBeLessThan(sirenLevel)
+  sound.finish(s,midpoint)
+  expect(wind.gain.value).toBeGreaterThan(0)
+  expect(wind.gain.value).toBeLessThan(initialWind)
+  const currentWind=wind.gain.value
+  sound.update(s,[outcome])
+  expect(wind.gain.value).toBe(currentWind)
+  expect(sound.info().short).toBe(short)
+  if(reason==='broken'){
+    // 镜头时钟在 2.55 秒正式时间点仍因慢放而在滑行。
+    sound.finish(s,2.55)
+    expect(motor.gain.value).toBeGreaterThan(0)
+  }
+  sound.finish(s,stopTime)
+  expect(wind.gain.value).toBe(0)
+  expect(motor.gain.value).toBe(0)
+  expect(tire.gain.value).toBe(0)
+  const duration=reason==='broken'?2.55:stopTime
+  const speed=reason==='broken'?39:40
+  expect(sample).toHaveBeenLastCalledWith(p.s+speed*duration/2)
+  sound.finish(s,12)
+  expect(police.running).toBe(false)
+  expect(sound.info().sirens).toBe(0)
   sound.dispose()
 })
