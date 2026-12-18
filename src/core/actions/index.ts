@@ -36,6 +36,14 @@ const impacts=[
   {slow:.15,push:.24,loss:1.1},
   {slow:1,push:1,loss:1.35}
 ]
+const KICK_SKID_LIMIT=6
+const KICK_RECOIL=.36
+
+// 只限制本次叠加的速度，保留车辆原有的横滑或碰撞反作用。
+function addKickSkid(r:RiderState,sign:number,impulse:number) {
+  r.skid+=sign*Math.min(impulse,Math.max(0,KICK_SKID_LIMIT-r.skid*sign))
+}
+
 const damageScale={casual:.10,standard:.23,challenge:.34}
 const memory={champion:0,technical:.15,ordinary:.3,brawler:.65,reckless:.85,grudge:1}
 
@@ -221,7 +229,12 @@ function hit(s:RaceState,r:RiderState,action:RiderAction,c:Candidate,other:Pose,
   const scale=r.id===PLAYER ? 1 : target.id===PLAYER ? damageScale[s.config.difficulty] : .3
   target.stamina=Math.max(0,target.stamina-Math.round(loss*impact.loss*scale))
   target.speed*=1-impact.slow*(kick ? .09 : item==='bat' ? .11 : .04)
-  target.skid=(side==='right' ? 1 : -1)*push*impact.push
+  const sign=side==='right' ? 1 : -1
+  const impulse=push*impact.push
+  if(kick) {
+    addKickSkid(target,sign,impulse)
+    addKickSkid(r,-sign,impulse*KICK_RECOIL)
+  } else target.skid=sign*impulse
   target.hitCooldown=.32
   target.lastHit={source:r.id,actionId:id,time:now}
   emit('hit',r.id,{actionId:id,side,kind,item,target:target.id,at,point,combo:r.comboCount})

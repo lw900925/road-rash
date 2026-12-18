@@ -4,16 +4,18 @@ import type { BikeGeometry, CircuitConfig, EndlessConfig, RaceConfig, RiderState
 import { bikes, courses, courseLength, DEFAULT_SELECTION, isOriginal, tracks } from './catalog'
 
 export const BIKE:Readonly<BikeGeometry> = bikes.flame
+export const RACE_VERSION='5.0'
+export const ENDLESS_VERSION='5.0'
+
 export function configFor(seed:number, difficulty:Difficulty='standard', chase=true,
     choice:Readonly<Selection>=DEFAULT_SELECTION):Readonly<CircuitConfig> {
   const {track,course,bike}=choice
   if(!Object.hasOwn(tracks,track)||!Object.hasOwn(courses,course)||!Object.hasOwn(bikes,bike))
     throw new Error('未知的赛道、赛程或机车')
-  return Object.freeze({seed,version:'3.0',mode:'race',track,course,bike,length:courseLength(track,course),
+  return Object.freeze({seed,version:RACE_VERSION,mode:'race',track,course,bike,length:courseLength(track,course),
     difficulty,chase,transferChance:.5,rivals:roster.length})
 }
 
-export const ENDLESS_VERSION='4.0'
 export function endlessConfig(seed:number, difficulty:Difficulty='standard',
     choice:Pick<Selection,'track'|'bike'>=DEFAULT_SELECTION):Readonly<EndlessConfig> {
   const {track,bike}=choice

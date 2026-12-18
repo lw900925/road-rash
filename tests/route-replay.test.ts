@@ -37,12 +37,14 @@ for(const choice of runs)it.runIf(process.env.ROUTE_REPLAY)(choice.track+' ä¸‰æ¡
     const result=sim.current.result
     expect(result?.reason).toBe('finish')
     expect(result?.distance).toBe(road.length)
+    const kicks=events.filter(e=>e.type==='hit'&&e.kind==='long').length
+    expect(kicks).toBeGreaterThan(0)
     const player=events.filter(e=>e.source===0)
     const wrenches=player.filter(e=>e.type==='repairPickup').length
     expect(wrenches).toBe(choice.course==='long'?2:0)
     expect(player.filter(e=>e.type==='sprint')).toHaveLength(1)
     expect(player.filter(e=>e.type==='finish')).toHaveLength(1)
-    console.log('replay-data '+JSON.stringify({...choice,fps,steps:sim.current.step,events:events.length,wrenches,
+    console.log('replay-data '+JSON.stringify({...choice,fps,steps:sim.current.step,events:events.length,kicks,wrenches,
       time:result?.time,rank:result?.rank}))
     sim.dispose()
     return {events,result:{...result,raceId:0}}
