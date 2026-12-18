@@ -15,11 +15,12 @@ function read(page:Page){
       ahead:RoadSample;future:RoadSample[];caps:number;dropped:number
       render:{blocks:number;geometries:number;textures:number}
       audio:{short:number;sirens:number;peakShort:number;peakSirens:number}
+      music:{state:string;current:string|null;time:number}
     }
-    const {state:s,paused,render,audio,ahead,future,events,caps,dropped}=probe
+    const {state:s,paused,render,audio,music,ahead,future,events,caps,dropped}=probe
     const {time,step,config,phase,result,score,endless}=s
     const p=s.riders[0]
-    return {time,step,config,phase,result,score,endless,paused,render,audio,caps,dropped,p,ahead,future,
+    return {time,step,config,phase,result,score,endless,paused,render,audio,music,caps,dropped,p,ahead,future,
       obstacle:s.traffic.filter(c=>c.s>p.s&&c.s-p.s<(c.speed<0?250:145))
         .sort((a,b)=>(a.s-p.s)/Math.max(1,p.speed-a.speed)-(b.s-p.s)/Math.max(1,p.speed-b.speed))[0],
       traffic:s.traffic.length,police:s.police.length,supplies:s.supplies.length,nitro:s.nitroSupplies.length,
@@ -131,7 +132,7 @@ test('无尽乱斗按正常时钟驾驶，按分钟记录资源、得分与暂�
       await record('采样',{time,step:s.step,meters:p.s,distance,zone:ahead.zone,score,combo:endless.combo,bestCombo:endless.bestCombo,
         durability:p.durability,crashes:p.crashes,knockdowns:p.knockdowns,nearMisses:p.nearMisses,
         traffic:s.traffic,police:s.police,stars:s.stars,supplies:s.supplies,nitro:s.nitro,repairs:s.repairs.length,
-        rafMs:stats(frames),keyToFrameMs:stats(inputs),heap,caps:s.caps,droppedMs:s.dropped,render:s.render,audio:s.audio})
+        rafMs:stats(frames),keyToFrameMs:stats(inputs),heap,caps:s.caps,droppedMs:s.dropped,render:s.render,audio:s.audio,music:s.music})
       expect(s.render.blocks).toBeLessThanOrEqual(6)
       expect(s.audio.peakShort).toBeLessThanOrEqual(10)
       expect(s.audio.peakSirens).toBeLessThanOrEqual(2)

@@ -48,6 +48,13 @@ for(const [track,course,bike,markers] of [
       first=false
     }
     if(result){
+      const locked=await page.evaluate(()=>({state:window.__moto.state,archive:localStorage.getItem('moto.profile')}))
+      await expect(page.getByRole('button',{name:'再来一局'})).toBeEnabled()
+      for(const shot of ['roadside','front','wide']){
+        await page.waitForFunction(name=>(window.__moto.render as {cinematicShot?:string}).cinematicShot===name,shot,{timeout:15000})
+        await photo(shot)
+      }
+      expect(await page.evaluate(()=>({state:window.__moto.state,archive:localStorage.getItem('moto.profile')}))).toEqual(locked)
       await photo('result')
       console.log('实赛',JSON.stringify(reports.at(-1)))
       expect(result.reason).toBe('finish')

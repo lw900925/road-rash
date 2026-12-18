@@ -3,7 +3,7 @@ import { createStage } from './app/scene'
 import { createControls } from './input'
 import { guardDrivingGestures } from './platform/play-surface'
 import { createHud } from './ui/race'
-import { createAudio } from './audio'
+import { createSound } from './app/sound'
 import { Engine } from './core/engine'
 import { Session } from './app/session'
 import { createRoad } from './core/road'
@@ -57,7 +57,8 @@ function boot(){
   const stage=createStage(canvas,road,()=>root.querySelector<HTMLElement>('.sr-spin')?.clientWidth??0)
   let ready=initialRace(0,configFor(1,initial.difficulty,true,initial))
   let session:Session|undefined
-  let audio:ReturnType<typeof createAudio>|undefined
+  const sound=createSound(initial)
+  let inBackground=false, cinemaTime=0, sinceDraw=0
   let metrics=new Metrics()
   let ticker=0, last:number|undefined
   let redraw=true, reported=false, panelOpen=false
@@ -65,7 +66,7 @@ function boot(){
   const reports:unknown[]=[]
   const log:RaceEvent[]=[]
   const resources:unknown[]=[]
-  function preview(choice:Selection,page:'home'|'tracks'|'garage',angle:number){
+  function preview(choice:Selection,page:'home'|'tracks'|'garage',angle:number,launching=false){
     const {mode,difficulty}=menuSettings
     const endless=mode==='endless'
     // 无尽首页也要显示无限标识。离开实赛后用固定预览种子，重新从起点生成。
@@ -79,6 +80,7 @@ function boot(){
       ready=initialRace(0,endless?endlessConfig(1,difficulty,choice):configFor(1,difficulty,true,choice))
     }
     stage.preview(road,choice,page,angle)
+    if(!launching)sound.menu(page==='garage'?choice.bike:undefined)
     const track=tracks[choice.track].name
     const label=page==='garage'?bikes[choice.bike].name+'三维车库':track+'三维赛道'
     if(canvas.getAttribute('aria-label')!==label)canvas.setAttribute('aria-label',label)
@@ -87,11 +89,11 @@ function boot(){
     redraw=true
   }
   const profile=()=>store.read()
-  const hud=createHud(root.querySelector<HTMLElement>('#ui')!,{start,home,preview,profile,change,open})
+  const hud=createHud(root.querySelector<HTMLElement>('#ui')!,{start,home,preview,profile,change,open,testBike:sound.testBike})
   const panels=createPanels(root.querySelector<HTMLElement>('#panels')!,{
     read:profile,change,close:closePanel,temporary:()=>store.temporary
   })
-  function open(page:'settings'|'records'){
+  function open(page:'settings'|'records'|'help'){
     if(panelOpen || (session && !session.paused))return
     panelOpen=true
     controls.setPanel(true)
@@ -106,8 +108,7 @@ function boot(){
     menuSettings=settings
     controls.configure(settings)
     stage.configure(settings)
-    audio?.setVolume(settings.volume)
-    audio?.setMuted(settings.muted)
+    sound.configure(settings)
     redraw=true
   }
   function change(patch:Partial<Preferences>){
@@ -122,7 +123,7 @@ function boot(){
       running(false)
       home()
     },
-    mute(flag){audio?.setMuted(flag)},
+    mute(flag){sound.configure({...menuSettings,muted:flag})},
     settings:()=>open('settings'),change
   })
   configure(initial)
@@ -136,8 +137,7 @@ function boot(){
     controls.clear()
     if(session){session.dispose();stage.reset()}
     session=undefined
-    audio?.dispose()
-    audio=undefined
+    cinemaTime=sinceDraw=0
     last=undefined
     reported=false
     saved=undefined
@@ -152,7 +152,7 @@ function boot(){
     if(mode==='endless'){
       road=createEndlessRoad(choice.track,seed)
       stage.preview(road,choice,'home',0)
-    }else preview(choice,'home',0)
+    }else preview(choice,'home',0,true)
     inPreview=false
     controls.setSteering(steering)
     session=new Session(new Engine(config,raceUpdate(road)))
@@ -165,19 +165,17 @@ function boot(){
     metrics=new Metrics()
     log.length=0
     resources.length=0
-    audio=createAudio(road)
-    audio.setVolume(settings.volume)
-    audio.setMuted(settings.muted)
-    audio.unlock()
+    sound.start(road,config)
     // 在同一个手势里进入倒计时，防止首页在下一帧重新出现。
     const now=performance.now()
     session.frame(now-1000/60,controls.read)
     const events=session.frame(now,controls.read)
-    audio.update(session.current,events)
+    sound.update(session.current,events)
     sync(events)
   }
   function home(){
     release()
+    sound.home()
     hud.refresh({temporary:store.temporary,improvements:[]})
     sync()
   }
@@ -185,7 +183,8 @@ function boot(){
     if(!session||session.current.result||session.paused)return
     session.freeze()
     metrics.clearInput()
-    audio?.pause()
+    sound.pause()
+    sinceDraw=0
     controls.clear()
     last=undefined
     sync()
@@ -194,13 +193,13 @@ function boot(){
     if(panelOpen||!session?.paused||document.hidden||!document.hasFocus()||
        (controls.isMobile()&&controls.isPortrait()))return
     session.resume()
-    audio?.unlock()
+    sound.resume()
     last=undefined
     sync()
   }
   function report(s:Snapshot){
     const {track,course,bike,length}=s.config
-    const data={mode:s.config.mode,track,course,bike,length,resources:resources.slice(),seed:s.config.seed,version:s.config.version,difficulty:s.config.difficulty,result:s.result,audio:audio?.info(),
+    const data={mode:s.config.mode,track,course,bike,length,resources:resources.slice(),seed:s.config.seed,version:s.config.version,difficulty:s.config.difficulty,result:s.result,audio:sound.info(),music:sound.musicInfo(),
       ...metrics.report(),render:stage.info(),dropped:session?.droppedMs,caps:session?.cappedFrames}
     if(reports.length>=4)reports.shift()
     reports.push(data)
@@ -210,7 +209,16 @@ function boot(){
   function frame(now:number){
     const dt=last===undefined?0:Math.max(0,(now-last)/1000)
     last=now
-    if(!session||session.paused||session.current.result){
+    if(session?.current.result){
+      // 只推进展示时钟，比赛终局、得分和里程保持不变。
+      if(!inBackground){
+        const elapsed=Math.min(dt,.1)
+        cinemaTime+=elapsed
+        stage.draw(session.current,[],elapsed)
+        sound.finish(session.current,cinemaTime)
+        redraw=false
+      }
+    }else if(!session||session.paused){
       if(redraw){
         stage.draw(session?.current??ready,[],0)
         sync()
@@ -226,11 +234,12 @@ function boot(){
         running(false)
       }
       sync(events)
-      stage.draw(interpolate(session.previous,s,session.alpha),events,dt)
-      audio?.update(s,events)
+      sinceDraw+=dt
+      const drew=stage.draw(interpolate(session.previous,s,session.alpha),events,dt)
+      sound.update(s,events)
       if(s.phase==='racing'||s.result){
         const distance=s.result?.distance??s.riders[0].s
-        metrics.sample(s,dt*1000,events,road.sample(distance))
+        metrics.sample(s,drew?sinceDraw*1000:0,events,road.sample(distance),drew)
         if(distance>=nextSample){
           nextSample=(Math.floor(distance/1000)+1)*1000
           if(resources.length>=128)resources.shift()
@@ -238,6 +247,7 @@ function boot(){
           resources.push({s:Math.floor(distance),time:s.time,...stage.info(),heap:memory?.usedJSHeapSize??null})
         }
       }
+      if(drew)sinceDraw=0
       if(import.meta.env.DEV && events.length){
         log.push(...events)
         if(log.length>200)log.splice(0,log.length-200)
@@ -251,7 +261,7 @@ function boot(){
   // 两个圆形按钮之间和边缘的空隙会点到画布。
   guardDrivingGestures(canvas,ac.signal)
   function resize(){
-    if(panelOpen && controls.isMobile() && controls.isPortrait()){
+    if(panelOpen && panels.page()!=='help' && controls.isMobile() && controls.isPortrait()){
       panels.hide()
       closePanel()
     }
@@ -266,7 +276,31 @@ function boot(){
   window.visualViewport?.addEventListener('resize',resize,opts)
   window.addEventListener('pointerdown',input,{...opts,capture:true})
   window.addEventListener('keydown',input,{...opts,capture:true})
-  window.addEventListener('pagehide',pause,opts)
+  // 菜单与结算没有驾驶暂停按钮。后台停止试听与运镜，比赛仍由玩家手动恢复。
+  function background(){
+    if(inBackground)return
+    inBackground=true
+    last=undefined
+    if(session&&!session.current.result)pause()
+    else sound.pause()
+  }
+  function foreground(){
+    if(!inBackground||document.hidden||!document.hasFocus())return
+    inBackground=false
+    last=undefined
+    if(!session?.paused)sound.resume()
+  }
+  function interact(){
+    if(inBackground)foreground()
+    if(!inBackground&&!session)sound.interact()
+  }
+  window.addEventListener('click',interact,opts)
+  window.addEventListener('keydown',e=>{if(!e.repeat&&!e.metaKey&&!e.ctrlKey)interact()},opts)
+  window.addEventListener('blur',background,opts)
+  window.addEventListener('focus',foreground,opts)
+  document.addEventListener('visibilitychange',()=>document.hidden?background():foreground(),opts)
+  window.addEventListener('pagehide',background,opts)
+  window.addEventListener('pageshow',foreground,opts)
   window.addEventListener('pageshow',resize,opts)
   function dispose(){
     cancelAnimationFrame(ticker)
@@ -275,7 +309,7 @@ function boot(){
     controls.dispose()
     hud.dispose()
     session?.dispose()
-    audio?.dispose()
+    sound.dispose()
     stage.dispose()
   }
   canvas.addEventListener('webglcontextlost',e=>{
@@ -286,7 +320,7 @@ function boot(){
   if(import.meta.env.DEV){
     // 回归测试只读观察，生产构建由 Vite 移除。
     Object.defineProperty(window,'__moto',{configurable:true,get:()=>structuredClone({
-      state:session?.current??ready,paused:!!session?.paused,caps:session?.cappedFrames,dropped:session?.droppedMs,events:log,render:stage.info(),audio:audio?.info(),reports,
+      state:session?.current??ready,paused:!!session?.paused,caps:session?.cappedFrames,dropped:session?.droppedMs,events:log,render:stage.info(),audio:sound.info(),music:sound.musicInfo(),reports,
       ahead:road.sample((session?.current.riders[0].s??0)+7),
       future:[25,50,80,120].map(m=>road.sample((session?.current.riders[0].s??0)+m))
     })})

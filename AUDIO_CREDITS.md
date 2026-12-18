@@ -1,17 +1,14 @@
 # 《亡命车手》音频来源与致谢
 
-下列文件路径以仓库根目录为起点。第三方素材沿用各自列明的许可。引擎、事故、警笛、战斗和人声成品为 44.1 kHz 单声道 MP3，运行时再计算车位、距离和声像。
+素材由仓库直接提供。第三方素材沿用各自列明的许可。引擎、事故、警笛、战斗和人声成品为 44.1 kHz 单声道 MP3，运行时再计算车位、距离和声像。
 
 ## 引擎
 
-给油和收油分别取低、中、高转段，另有独立怠速。对采样做单声道转换、高低通滤波和电平调整，匹配循环短段的首尾相位后做约 28 毫秒交叉淡化。转速档位用于游戏混音，实际录音未附实测转速。表中的时间是对应试听输入里的加工范围，含交叉淡化的重叠部分。
-
-[CC0 1.0]: https://creativecommons.org/publicdomain/zero/1.0/
-[CC BY 4.0]: https://creativecommons.org/licenses/by/4.0/
+给油和收油分别取低、中、高转段，另有独立怠速。对采样做单声道转换、高低通滤波和电平调整，匹配循环短段的首尾相位后做约 28 毫秒交叉淡化。转速档位用于游戏混音，实际录音未附实测转速。表中的时间是所选录音片段的加工范围，含交叉淡化的重叠部分。
 
 ### 烈焰街车
 
-采用 Suzuki GS500E 实录《Suzuki GS500E engine start, rev and stop》，作者 ralfengels，许可 [CC0 1.0]。取自 Freesound HQ MP3。 [原始录音](https://freesound.org/people/ralfengels/sounds/791988/)
+采用 Suzuki GS500E 实录《Suzuki GS500E engine start, rev and stop》，作者 ralfengels，许可 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)。取自 Freesound HQ MP3。 [原始录音](https://freesound.org/people/ralfengels/sounds/791988/)
 
 | 仓库文件 | 试听输入选段（秒） | 循环时长（秒） |
 | --- | --- | --- |
@@ -25,7 +22,7 @@
 
 ### 暴风重机
 
-采用 Harley Sportster 实录《Harley Davidson Sportster - Idling with Engine Revs》，作者 demodave，许可 [CC0 1.0]。取自 Freesound HQ MP3 约 34～66 秒的试听片段。 [原始录音](https://freesound.org/people/demodave/sounds/502690/)
+采用 Harley Sportster 实录《Harley Davidson Sportster - Idling with Engine Revs》，作者 demodave，许可 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)。取自 Freesound HQ MP3 约 34～66 秒的试听片段。 [原始录音](https://freesound.org/people/demodave/sounds/502690/)
 
 | 仓库文件 | 试听输入选段（秒） | 循环时长（秒） |
 | --- | --- | --- |
@@ -39,7 +36,7 @@
 
 ### 影刃超跑
 
-采用 Yamaha R6 实录《sports_motorbike_motor_engine_r6》，作者 bodhistone，许可 [CC0 1.0]。给油及高速收油取自预览文件从第 57,200,000 字节起下载后所选 17～42 秒的试听片段。低、中转收油取自从第 33,700,000 字节起下载后所选 3～23 秒的试听片段。怠速用主片段开头的低转发动机声。 [原始录音](https://freesound.org/people/bodhistone/sounds/855305/)
+采用 Yamaha R6 实录《sports_motorbike_motor_engine_r6》，作者 bodhistone，许可 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)。给油及高速收油取自预览文件从第 57,200,000 字节起下载后所选 17～42 秒的试听片段。低、中转收油取自从第 33,700,000 字节起下载后所选 3～23 秒的试听片段。怠速用主片段开头的低转发动机声。 [原始录音](https://freesound.org/people/bodhistone/sounds/855305/)
 
 | 仓库文件 | 试听输入选段（秒） | 循环时长（秒） |
 | --- | --- | --- |
@@ -53,7 +50,7 @@
 
 ### 极光战车
 
-采用 Triumph Rocket 3 实录《Triumph Rocket 3 exhaust.wav》，作者 rsn267，许可 [CC0 1.0]。取自 Freesound HQ MP3。 [原始录音](https://freesound.org/people/rsn267/sounds/584586/)
+采用 Triumph Rocket 3 实录《Triumph Rocket 3 exhaust.wav》，作者 rsn267，许可 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)。取自 Freesound HQ MP3。 [原始录音](https://freesound.org/people/rsn267/sounds/584586/)
 
 | 仓库文件 | 试听输入选段（秒） | 循环时长（秒） |
 | --- | --- | --- |
@@ -67,7 +64,7 @@
 
 ### 山鹰越野
 
-原录音出自 OpenMCM2 Free Pack 的 `sound/engine/400/`，由 crspytopgn（OpenMCM2 contributors）独立录制，许可 [CC BY 4.0]。怠速用 YZ450，给油用 YZ450F，收油用 YZ250F。将原始短 OGG 转为 MP3，合并循环边界并调整滤波、电平。 [Free Pack 来源](https://github.com/crspytopgn/openmcm2/blob/main/freepack/CREDITS.md) · [音效逐文件署名](https://pub-18a3400893df4f6dbcc1edfbe934a71c.r2.dev/files/7229ab867a21601e89281f007534c2fbfddd5dd3b014b058b0479e022ebc4da5)
+原录音出自 OpenMCM2 Free Pack 的 `sound/engine/400/`，由 crspytopgn（OpenMCM2 contributors）独立录制，许可 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。怠速用 YZ450，给油用 YZ450F，收油用 YZ250F。将原始短 OGG 转为 MP3，合并循环边界并调整滤波、电平。 [Free Pack 来源](https://github.com/crspytopgn/openmcm2/blob/main/freepack/CREDITS.md) · [音效逐文件署名](https://pub-18a3400893df4f6dbcc1edfbe934a71c.r2.dev/files/7229ab867a21601e89281f007534c2fbfddd5dd3b014b058b0479e022ebc4da5)
 
 | 仓库文件 | 原始文件 | 循环时长（秒） |
 | --- | --- | --- |
@@ -81,7 +78,7 @@
 
 ## 战斗音效
 
-所有来源按 [CC0 1.0] 使用。队列中的挥空、命中分别播放，命中音效仅包含拟音。在来源选段上去掉静音、调整电平、滤波和首尾淡化。
+所有来源按 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) 使用。队列中的挥空、命中分别播放，命中音效仅包含拟音。在来源选段上去掉静音、调整电平、滤波和首尾淡化。
 
 | 仓库文件 | 原作、作者及来源 | 二次加工 |
 | --- | --- | --- |
@@ -98,7 +95,7 @@
 
 ## 对手人声
 
-三段均为 MrFossy 的 Freesound 录音，许可 [CC0 1.0]。缩短起音前和末尾静音，调低峰值，分别作为短哼、失稳痛哼与击落喊叫。
+三段均为 MrFossy 的 Freesound 录音，许可 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)。缩短起音前和末尾静音，调低峰值，分别作为短哼、失稳痛哼与击落喊叫。
 
 | 仓库文件 | 原作及来源 | 选段（秒） |
 | --- | --- | --- |
@@ -108,7 +105,7 @@
 
 ## 事故和滑移
 
-所有来源按 [CC0 1.0] 使用。分别裁短，调整滤波和电平，做短首尾淡化。
+所有来源按 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) 使用。分别裁短，调整滤波和电平，做短首尾淡化。
 
 | 仓库文件 | 原作、作者及来源 | 加工 |
 | --- | --- | --- |
@@ -122,8 +119,28 @@
 
 | 仓库文件 | 作者与许可 | 制作 |
 | --- | --- | --- |
-| `assets/audio/sfx/police/siren.mp3` | 《亡命车手》项目，Codex 合成。项目随源码和网页分发。 | 两轮共 12.16 秒，使用约 595～1385 Hz 的平滑扫频、谐波和轻微响度变化。首尾相位对齐，循环整段。 |
+| `assets/audio/sfx/police/siren.mp3` | 《亡命车手》项目自制，随源码和网页分发。 | 两轮共 12.16 秒，使用约 595～1385 Hz 的平滑扫频、谐波和轻微响度变化。首尾相位对齐，循环整段。 |
 
-用户提供的《Siren on police car (loop)》（SoundDino #25706）仅用于试听对照。SoundDino 公开说明允许在游戏中使用和剪辑，源码仓库内再分发独立音频文件的授权未能核实。正式成品由振荡器合成，未混入参考录音。 [SoundDino 使用说明](https://sounddino.com/) · [警笛目录](https://sounddino.com/en/effects/siren/)
+项目作者提供的《Siren on police car (loop)》（SoundDino #25706）仅用于试听对照。SoundDino 公开说明允许在游戏中使用和剪辑，源码仓库内再分发独立音频文件的授权未能核实。正式成品由振荡器合成，未混入参考录音。 [SoundDino 使用说明](https://sounddino.com/) · [警笛目录](https://sounddino.com/en/effects/siren/)
 
 ## 配乐
+
+下表文件位于 `assets/audio/music/`。游戏在播放时按曲目调整电平、起播和收尾位置。
+
+| 文件 | 曲目及作者 | 许可与加工 |
+| --- | --- | --- |
+| `menu/gearhead.mp3` | [Gearhead](https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1100221) · Kevin MacLeod（incompetech.com） | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，保留原 MP3 |
+| `sunset/sunset.mp3` | 夕阳公路 · 项目作者使用 Gemini 生成并提供 | 保留原始 192 kbps 立体声 MP3 |
+| `sunset/super-wreck-roadway.m4a` | [Super Wreck Roadway](https://opengameart.org/content/super-wreck-roadway) · Umplix | [CC0](https://creativecommons.org/publicdomain/zero/1.0/)，由循环版 WAV 转立体声 AAC，保留原人声 |
+| `sunset/pump.mp3` | [Pump](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1200012) · Kevin MacLeod（incompetech.com） | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，保留原 MP3 |
+| `neon/neon.mp3` | 霓虹都市 · 项目作者使用 Gemini 生成并提供 | 保留原始 192 kbps 立体声 MP3 |
+| `neon/xenon-phoenix.mp3` | [Xenon Phoenix](https://opengameart.org/content/xenon-phoenix) · continuum.mid and Bloo | [CC0](https://creativecommons.org/publicdomain/zero/1.0/)，保留提供的 MP3 版本 |
+| `neon/exhilarate.mp3` | [Exhilarate](https://remote.incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1300028) · Kevin MacLeod（incompetech.com） | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，保留原 MP3 |
+| `highland/highland.mp3` | 高原山地 · 项目作者使用 Gemini 生成并提供 | 保留原始 192 kbps 立体声 MP3，游戏在完赛时播放原曲尾段欢呼 |
+| `highland/construction.mp3` | [Construction](https://creatorchords.com/music/construction/) · Alexander Nakarada（creatorchords.com） | 按作者 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 说明署名，保留 [FreePD 归档 MP3](https://raw.githubusercontent.com/SoundSafari/CC0-1.0-Music/main/freepd.com/Construction.mp3) |
+| `highland/neolith.mp3` | [Neolith](https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1100140) · Kevin MacLeod（incompetech.com） | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，保留原 MP3 |
+| `snow/snow.mp3` | 雪山悬崖 · 项目作者使用 Gemini 生成并提供 | 保留原始 192 kbps 立体声 MP3 |
+| `snow/boss-battle-9-opening.m4a`、`snow/boss-battle-9-loop.m4a` | [Boss Battle #9 Metal](https://opengameart.org/content/boss-battle-9-metal) · nene | [CC0](https://creativecommons.org/publicdomain/zero/1.0/)，分别将开场和循环 WAV 转立体声 AAC |
+| `snow/apex.mp3` | [Apex](https://creatorchords.com/music/apex/) · Alexander Nakarada（creatorchords.com） | 按作者 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 说明署名，保留 [FreePD 归档 MP3](https://raw.githubusercontent.com/SoundSafari/CC0-1.0-Music/main/freepd.com/Apex.mp3) |
+
+四首 Gemini 生成曲由项目作者提供，用于本游戏和随附源码。[Google 服务条款](https://policies.google.com/terms?hl=zh-CN) · [Gemini 音乐下载和分享说明](https://support.google.com/gemini/answer/16901237)

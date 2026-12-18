@@ -370,7 +370,7 @@ test('主入口选择难度，放弃返回保留选择，新局清空资源与�
     const {state:s}=await probe(page)
     expect(s.raceId).toBeGreaterThan(previous)
     previous=s.raceId
-    expect(s.config).toMatchObject({difficulty,rivals:28,version:'3.0'})
+    expect(s.config).toMatchObject({difficulty,rivals:28,version:'5.0'})
     expect(s.riders).toHaveLength(29)
     expect(s.police).toHaveLength(0)
     expect(s.riders[0]).toMatchObject({item:null,uses:0,stamina:100,durability:100,nitro:50,bestCombo:0})

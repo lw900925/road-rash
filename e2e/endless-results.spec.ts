@@ -60,6 +60,11 @@ for(const scenario of ['arrested','broken','temporary'] as const){
       if(s.result){
         const r=s.result
         await release()
+        const locked=await profile()
+        await page.waitForFunction(()=>(window.__moto.render as unknown as {cinematicTime:number}).cinematicTime>1)
+        expect(await page.evaluate(()=>(window.__moto.render as unknown as {cinematicShot:string}).cinematicShot)).toBe(arrest?'arrest':'slide')
+        expect(await profile()).toEqual(locked)
+        expect(await page.evaluate(()=>window.__moto.state.result)).toEqual(r)
         await photo(scenario)
         let points=Math.floor(r.distance/100)*10, combo=0, best=0, previous=-Infinity
         for(const e of ledger){

@@ -82,7 +82,7 @@ export class Metrics {
   }
 
   /** 绘制帧与模拟步分开计数，性能统计不参与比赛判定。 */
-  sample(s:Snapshot,ms:number,events:readonly RaceEvent[]=[],lane?:RoadSample){
+  sample(s:Snapshot,ms:number,events:readonly RaceEvent[]=[],lane?:RoadSample,drew=true){
     if(s.time>this.sampleTime)this.observe(s)
     const append=(values:number[],sample=ms)=>{
       if(!s.endless || values.length<8192)values.push(sample)
@@ -112,7 +112,7 @@ export class Metrics {
     this.peak.police=Math.max(this.peak.police,s.police.length)
     this.peak.stars=Math.max(this.peak.stars,s.pursuit.maxStars)
     for(const e of events)if(e.source===0||e.target===0)this.events[e.type]=(this.events[e.type]??0)+1
-    if(this.pending!==null){
+    if(drew&&this.pending!==null){
       append(this.input,Math.max(0,performance.now()-this.pending))
       this.pending=null
     }
