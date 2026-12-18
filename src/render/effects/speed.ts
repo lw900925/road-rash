@@ -36,11 +36,11 @@ export function makeSpeedLines(scene:Scene,light:boolean){
       void main() {
         float age=fract(elapsed*(2.2+pattern.z*1.8)+pattern.x);
         float tail=(1.-position.z)*(.09+pattern.z*.16);
-        float radius=.72+age*.54-tail;
+        float radius=.80+age*.49-tail;
         vec2 xy=vec2(position.x*radius,.115+position.y*radius);
         xy.y+=pattern.y*(.00045+.003*position.z)*(.75+pattern.z);
         gl_Position=vec4(xy,0.,1.);
-        alpha=(.05+.72*position.z)*sin(age*3.14159)*smoothstep(.57,.89,radius);
+        alpha=(.035+.61*position.z)*sin(age*3.14159)*smoothstep(.66,.94,radius);
       }`,
     fragmentShader:`
       varying float alpha;

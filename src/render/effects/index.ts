@@ -52,6 +52,7 @@ export function createEffects(scene:Scene,road:Road,light=false) {
 
   const center=new Vector3(), forward=new Vector3(), right=new Vector3(), normal=new Vector3()
   const at=new Vector3(), direction=new Vector3(), basis=new Matrix4()
+  const sparkForward=new Vector3(), sparkRight=new Vector3(), sparkNormal=new Vector3()
   const streak=new Object3D(), tint=new Color()
   function draw(pos:Vector3, dir:Vector3, length:number, width:number, color:number, intensity=1) {
     if(trails.count>=trails.instanceMatrix.count) return
@@ -88,17 +89,24 @@ export function createEffects(scene:Scene,road:Road,light=false) {
       const crash=e.type==='crash'
       const charge=e.type==='nitroPickup' && e.source===PLAYER
       if(!hit && !crash && !charge && e.type!=='skid' && e.type!=='contact') return
+      const source=s.riders[e.source]??s.police.find(r=>r.id===e.source)
       const burst=hit&&e.point
+      const origin=crash?source?.recovery?.start??source:source
+      const location=burst||origin
+      if(!location||Math.abs(location.s-p.s)>(light?33:56))return
+      const lane=road.sample(location.s)
+      sparkForward.copy(lane.forward)
+      sparkRight.copy(lane.right)
+      sparkNormal.crossVectors(sparkRight,sparkForward).normalize()
       const tier=burst?Math.min(2,Math.max(0,(e.combo??1)-1)):0
       const count=charge ? light?10:18 : burst ? (light?15:30)+tier*(light?3:6) :
         crash ? light?16:26 : hit ? 13 : 5
-      const side=(e.side==='left' ? -1 : 1)*(e.source===PLAYER?1:-1)
-      const height=hit ? (e.kind==='long' ? .78 : 1.12) : .22
-      if(burst){
-        const impact=road.sample(burst.s)
-        at.copy(impact.center).addScaledVector(impact.right,burst.d).addScaledVector(up,burst.h)
-      }else at.copy(center).addScaledVector(right,side*(hit ? .73 : .38)).addScaledVector(up,height)
-      const amount=lowFlash ? Math.ceil(count/4) : count
+      const side=e.side==='left'?-1:1
+      const height=hit?(e.kind==='long'?.78:1.12):.22
+      const offset=burst?0:side*(hit?.73:.38)
+      at.copy(lane.center).addScaledVector(sparkRight,location.d+offset).addScaledVector(up,location.h+(burst?0:height))
+      const speed=origin?.speed??p.speed
+      const amount=lowFlash?Math.ceil(count/4):count
       for(let i=0;i<amount;i++){
         const spark=sparks[next]
         next=(next+1)%capacity
@@ -123,18 +131,18 @@ export function createEffects(scene:Scene,road:Road,light=false) {
         spark.color=i%4 ? (i%3===0&&e.item?colors[e.item]:0xff9920) : 0xfff7c5
         if(burst){
           // 长轴在撞击处径向展开。车速只影响粒子中心，避免高速时整团火星指向车尾。
-          spark.axis.copy(right).multiplyScalar(Math.cos(angle)).addScaledVector(normal,Math.sin(angle))
-            .addScaledVector(forward,.22*Math.cos(i*3)).normalize()
+          spark.axis.copy(sparkRight).multiplyScalar(Math.cos(angle)).addScaledVector(sparkNormal,Math.sin(angle))
+            .addScaledVector(sparkForward,.22*Math.cos(i*3)).normalize()
           // 二连、三连逐级拓宽爆点，沿用同一粒子池，上限不随连击数增长。
           if(tier && i%4===1)spark.color=tier===1?0xffdc58:0xff4b27
-          spark.velocity.copy(forward).multiplyScalar(p.speed*(.85+t*.13))
+          spark.velocity.copy(sparkForward).multiplyScalar(speed*(.85+t*.13))
             .addScaledVector(spark.axis,1.8+(8+tier*1.4)*t).addScaledVector(up,1.4)
           spark.life=.105+t*.151
           spark.size=(.14+t*.34)*(1+tier*.19)
           continue
         }
-        spark.velocity.copy(forward).multiplyScalar(p.speed*(hit ? .77 : .46)-2-t*4)
-          .addScaledVector(right,Math.cos(angle)*4+side*1.3)
+        spark.velocity.copy(sparkForward).multiplyScalar(speed*(hit?.77:.46)-2-t*4)
+          .addScaledVector(sparkRight,Math.cos(angle)*4+side*1.3)
           .addScaledVector(up,(hit?1:3)+Math.sin(angle)*2.8)
         spark.axis.copy(spark.velocity)
         spark.size=.085+t*.23
@@ -156,7 +164,7 @@ export function createEffects(scene:Scene,road:Road,light=false) {
         glow.visible=true
         glow.position.copy(center).addScaledVector(forward,-1.11).addScaledVector(normal,.035)
         glow.quaternion.setFromRotationMatrix(basis.makeBasis(right,forward,normal))
-        glow.material.opacity=.65*p.brake
+        glow.material.opacity=(lowFlash?.24:.46)*p.brake
       }
       if(p.boosting){
         const length=lowFlash ? .94 : .94+.18*Math.sin(61*s.time)+.07*Math.cos(149*s.time)
@@ -173,7 +181,7 @@ export function createEffects(scene:Scene,road:Road,light=false) {
           at.copy(center).addScaledVector(right,(i%2?1:-1)*(2.45+i%3*.6))
             .addScaledVector(normal,.42+((i*11)%7)*.26)
             .addScaledVector(forward,15-u*19)
-          draw(at,forward,1.2+u*2,.014,0x9beeff,.36*Math.sin(u*Math.PI))
+          draw(at,forward,1.2+u*2,.011,0x9beeff,.26*Math.sin(u*Math.PI))
         }
       }
     }

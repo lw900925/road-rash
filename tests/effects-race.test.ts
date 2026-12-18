@@ -219,3 +219,21 @@ it('手机档提前使用远景，预备动作恢复完整骨架，临界处留�
   expect(distant.visible).toBe(true)
   actors.dispose()
 })
+
+it('对手擦碰产生的火星跟随主动方，超出近景范围后不绘制火星',()=>{
+  const scene=new Scene(), s=poseSample(), effects=createEffects(scene,straight,true)
+  const p=s.riders[0], r=s.riders[2]
+  Object.assign(r,{s:p.s+3,d:2,h:.2,speed:35})
+  const sparks=scene.getObjectByName('比赛轨迹') as InstancedMesh
+  const event:RaceEvent={raceId:s.raceId,step:8,seq:0,type:'contact',source:r.id,target:p.id,at:.5}
+  effects.update(s,[event],true)
+  expect(sparks.count).toBeGreaterThan(0)
+  const matrix=new Matrix4()
+  sparks.getMatrixAt(0,matrix)
+  expect(new Vector3().setFromMatrixPosition(matrix).distanceTo(new Vector3(2.38,.42,-r.s))).toBeLessThan(1e-5)
+  s.time+=1
+  r.s+=70
+  effects.update(s,[{...event,step:9}],true)
+  expect(sparks.count).toBe(0)
+  effects.dispose()
+})

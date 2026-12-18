@@ -1,6 +1,6 @@
 import {
   DataTexture, Group, LinearFilter, Mesh, MeshBasicMaterial, MeshPhongMaterial,
-  PlaneGeometry, Scene, type Object3D, type Material, type BufferGeometry,
+  PlaneGeometry, Scene, Vector3, type Object3D, type Material, type BufferGeometry,
 } from 'three'
 import { bikes } from '../../config/catalog'
 import { mounts } from './bike-fit'
@@ -74,6 +74,8 @@ function shadowMap(){
 /** 所有原始素材均为本模块原创的程序化几何和径向阴影。场景与光照由外部维护。 */
 export function createActors(scene:Scene,road:Road,light=false){
   const consume=feedbackCursor(), hits=new Set<number>()
+  const strikes=new Map<number,RaceEvent>()
+  const impact=new Vector3()
   const root=group(scene,'车辆与骑手')
   const shader=new MeshPhongMaterial({vertexColors:true,shininess:31,specular:0x393b42})
   const map=shadowMap(), pad=new PlaneGeometry(1,1).rotateX(-Math.PI/2)
@@ -103,11 +105,12 @@ export function createActors(scene:Scene,road:Road,light=false){
 
   /** 模型本地 -Z 是车头，绕 +Y 的负转角对应道路的正右转角。 */
   function place(obj:Object3D,pose:Readonly<Pose>,reverse=false){
-    const {center,right,slope,heading}=road.sample(pose.s)
+    const sample=road.sample(pose.s), {center,right,slope,heading}=sample
     obj.position.set(center.x+right.x*pose.d,center.y+right.y*pose.d+pose.h,center.z+right.z*pose.d)
     obj.rotation.set(0,-heading,0)
     obj.rotateX(slope)
     obj.rotateY((reverse?Math.PI:0)-pose.yaw)
+    return sample
   }
 
   function buildRider(r:Rider){
@@ -129,7 +132,7 @@ export function createActors(scene:Scene,road:Road,light=false){
       // 近身预警和动作保留完整骨架。普通车手切换时留 1.5 米余量，避免并排行驶时来回闪变。
       const limit=current.telegraph||current.action||current.protection>0?21:light?10:15
       const far=!!distant&&!rec&&distance>limit+(distant.visible?0:1.5)
-      place(frame,vehicle)
+      const sample=place(frame,vehicle)
       ground.position.copy(frame.position)
       ground.position.y+=.024-vehicle.h
       ground.quaternion.copy(frame.quaternion)
@@ -140,6 +143,11 @@ export function createActors(scene:Scene,road:Road,light=false){
       const lean=rec?fall*1.276:current.lean
       const turn=-current.steer*.34
       settleBike(frame,fit,hero,lean,turn,fall)
+      if(!rec&&vehicle.h>.012){
+        // 起飞时跟随实际运动方向，接近路面后回到两轮的接地俯仰。
+        const pitch=Math.atan2(current.vy,Math.max(6,current.speed))-sample.slope
+        frame.rotateX(Math.max(-.16,Math.min(.16,pitch))*ease((vehicle.h-.012)/.055))
+      }
       tilt.rotation.z=-lean
       tilt.visible=human.visible=!far
       foot.visible=false
@@ -154,11 +162,12 @@ export function createActors(scene:Scene,road:Road,light=false){
       const spin=-current.wheelDistance/dimensions.radius
       bike.front.rotation.x=bike.rear.rotation.x=spin
       bike.rack.rotation.y=turn
-      bike.lamp.color.setScalar(current.brake>.03?5:.87)
+      bike.lamp.color.setScalar(current.brake>.03?(lowFlash?1.9:3.3):1.04)
       // 低闪烁用恒定的青色表示保护期，保留刹车灯和追捕车轮廓。
       const glow=lowFlash ? .09 : .09+.06*Math.sin(10*current.protection)
       paint.emissive.setHex(0x4ceaff).multiplyScalar(current.protection>0?glow:0)
 
+      let mountSide=-1
       if(!rec){
         human.position.copy(frame.position)
         human.quaternion.copy(frame.quaternion).multiply(tilt.quaternion)
@@ -169,11 +178,23 @@ export function createActors(scene:Scene,road:Road,light=false){
         foot.quaternion.copy(human.quaternion)
         foot.visible=true
         if(rec.phase==='mount'){
-          human.position.lerp(frame.position,progress)
-          human.quaternion.slerp(frame.quaternion,progress)
+          const approach=rec.person.d-rec.bike.d
+          mountSide=Math.sign(Math.abs(approach)>.065?approach:-Math.sin(rec.person.yaw))||-1
+          const groundY=human.position.y
+          human.position.lerp(frame.position,ease(progress/.84))
+          human.position.y=groundY+(frame.position.y-groundY)*ease((progress-.54)/.46)
+          human.quaternion.slerp(frame.quaternion,ease(progress/.62))
         }
       }
-      animate(current,bike.rack,state.time,hits.has(r.id),state.raceId,light,lowFlash)
+      const strike=strikes.get(r.id)
+      const point=current.action&&strike?.actionId===current.action.id?strike.point:undefined
+      if(point){
+        const lane=road.sample(point.s)
+        impact.set(lane.center.x+lane.right.x*point.d,lane.center.y+lane.right.y*point.d+point.h,
+          lane.center.z+lane.right.z*point.d)
+        human.worldToLocal(impact)
+      }
+      animate(current,bike.rack,state.time,hits.has(r.id),point?impact:undefined,mountSide,state.raceId,light,lowFlash)
     }
     return {parent,color:r.color,bike:r.bike,update}
   }
@@ -194,9 +215,11 @@ export function createActors(scene:Scene,road:Road,light=false){
     if(disposed||!state.riders.length)return
     const here=state.riders[0].s
     hits.clear()
+    strikes.clear()
     consume(state.raceId,events,e=>{
       if(e.type!=='hit')return
       hits.add(e.source)
+      strikes.set(e.source,e)
       if(e.target!==undefined)hits.add(e.target)
     })
     supplies.update(state)

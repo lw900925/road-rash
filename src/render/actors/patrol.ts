@@ -13,10 +13,12 @@ export function makePatrol(frame:Group, paint:Material, ground:Mesh<PlaneGeometr
   for(const side of signs){
     const x=side*.271
     p.loft(ivory,[[.312,.661,.081,.122,x],[.426,.671,.114,.172,x],[.874,.66,.112,.17,x]],.2)
-    p.box(0x163779,[x,.693,.658],[.234,.095,.449])
+    p.box(0x1b468f,[x,.693,.658],[.234,.095,.449])
     p.box(0x223149,[x,.866,.696],[.229,.062,.359])
     for(const k of [-1,0,1]){
-      p.box(ivory,[x+.059*k,.691+.018*(k===0?1:-1),.885],[.055,.04,.008])
+      const marker=0xfff6d2
+      p.box(marker,[x+.059*k,.691+.018*(k===0?1:-1),.885],[.055,.04,.008],1.45)
+      p.box(marker,[x+side*.116,.687+.018*(k===0?1:-1),.664+k*.075],[.008,.035,.06],1.25)
     }
     p.rod(coal,[x,.873,.747],[x,1.04,.763],.028)
   }
@@ -33,18 +35,18 @@ export function makePatrol(frame:Group, paint:Material, ground:Mesh<PlaneGeometr
     }))
     pool.name='警灯反光'
     pool.position.set(side*.33,.06,.009)
-    pool.scale.set(1.28,.94,1)
+    pool.scale.set(1.06,.79,1)
     ground.add(pool)
     return {side,lamp,pool}
   })
   return (time:number,lean:number,active:boolean,near:boolean,lowFlash:boolean)=>{
     kit.rotation.z=-lean
-    const pulse=.5+.5*Math.sin(time*13)
+    const pulse=.5+.5*Math.sin(time*10)
     for(const {side,lamp,pool} of lights){
-      const gain=!active ? 0 : lowFlash ? .32 : side===1 ? pulse : 1-pulse
-      lamp.color.setScalar(.27+gain*3.2)
+      const gain=lowFlash?.44:side===1?pulse:1-pulse
+      lamp.color.setScalar(active?.78+gain*1.26:.28)
       pool.visible=active&&near
-      pool.material.opacity=.08+.6*gain
+      pool.material.opacity=.045+(lowFlash?.07:.29)*gain
     }
   }
 }
